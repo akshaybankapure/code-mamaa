@@ -1,58 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Code Mamaa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web app that gets experienced engineers interview-ready for **ML Engineer**, **AI / LLM Engineer** and **Data Scientist** roles. Instead of a long course, it runs a tight loop:
 
-## About Laravel
+1. **Onboard**: target role, level, interview date and weekly study hours.
+2. **Skill assessment**: adaptive multiple-choice diagnostic across 8 tracks (each skill starts at medium difficulty and steps up or down).
+3. **Weekly plan**: gaps ranked by *interview weight × weakness*, packed into the weeks before the interview. Recalculated live after every session.
+4. **Learn and practise**: 10-minute lessons ending in an "explain it back" check, plus graded practice questions.
+5. **Mock interviews**: text interviews by round type, targeting the learner's weakest skills, with a follow-up per question and a rubric scorecard.
+6. **Readiness score**: 70% weighted skill mastery + 30% recent mock scores; 75 means "start applying".
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13 (PHP 8.3+), MySQL / MariaDB
+- React 18 with Inertia.js, Tailwind CSS, built with Vite
+- Auth from Laravel Breeze (register, login, email verification, password reset)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Chosen for shared hosting: plain PHP + MySQL, no long-running Node process, no queue worker required.
 
-## Learning Laravel
+## AI provider
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+AI features (grading free-text answers and phrasing the mock interviewer) call any **OpenAI-compatible chat completions API**, configured in `.env`:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+AI_BASE_URL=https://your-provider.example/v1
+AI_API_KEY=...
+AI_MODEL=...
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+With no key set, the app still works end to end: answers are graded offline by rubric keyword coverage and the interviewer uses scripted turns. If the provider errors, the app falls back to the offline path automatically.
 
-## Contributing
+## Local setup
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+# set DB_* in .env, then:
+php artisan migrate --seed      # content + a local demo user (test@example.com / password)
+npm run build                   # or `npm run dev` while developing
+php artisan serve
+```
 
-## Code of Conduct
+## Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test                                      # SQLite in memory
+php artisan test --configuration=phpunit.mysql.xml    # against a MySQL "testing" database
+```
 
-## Security Vulnerabilities
+## Deploying to shared hosting (e.g. Hostinger)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Build assets locally or in CI: `npm ci && npm run build` (produces `public/build`).
+2. Upload the project, run `composer install --no-dev --optimize-autoloader`.
+3. Point the domain's document root at `public/` (or a subdomain folder whose `index.php` points to it).
+4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`.
+5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force`
+6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
 
-## License
+Sessions, cache and queue use the database driver, so no Redis is needed.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Content
+
+Starter curriculum lives in `database/seeders/content/*.php`: 8 tracks, 24 skills, each with a lesson, three multiple-choice questions (easy, medium, hard) and one "explain it" question with a rubric. Role weights per track are in `config/learning.php`. Re-running `ContentSeeder` updates content in place and keeps learner history.
+
+## Not built yet
+
+- Payments and free trial
+- Content admin screens (content is edited in the seed files for now)
+- In-browser code execution labs, voice mock interviews, resume / job description upload
+- Spaced-repetition cards

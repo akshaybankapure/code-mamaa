@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "code-mamaa/app",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Interview prep web app for AI and ML roles.",
+    "keywords": ["interview-prep", "machine-learning"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
