@@ -46,7 +46,7 @@ php artisan serve
 
 ```bash
 php artisan test                                      # SQLite in memory
-php artisan test --configuration=phpunit.mysql.xml    # against a MySQL "testing" database
+vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testing" database
 ```
 
 ## Deploying to shared hosting (e.g. Hostinger)
