@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(ContentSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Local demo account (password: "password"). Never run the full seeder in production;
+        // use `php artisan db:seed --class=ContentSeeder` there instead.
+        if (! app()->isProduction()) {
+            User::firstOrCreate(['email' => 'test@example.com'], [
+                'name' => 'Test User',
+                'password' => 'password',
+                'email_verified_at' => now(),
+            ]);
+        }
     }
 }

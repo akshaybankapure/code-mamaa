@@ -5,8 +5,15 @@ import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+const NAV = [
+    { label: 'Dashboard', route: 'dashboard', match: 'dashboard' },
+    { label: 'My plan', route: 'plan', match: 'plan' },
+    { label: 'Mock interviews', route: 'mocks.index', match: 'mocks.*' },
+];
+
 export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
+    const { auth, flash } = usePage().props;
+    const user = auth.user;
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -19,17 +26,25 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="flex">
                             <div className="flex shrink-0 items-center">
                                 <Link href="/">
-                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
+                                    <span className="flex items-center gap-2">
+                                        <ApplicationLogo className="block h-9 w-9" />
+                                        <span className="hidden font-semibold text-gray-900 md:inline">
+                                            {import.meta.env.VITE_APP_NAME}
+                                        </span>
+                                    </span>
                                 </Link>
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
+                                {NAV.map((item) => (
+                                    <NavLink
+                                        key={item.route}
+                                        href={route(item.route)}
+                                        active={route().current(item.match)}
+                                    >
+                                        {item.label}
+                                    </NavLink>
+                                ))}
                             </div>
                         </div>
 
@@ -62,9 +77,14 @@ export default function AuthenticatedLayout({ header, children }) {
 
                                     <Dropdown.Content>
                                         <Dropdown.Link
+                                            href={route('onboarding.show')}
+                                        >
+                                            Goals and schedule
+                                        </Dropdown.Link>
+                                        <Dropdown.Link
                                             href={route('profile.edit')}
                                         >
-                                            Profile
+                                            Account
                                         </Dropdown.Link>
                                         <Dropdown.Link
                                             href={route('logout')}
@@ -128,12 +148,15 @@ export default function AuthenticatedLayout({ header, children }) {
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
+                        {NAV.map((item) => (
+                            <ResponsiveNavLink
+                                key={item.route}
+                                href={route(item.route)}
+                                active={route().current(item.match)}
+                            >
+                                {item.label}
+                            </ResponsiveNavLink>
+                        ))}
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
@@ -147,8 +170,11 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
 
                         <div className="mt-3 space-y-1">
+                            <ResponsiveNavLink href={route('onboarding.show')}>
+                                Goals and schedule
+                            </ResponsiveNavLink>
                             <ResponsiveNavLink href={route('profile.edit')}>
-                                Profile
+                                Account
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 method="post"
@@ -170,7 +196,16 @@ export default function AuthenticatedLayout({ header, children }) {
                 </header>
             )}
 
-            <main>{children}</main>
+            <main>
+                {flash?.status && (
+                    <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+                        <div className="rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+                            {flash.status}
+                        </div>
+                    </div>
+                )}
+                {children}
+            </main>
         </div>
     );
 }
