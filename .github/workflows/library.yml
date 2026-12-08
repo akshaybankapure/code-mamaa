@@ -119,7 +119,8 @@ jobs:
           # LIBRARY_TOKEN_BUDGET repository variables.
           LIBRARY_REASONING: ${{ vars.LIBRARY_REASONING || 'low' }}
           LIBRARY_AI_MODEL: ${{ inputs.model || vars.LIBRARY_AI_MODEL || 'openai/gpt-oss-120b' }}
-          TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '190000' }}
+          # The lesson drafter shares this model's 200k daily free quota, so the library takes about half.
+          TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '90000' }}
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --except="${{ inputs.section == '' && 'glossary' || '' }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
