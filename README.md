@@ -92,7 +92,7 @@ One-time setup:
 3. Add the repository secrets listed at the top of the workflow file. `DEPLOY_PATH` is `/home/<user>/domains/<domain>/app`. `APP_ENV_FILE` holds the whole production `.env` (from `.env.example`, with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, an `APP_KEY` from `php artisan key:generate --show`, `AI_API_KEY`, and `DSA_LANGUAGES=javascript,python,cpp,java`). It is only written when the server has no `.env` yet; after that, edit `.env` on the server.
 4. Merge to `main` or run the workflow by hand. The first deploy also loads plans and course content. Later deploys don't, unless you run it by hand with **seed** ticked (that resets edited lessons). The DSA problem bank (`DsaSeeder`) is topped up on every deploy and keeps admin edits. The build downloads the Java compiler from teavm.org; if that fails, Java stays hidden.
 5. The first successful deploy moves the old `public_html` to `public_html_backup_<timestamp>` next to it and links `public_html` to the app's `public/` folder. To roll back, remove the link and rename the backup to `public_html`.
-6. Register your account in the app, then make it admin over SSH: `cd ~/domains/<domain>/app && php artisan app:make-admin you@example.com`.
+6. Register your account in the app, then run Actions > Deploy > Run workflow with your email in **admin_email** to make it admin (or over SSH: `cd ~/domains/<domain>/app && php artisan app:make-admin you@example.com`).
 7. Optional, light cron (hPanel > Cron Jobs): `php /home/<user>/domains/<domain>/app/artisan security:prune` once a day.
 
 ## Payments and free trial
