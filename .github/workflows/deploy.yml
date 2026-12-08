@@ -22,6 +22,10 @@ on:
         description: 'Reload plans and course content (done automatically on the first deploy; overwrites edited lessons)'
         type: boolean
         default: false
+      admin_email:
+        description: 'Optional: email of an account that has already signed up, to make admin'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -58,6 +62,7 @@ jobs:
       SSH_PORT: ${{ secrets.DEPLOY_PORT }}
       APP_PATH: ${{ secrets.DEPLOY_PATH }}
       SEED: ${{ inputs.seed && '1' || '0' }}
+      ADMIN_EMAIL: ${{ inputs.admin_email }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +80,13 @@ jobs:
       - run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
       # Also downloads the in-browser Java compiler from teavm.org into public/runner/teavm/.
       - run: npm ci && npm run build
+
+      - name: Check admin email
+        if: inputs.admin_email != ''
+        run: |
+          if ! printf '%s' "$ADMIN_EMAIL" | grep -qE '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'; then
+            echo "::error::admin_email doesn't look like an email address."; exit 1
+          fi
 
       - name: Set up SSH
         env:
@@ -133,7 +145,7 @@ jobs:
       - name: Migrate, cache and go live
         run: |
           ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
-            "APP_PATH='$APP_PATH' SEED='$SEED' bash -se" <<'REMOTE'
+            "APP_PATH='$APP_PATH' SEED='$SEED' ADMIN_EMAIL='$ADMIN_EMAIL' bash -se" <<'REMOTE'
           set -e
           cd "$APP_PATH"
           if [ ! -f .env ]; then echo "No .env in $APP_PATH. Create it first (see README)."; exit 1; fi
@@ -159,6 +171,7 @@ jobs:
             echo "Old web root moved to $BACKUP"
           fi
           php artisan up
+          if [ -n "$ADMIN_EMAIL" ]; then php artisan app:make-admin "$ADMIN_EMAIL"; fi
           REMOTE
 
       - name: Leave maintenance mode if the deploy failed
