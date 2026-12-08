@@ -231,6 +231,9 @@ TXT;
             $reply = preg_replace('/^\s*TITLE:.*$/mi', '', $reply, 1);
         }
         $blocks = array_map(function ($b) {
+            if (isset($b['title']) && is_string($b['title'])) {
+                $b['title'] = trim(preg_replace('/\*\*|__|`/', '', $b['title']), " *_\t");
+            }
             // A model sometimes writes a whole sentence where a short title goes: keep it as body text.
             if (in_array($b['type'] ?? null, ['callout', 'example'], true) && mb_strlen((string) ($b['title'] ?? '')) > 120) {
                 $key = $b['type'] === 'callout' ? 'text' : 'problem';
