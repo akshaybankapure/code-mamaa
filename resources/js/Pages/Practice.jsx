@@ -35,7 +35,7 @@ function PracticeBody({ skill, mastery, question }) {
                         <Badge tone="indigo">{isMcq ? 'Multiple choice' : 'Explain it'}</Badge>
                         <Badge>{DIFFICULTY[question.difficulty]}</Badge>
                     </div>
-                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900">{question.prompt}</Markdown>
+                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900 dark:prose-p:text-gray-100">{question.prompt}</Markdown>
                     <form onSubmit={submit} className="mt-5">
                         {isMcq ? (
                             <McqOptions

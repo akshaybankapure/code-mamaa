@@ -58,7 +58,7 @@ export default function Take({ assessmentId, question, progress }) {
                         <Badge tone="indigo">{shown.track}</Badge>
                         <Badge>{DIFFICULTY[shown.difficulty]}</Badge>
                     </div>
-                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900">{shown.prompt}</Markdown>
+                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900 dark:prose-p:text-gray-100">{shown.prompt}</Markdown>
                     <div className="mt-5">
                         <McqOptions
                             options={shown.options}
