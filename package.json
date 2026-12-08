@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "npm run runner:assets && vite build",
-        "dev": "vite",
+        "dev": "npm run runner:assets && vite",
+        "postinstall": "npm run runner:assets",
         "runner:assets": "code-runner copy-assets public/runner",
         "runner:java": "code-runner fetch-java public/runner/teavm"
     },

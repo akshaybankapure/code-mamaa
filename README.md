@@ -15,7 +15,7 @@ A problem bank with an in-browser editor. Learners write solutions in JavaScript
 
 Code runs entirely in the learner's browser with [`@neuralinc1/code-runner`](https://www.npmjs.com/package/@neuralinc1/code-runner) (Web Workers + WebAssembly), so the server only serves problems and stores verdicts. This keeps shared hosting load near zero.
 
-- `npm run build` copies the runner's worker files to `public/runner/` (deploy that folder with `public/build`).
+- `npm install`, `npm run dev` and `npm run build` all copy the runner's worker files to `public/runner/` (deploy that folder with `public/build`). Without them every run fails with "worker crashed"; the editor now says so and points here.
 - Python and C++ runtimes load from jsDelivr on first use and are cached by the browser. To self-host them instead, see `DSA_PYODIDE_URL` / `DSA_CLANG_URL` in `config/dsa.php`.
 - Java: run `npm run runner:java` before the build (downloads ~7.5 MB to `public/runner/teavm/`), then add `java` to `DSA_LANGUAGES`.
 - Seed or top up the starter bank of 20 problems with `php artisan db:seed --class=DsaSeeder --force`. It only adds missing problems, so admin edits are kept.

@@ -1,6 +1,6 @@
 import CodeEditor from '@/Components/Dsa/CodeEditor';
 import RichText from '@/Components/Dsa/RichText';
-import { comparatorFor, getRunner, onRunnerProgress, VERDICTS } from '@/Components/Dsa/runner';
+import { comparatorFor, explainLoadFailure, getRunner, onRunnerProgress, VERDICTS } from '@/Components/Dsa/runner';
 import { Badge, DIFFICULTY } from '@/Components/Learning/ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
@@ -95,6 +95,10 @@ function Workspace({ problem, languages, runnerAssets, solved, lastCode, submiss
                     memoryLimitMb: problem.runner.memoryLimitMb,
                     signal: abort.current.signal,
                 });
+                if (out.status === 'internal_error') {
+                    out.stderr = await explainLoadFailure(out.stderr || out.compile_output, runnerAssets);
+                    out.compile_output = '';
+                }
                 const runtime = Math.round(out.timings?.runMs ?? performance.now() - started);
                 setResult({ kind, ...out, runtime });
                 const firstFail = out.testResults.findIndex((t) => !t.passed);

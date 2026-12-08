@@ -58,3 +58,21 @@ export async function comparatorFor(mode) {
     const empty = (s) => (s.trim() === '[]' ? 'null' : s);
     return (actual, expected, test) => compareOutputs(empty(actual), empty(expected), test, mode);
 }
+
+/**
+ * When a runtime fails to start, check whether the runner's worker files are being served at
+ * all; a missing public/runner folder is the usual cause and the runner only says "worker crashed".
+ */
+export async function explainLoadFailure(message, { base = '/runner/' } = {}) {
+    if (!/failed to load|worker crashed/i.test(message ?? '')) return message;
+    try {
+        const res = await fetch(new URL(`${base}workers/javascript.worker.js`, window.location.origin), { method: 'HEAD', cache: 'no-store' });
+        if (!res.ok) {
+            return `The code runner's files are missing from this site (${base}workers/ returned ${res.status}). ` +
+                'Run "npm run runner:assets" (or "npm run build") so they are copied to public/runner, then reload.';
+        }
+    } catch {
+        // Fall through to the original message.
+    }
+    return `${message}. If an ad or script blocker is on for this site, try turning it off and reloading.`;
+}
