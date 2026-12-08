@@ -9,6 +9,18 @@ A web app that gets experienced engineers interview-ready for **ML Engineer**, *
 5. **Mock interviews**: text interviews by round type, targeting the learner's weakest skills, with a follow-up per question and a rubric scorecard.
 6. **Readiness score**: 70% weighted skill mastery + 30% recent mock scores; 75 means "start applying".
 
+## Coding practice (DSA)
+
+A problem bank with an in-browser editor. Learners write solutions in JavaScript, Python or C++ (Java optional), **run** them against the examples, then **submit** against every test, including hidden ones. Progress, submission history and an editorial that unlocks after solving are tracked per learner; admins manage problems under **Admin > DSA problems**.
+
+Code runs entirely in the learner's browser with [`@neuralinc1/code-runner`](https://www.npmjs.com/package/@neuralinc1/code-runner) (Web Workers + WebAssembly), so the server only serves problems and stores verdicts. This keeps shared hosting load near zero.
+
+- `npm run build` copies the runner's worker files to `public/runner/` (deploy that folder with `public/build`).
+- Python and C++ runtimes load from jsDelivr on first use and are cached by the browser. To self-host them instead, see `DSA_PYODIDE_URL` / `DSA_CLANG_URL` in `config/dsa.php`.
+- Java: run `npm run runner:java` before the build (downloads ~7.5 MB to `public/runner/teavm/`), then add `java` to `DSA_LANGUAGES`.
+- Seed or top up the starter bank of 20 problems with `php artisan db:seed --class=DsaSeeder --force`. It only adds missing problems, so admin edits are kept.
+- Verdicts are computed in the browser, so a determined learner could fake their own results. That only affects their own progress; re-check on a server before using results for anything public such as leaderboards or certificates.
+
 ## Stack
 
 - Laravel 13 (PHP 8.3+), MySQL / MariaDB
@@ -55,7 +67,7 @@ vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testin
 2. Upload the project, run `composer install --no-dev --optimize-autoloader`.
 3. Point the domain's document root at `public/` (or a subdomain folder whose `index.php` points to it).
 4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`.
-5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force && php artisan db:seed --class=PlanSeeder --force`
+5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force && php artisan db:seed --class=PlanSeeder --force && php artisan db:seed --class=DsaSeeder --force`
 6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
 7. Register your own account in the app, then `php artisan app:make-admin you@yourdomain.com`.
 8. Optional cron (hPanel > Cron Jobs): `* * * * * php /path/to/artisan schedule:run` prunes old login events daily.

@@ -105,6 +105,11 @@ class User extends Authenticatable
         return $this->hasMany(SkillMastery::class);
     }
 
+    public function dsaSubmissions(): HasMany
+    {
+        return $this->hasMany(DsaSubmission::class);
+    }
+
     public function practiceAttempts(): HasMany
     {
         return $this->hasMany(PracticeAttempt::class);

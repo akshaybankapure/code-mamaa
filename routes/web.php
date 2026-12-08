@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DsaController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\MockInterviewController;
 use App\Http\Controllers\OnboardingController;
@@ -73,6 +74,12 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::get('/content', [Admin\ContentController::class, 'index'])->name('content.index');
         Route::get('/content/lessons/{lesson}', [Admin\ContentController::class, 'edit'])->name('content.edit');
         Route::patch('/content/lessons/{lesson}', [Admin\ContentController::class, 'update'])->name('content.update');
+
+        Route::get('/dsa', [Admin\DsaProblemController::class, 'index'])->name('dsa.index');
+        Route::get('/dsa/create', [Admin\DsaProblemController::class, 'create'])->name('dsa.create');
+        Route::post('/dsa', [Admin\DsaProblemController::class, 'store'])->name('dsa.store');
+        Route::get('/dsa/{problem}/edit', [Admin\DsaProblemController::class, 'edit'])->name('dsa.edit');
+        Route::put('/dsa/{problem}', [Admin\DsaProblemController::class, 'update'])->name('dsa.update');
     });
 });
 
@@ -91,6 +98,11 @@ Route::middleware(['auth', 'verified', EnsureOnboarded::class, 'access'])->group
 
     Route::get('/practice/{skill:slug}', [PracticeController::class, 'show'])->name('practice.show');
     Route::post('/practice', [PracticeController::class, 'store'])->middleware('throttle:30,1')->name('practice.store');
+
+    Route::get('/dsa', [DsaController::class, 'index'])->name('dsa.index');
+    Route::get('/dsa/{problem}', [DsaController::class, 'show'])->name('dsa.show');
+    Route::get('/dsa/{problem}/tests', [DsaController::class, 'tests'])->middleware('throttle:60,1')->name('dsa.tests');
+    Route::post('/dsa/{problem}/submissions', [DsaController::class, 'submit'])->middleware('throttle:30,1')->name('dsa.submit');
 
     Route::get('/mocks', [MockInterviewController::class, 'index'])->name('mocks.index');
     Route::post('/mocks', [MockInterviewController::class, 'store'])->middleware('throttle:10,1')->name('mocks.store');
