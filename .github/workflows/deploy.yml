@@ -1,0 +1,90 @@
+name: Deploy
+
+# Manual deploy to shared hosting (Hostinger) over SSH. Run it from Actions > Deploy > Run workflow.
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   DEPLOY_HOST   server IP from hPanel > Advanced > SSH Access
+#   DEPLOY_PORT   SSH port from the same page (Hostinger uses 65002)
+#   DEPLOY_USER   SSH username, e.g. u123456789
+#   DEPLOY_KEY    private SSH key; add its public half in hPanel > SSH Access > SSH keys
+#   DEPLOY_PATH   app folder outside the web root, e.g. /home/u123456789/domains/codemamaa.com/app
+# The .env file lives only on the server in DEPLOY_PATH and is never uploaded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Load plans and course content (first deploy only; overwrites edited lessons)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SSH_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+      SSH_PORT: ${{ secrets.DEPLOY_PORT }}
+      APP_PATH: ${{ secrets.DEPLOY_PATH }}
+      SEED: ${{ inputs.seed && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_mysql
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+      - run: npm ci && npm run build
+
+      - name: Set up SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Put site in maintenance mode
+        run: ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" "cd '$APP_PATH' 2>/dev/null && test -f artisan && php artisan down --retry=15 || true"
+
+      - name: Upload files
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
+            --exclude='/.git' --exclude='/.github' --exclude='/node_modules' --exclude='/tests' \
+            --exclude='/.env' --exclude='/storage/' --exclude='/public/storage' \
+            ./ "$SSH_TARGET:$APP_PATH/"
+
+      - name: Migrate, cache and go live
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+            "APP_PATH='$APP_PATH' SEED='$SEED' bash -se" <<'REMOTE'
+          set -e
+          cd "$APP_PATH"
+          if [ ! -f .env ]; then echo "No .env in $APP_PATH. Create it first (see README)."; exit 1; fi
+          mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          php artisan migrate --force
+          if [ "$SEED" = "1" ]; then
+            php artisan db:seed --class=PlanSeeder --force
+            php artisan db:seed --class=ContentSeeder --force
+          fi
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          php artisan up
+          REMOTE

@@ -62,6 +62,19 @@ vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testin
 
 Sessions, cache and queue use the database driver, so no Redis is needed.
 
+### Automated deploy to Hostinger (GitHub Actions)
+
+`.github/workflows/deploy.yml` builds the app and uploads it over SSH. It only runs when started by hand (Actions > Deploy > Run workflow).
+
+One-time setup on the server (hPanel > Advanced > SSH Access, then SSH in):
+
+1. Create a MySQL database and user in hPanel > Databases.
+2. `mkdir -p ~/domains/codemamaa.com/app` and create `~/domains/codemamaa.com/app/.env` from `.env.example` with production values and an `APP_KEY` (`php artisan key:generate --show` locally gives one).
+3. Serve the app's `public/` folder as the web root: back up the old folder, then `cd ~/domains/codemamaa.com && mv public_html public_html.old && ln -s app/public public_html`.
+4. Add the five `DEPLOY_*` secrets listed at the top of the workflow file to the repository.
+5. Run the workflow with **seed** ticked the first time, then unticked for later deploys (seeding resets edited lessons).
+6. Add the cron entry from step 8 above with the app path.
+
 ## Payments and free trial
 
 - New accounts get a free trial (`BILLING_TRIAL_DAYS`, default 7). When it ends, learning pages redirect to **Plan and billing**.
