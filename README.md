@@ -66,7 +66,7 @@ vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testin
 1. Build assets locally or in CI: `npm ci && npm run build` (produces `public/build`).
 2. Upload the project, run `composer install --no-dev --optimize-autoloader`.
 3. Point the domain's document root at `public/` (or a subdomain folder whose `index.php` points to it).
-4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`.
+4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`, and `DSA_LANGUAGES=javascript,python,cpp,java` (or leave it unset for all four).
 5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force && php artisan db:seed --class=PlanSeeder --force && php artisan db:seed --class=DsaSeeder --force`
 6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
 7. Register your own account in the app, then `php artisan app:make-admin you@yourdomain.com`.
