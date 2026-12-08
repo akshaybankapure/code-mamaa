@@ -89,7 +89,7 @@ TXT,
         $faqs = $maxFaq > 0 ? max($minFaq, min($maxFaq, $minFaq + 2)).' to '.$maxFaq : '0';
         $brief = str_replace(
             ['{faqs}', '{faqs_line}'],
-            [$faqs, $maxFaq > 0 ? "Optionally end with "## Frequently asked questions": up to {$maxFaq} questions as ### headings, each answered in 2 to 3 sentences." : ''],
+            [$faqs, $maxFaq > 0 ? "Optionally end with \"## Frequently asked questions\": up to {$maxFaq} questions as ### headings, each answered in 2 to 3 sentences." : ''],
             self::SECTION_BRIEFS[$topic['section']],
         );
         $links = collect($linkable)->take(40)->map(fn ($l) => "- {$l['title']}: {$l['path']}")->implode("\n");

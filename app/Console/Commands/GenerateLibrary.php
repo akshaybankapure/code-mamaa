@@ -52,13 +52,14 @@ class GenerateLibrary extends Command
         }
 
         $generator = new Generator($client, $library, fn ($line) => $this->line($line));
-        $written = $flagged = 0;
+        $written = $flagged = $failed = 0;
         foreach ($todo as $i => $topic) {
             $this->info(sprintf('[%d/%d] %s/%s', $i + 1, $todo->count(), $topic['section'], $topic['slug']));
             try {
                 ['page' => $page, 'notes' => $notes] = $generator->generate($topic, $this->linkable($topics, $topic));
             } catch (Throwable $e) {
                 $this->error('  failed: '.$e->getMessage());
+                $failed++;
 
                 continue;
             }
@@ -80,7 +81,7 @@ class GenerateLibrary extends Command
 
         $this->info("Wrote {$written} page(s), {$flagged} flagged. Review them, set `review: passed` on fixed ones, then commit.");
 
-        return self::SUCCESS;
+        return $failed > 0 && $written === 0 ? self::FAILURE : self::SUCCESS;
     }
 
     private function client(): OpenAiCompatibleClient

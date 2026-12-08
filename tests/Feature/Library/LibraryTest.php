@@ -9,6 +9,7 @@ use App\Services\Library\Builder;
 use App\Services\Library\Generator;
 use App\Services\Library\Library;
 use App\Services\Library\Page;
+use App\Services\Library\Prompts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -152,5 +153,18 @@ class LibraryTest extends TestCase
 
         [, , $problems] = $generator->parse("# Title\nShort body with \\frac{a}{b}", $topic, $section);
         $this->assertGreaterThanOrEqual(3, count($problems));
+    }
+
+    public function test_every_section_has_a_draft_prompt(): void
+    {
+        foreach (config('library.sections') as $key => $section) {
+            $messages = Prompts::draft(
+                ['section' => $key, 'slug' => 'x', 'title' => 'X', 'track' => 'ml-fundamentals'],
+                $section,
+                [['title' => 'Y', 'path' => '/library/concepts/y/']],
+            );
+            $this->assertStringContainsString('DESCRIPTION:', $messages[1]['content']);
+            $this->assertStringNotContainsString('{faqs', $messages[1]['content']);
+        }
     }
 }
