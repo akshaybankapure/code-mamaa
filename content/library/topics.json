@@ -75,5 +75,2833 @@
         "slug": "sql-window-functions",
         "title": "SQL window functions cheat sheet",
         "angle": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD, running totals, moving averages, frames (ROWS vs RANGE), PARTITION BY vs GROUP BY, and the classic interview queries they solve."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "gradient-descent-variants-convergence",
+        "title": "Gradient descent variants and convergence",
+        "angle": "Explain batch, mini‑batch, stochastic, momentum, Adam, RMSProp and their convergence behaviour"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "regularisation-techniques-beyond-l1-l2",
+        "title": "Regularisation techniques beyond L1/L2",
+        "angle": "Cover dropout, early stopping, data augmentation, and weight decay in depth"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "ensemble-methods-bagging-vs-boosting",
+        "title": "Ensemble methods: bagging vs boosting",
+        "angle": "Contrast random forests, gradient boosting, AdaBoost and XGBoost with theory and practice"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "feature-engineering-fundamentals",
+        "title": "Feature engineering fundamentals",
+        "angle": "Show how to create, select and transform features with examples and metric impact"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "cross-validation-strategies",
+        "title": "Cross‑validation strategies",
+        "angle": "Detail k‑fold, stratified, time‑series CV, nested CV and when each is appropriate"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "hyperparameter-optimisation-techniques",
+        "title": "Hyperparameter optimisation techniques",
+        "angle": "Discuss grid search, random search, Bayesian optimisation, Hyperband and practical tips"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "model-evaluation-metrics-classification",
+        "title": "Model evaluation metrics for classification",
+        "angle": "Derive accuracy, precision, recall, F1, ROC‑AUC, PR‑AUC with worked examples"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "model-evaluation-metrics-regression",
+        "title": "Model evaluation metrics for regression",
+        "angle": "Explain MSE, RMSE, MAE, R², adjusted R² and how to interpret them"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "calibration-of-probabilistic-classifiers",
+        "title": "Calibration of probabilistic classifiers",
+        "angle": "Show Platt scaling, isotonic regression, and how calibration affects decision thresholds"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "bias-in-data-and-models",
+        "title": "Bias in data and models",
+        "angle": "Differentiate statistical bias, representation bias, and algorithmic bias with mitigation strategies"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "explainability-interpretability-methods",
+        "title": "Explainability and interpretability methods",
+        "angle": "Cover LIME, SHAP, partial dependence, and counterfactual explanations"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "time-series-forecasting-basics",
+        "title": "Time‑series forecasting basics",
+        "angle": "Introduce ARIMA, SARIMA, Prophet, and state‑space models with assumptions and use‑cases"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "causal-inference-in-ml",
+        "title": "Causal inference in ML",
+        "angle": "Explain potential outcomes, propensity score matching, and instrumental variables in ML context"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "graph-neural-networks-fundamentals",
+        "title": "Graph neural networks fundamentals",
+        "angle": "Derive message passing, GCN layer formula, and typical applications in recommendation and chemistry"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "reinforcement-learning-core-concepts",
+        "title": "Reinforcement learning core concepts",
+        "angle": "Define MDP, policy, value function, Bellman equations, and policy gradients with toy examples"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "transfer-learning-fine-tuning-strategies",
+        "title": "Transfer learning and fine‑tuning strategies",
+        "angle": "Show how pre‑trained models are adapted, freezing layers, learning rates, and domain adaptation techniques"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "few-shot-learning-mechanisms",
+        "title": "Few‑shot learning mechanisms",
+        "angle": "Explain metric learning, prototypical networks, and prompt‑based adaptation for LLMs"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "contrastive-learning-principles",
+        "title": "Contrastive learning principles",
+        "angle": "Detail InfoNCE loss, temperature scaling, and SimCLR/SimSiam architectures"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "optimization-pitfalls-vanishing-exploding-gradients",
+        "title": "Optimization pitfalls: vanishing/exploding gradients",
+        "angle": "Show why they occur, detection, and remedies like batch norm, residual connections"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "neural-architecture-search-basics",
+        "title": "Neural architecture search basics",
+        "angle": "Explain NAS, reinforcement learning controller, and evolutionary search with practical constraints"
+    },
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "auto-ml-pipelines-workflow",
+        "title": "Auto‑ML pipelines and workflow",
+        "angle": "Describe Auto‑Gluon, H2O, TPOT, and how they automate feature engineering, model selection, and hyperparameter tuning"
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "cnn-layer-math-intuition",
+        "title": "Convolutional neural network layer math and intuition",
+        "angle": "Explains the forward and backward pass of a 2‑D convolution, receptive fields and padding choices."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "batch-normalization-why-it-works",
+        "title": "Batch normalization: why it works and when to use it",
+        "angle": "Derives the mean/variance scaling, shows its effect on gradient flow and regularisation."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "dropout-bayesian-approximation",
+        "title": "Dropout as a Bayesian approximation",
+        "angle": "Presents dropout training as an approximate Bayesian inference over network weights."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "adam-hyperparameters-impact",
+        "title": "Adam optimiser hyperparameters and their impact",
+        "angle": "Explores epsilon, beta1, beta2, learning rate schedules and how they affect convergence."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "gradient-clipping-rnns",
+        "title": "Gradient clipping techniques for RNNs",
+        "angle": "Details norm‑based and value‑based clipping, with equations and use‑case examples."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "learning-rate-schedulers-practice",
+        "title": "Learning rate schedulers in practice",
+        "angle": "Compares step, cosine, cyclic, and warm‑up schedules with worked examples."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "weight-decay-vs-l2-regularisation",
+        "title": "Weight decay vs L2 regularisation in optimisers",
+        "angle": "Clarifies the difference between explicit weight decay and implicit L2 penalty in optimisers."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "early-stopping-validation-curves",
+        "title": "Early stopping criteria and validation curves",
+        "angle": "Shows how to detect over‑fitting via validation loss curves and set patience parameters."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "gradient-checkpointing-memory-efficiency",
+        "title": "Gradient checkpointing for memory‑efficient training",
+        "angle": "Explains trade‑offs between compute and memory, with a PyTorch example."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "mixed-precision-training-fundamentals",
+        "title": "Mixed‑precision training fundamentals",
+        "angle": "Describes FP16/FP32 casting, loss scaling and hardware considerations."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "label-smoothing-classification",
+        "title": "Label smoothing in classification tasks",
+        "angle": "Derives the modified cross‑entropy loss and its regularisation effect."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "knowledge-distillation-loss-design",
+        "title": "Knowledge distillation loss design",
+        "angle": "Shows how to combine hard labels and soft teacher logits into a single training objective."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "curriculum-learning-neural-nets",
+        "title": "Curriculum learning strategy for neural nets",
+        "angle": "Explains ordering training samples by difficulty and its impact on convergence."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "data-augmentation-image-classification",
+        "title": "Data augmentation pipelines for image classification",
+        "angle": "Lists common transforms, probability schedules and their effect on model robustness."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "contrastive-loss-variants",
+        "title": "Contrastive loss variants (NT-Xent, InfoNCE)",
+        "angle": "Derives each loss, compares temperature parameters and sampling strategies."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "self-supervised-vision-pretraining",
+        "title": "Self‑supervised vision pretraining: SimCLR vs MoCo",
+        "angle": "Contrasts momentum encoder use, queue size and negative sampling."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "transformer-decoder-masking",
+        "title": "Transformer decoder attention masking patterns",
+        "angle": "Illustrates causal, padding and future‑token masks with code snippets."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "layer-scaling-residual-scaling",
+        "title": "Layer scaling and residual scaling in deep nets",
+        "angle": "Shows how scaling factors improve training stability in very deep architectures."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "integrated-gradients-explainability",
+        "title": "Gradient‑based explainability: Integrated Gradients",
+        "angle": "Derives the integral formulation and demonstrates on a small network."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "prompt-engineering-fundamentals",
+        "title": "Prompt engineering fundamentals",
+        "angle": "Explain how prompt design shapes LLM outputs and typical interview questions on tokenisation, temperature, and few‑shot prompts."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "tokenisation-strategies-in-llms",
+        "title": "Tokenisation strategies in LLMs",
+        "angle": "Describe word‑piece, BPE, and sentencepiece tokenisers, their vocab sizes, and how they affect model capacity and inference speed."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "decoding-algorithms-for-text-generation",
+        "title": "Decoding algorithms for text generation",
+        "angle": "Compare greedy, beam, nucleus, and top‑k decoding, including trade‑offs in diversity and computational cost."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "llm-pretraining-objectives",
+        "title": "LLM pre‑training objectives",
+        "angle": "Detail causal language modelling, masked LM, and denoising objectives, with maths for loss functions and typical dataset sizes."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "position-encoding-in-transformers",
+        "title": "Position encoding in Transformers",
+        "angle": "Explain absolute, relative, and rotary embeddings, their impact on sequence length generalisation, and common interview follow‑ups."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "llm-scaling-laws",
+        "title": "LLM scaling laws",
+        "angle": "Summarise the empirical relationships between model size, data, compute, and performance, with equations and real‑world examples."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "parameter-efficient-fine-tuning-techniques",
+        "title": "Parameter‑efficient fine‑tuning techniques",
+        "angle": "Cover LoRA, prefix‑tuning, adapters, and prompt‑tuning, highlighting when each is preferred in interview scenarios."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "prompt-tuning-versus-fine-tuning-tradeoffs",
+        "title": "Prompt‑tuning versus fine‑tuning trade‑offs",
+        "angle": "Contrast computational cost, data requirements, and model generalisation between full fine‑tuning and lightweight prompt methods."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "llm-inference-optimisation",
+        "title": "LLM inference optimisation",
+        "angle": "Discuss techniques such as tensor parallelism, quantisation, and sparsity, with examples of latency reductions."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "model-quantisation-for-llms",
+        "title": "Model quantisation for LLMs",
+        "angle": "Explain post‑training and quantisation‑aware training, 8‑bit versus 4‑bit quantisation, and impact on accuracy."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "sparse-attention-mechanisms",
+        "title": "Sparse attention mechanisms",
+        "angle": "Describe locality‑aware, block‑sparse, and linear attention, and how they reduce O(n²) complexity in Transformers."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "reinforcement-learning-for-dialogue-agents",
+        "title": "Reinforcement learning for dialogue agents",
+        "angle": "Outline policy gradients, reward shaping, and exploration strategies used in conversational AI systems."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "graph-based-language-models",
+        "title": "Graph‑based language models",
+        "angle": "Introduce graph neural networks for knowledge‑augmented LLMs, including message‑passing equations and use cases."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "multimodal-fusion-techniques",
+        "title": "Multimodal fusion techniques",
+        "angle": "Compare early, late, and cross‑modal fusion, with examples from vision‑language and audio‑text models."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "adversarial-robustness-in-llms",
+        "title": "Adversarial robustness in LLMs",
+        "angle": "Cover adversarial attacks, defensive distillation, and prompt‑based mitigation strategies for language models."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "llm-interpretability-methods",
+        "title": "LLM interpretability methods",
+        "angle": "Explain token‑importance, saliency maps, and counterfactual prompts, and discuss common interview probing questions."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "knowledge-graph-integration-in-llms",
+        "title": "Knowledge‑graph integration in LLMs",
+        "angle": "Detail retrieval‑augmented generation, graph‑to‑text pipelines, and their impact on factuality."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "differential-privacy-for-language-models",
+        "title": "Differential privacy for language models",
+        "angle": "Show how noise addition and clipping preserve privacy, with epsilon‑delta calculations for training data."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "llm-bias-mitigation-strategies",
+        "title": "LLM bias mitigation strategies",
+        "angle": "Review fine‑tuning, data filtering, and prompt‑engineering techniques to reduce harmful outputs."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "prompt-based-few-shot-evaluation-metrics",
+        "title": "Prompt‑based few‑shot evaluation metrics",
+        "angle": "Define accuracy, BLEU, ROUGE, and perplexity in the context of few‑shot prompts, with worked examples."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "token-level-vs-sentence-level-embeddings",
+        "title": "Token‑level vs sentence‑level embeddings",
+        "angle": "Contrast contextual embeddings from transformers with sentence‑piece embeddings, including dimensionality and similarity use cases."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "scaling-laws-neural-language-models",
+        "title": "Scaling Laws for Neural Language Models",
+        "angle": "Explains how performance scales with model size, data, and compute, including the mathematical form of the scaling law and practical implications for LLM design."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "prompt-engineering-few-shot-retrieval",
+        "title": "Prompt Engineering for Few‑Shot Retrieval",
+        "angle": "Covers techniques to craft prompts that guide retrieval‑augmented LLMs, with examples of prompt templates and evaluation strategies."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "sparse-transformer-architectures",
+        "title": "Sparse Transformer Architectures",
+        "angle": "Describes methods like Longformer and Performer that reduce attention complexity, including the sparsity patterns and their impact on memory and speed."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "quantised-inference-large-language-models",
+        "title": "Quantised Inference for Large Language Models",
+        "angle": "Explains integer‑quantisation techniques (int8, int4), calibration, and the trade‑off between accuracy and inference latency."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "knowledge-graph-enhanced-language-models",
+        "title": "Knowledge‑Graph‑Enhanced Language Models",
+        "angle": "Shows how to integrate structured graph data into LLMs via entity embeddings or graph neural layers, with worked examples of knowledge‑aware decoding."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "differentially-private-fine-tuning-llms",
+        "title": "Differentially Private Fine‑Tuning of LLMs",
+        "angle": "Details the DP‑SGD algorithm, clipping and noise schedules, and how privacy budgets affect fine‑tuning performance on sensitive data."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "adversarial-robustness-vision-llm",
+        "title": "Adversarial Robustness for Vision‑LLM Pipelines",
+        "angle": "Explains threat models, attack methods (e.g., FGSM, PGD) and defense strategies like input preprocessing and robust training for multimodal systems."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "model-compression-structured-pruning",
+        "title": "Model Compression via Structured Pruning",
+        "angle": "Covers pruning of entire channels or heads in transformers, criteria for importance, and the effect on latency and accuracy."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "self-supervised-audio-representation-learning",
+        "title": "Self‑Supervised Audio Representation Learning",
+        "angle": "Describes contrastive and predictive pretraining for audio, including data augmentations, loss functions, and downstream fine‑tuning."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "bayesian-neural-networks-uncertainty-estimation",
+        "title": "Bayesian Neural Networks for Uncertainty Estimation",
+        "angle": "Explains variational inference in BNNs, reparameterisation tricks, and how to compute predictive uncertainty in practice."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "reinforcement-learning-dialogue-management",
+        "title": "Reinforcement Learning for Dialogue Management",
+        "angle": "Shows how policy optimisation (PPO, DQN) can be applied to dialogue policies, with reward shaping examples and evaluation metrics."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-system-design",
+        "slug": "multimodal-fusion-cross-attention",
+        "title": "Multimodal Fusion via Cross‑Attention",
+        "angle": "Details the architecture of cross‑modal attention layers, how to align modalities, and loss functions for joint representation learning."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "model-deployment-strategies-for-production",
+        "title": "Model Deployment Strategies for Production",
+        "angle": "Explains container‑based, serverless, and edge deployment options and how to choose between them."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "ci-cd-pipelines-for-machine-learning-models",
+        "title": "CI/CD Pipelines for Machine Learning Models",
+        "angle": "Details how to automate training, testing, and deployment stages using tools like GitHub Actions and Argo."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "feature-store-architecture-and-best-practices",
+        "title": "Feature Store Architecture and Best Practices",
+        "angle": "Covers the design of feature stores, data consistency, and real‑time feature serving for inference."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "model-versioning-and-registry-management",
+        "title": "Model Versioning and Registry Management",
+        "angle": "Shows how to track model artifacts, metadata, and lineage in a registry such as MLflow or DVC."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "reproducible-machine-learning-workflows",
+        "title": "Reproducible Machine Learning Workflows",
+        "angle": "Describes reproducibility techniques: deterministic seeds, environment locking, and container snapshots."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "data-versioning-for-training-pipelines",
+        "title": "Data Versioning for Training Pipelines",
+        "angle": "Explains how to version raw and processed data with tools like DVC or LakeFS to ensure consistent experiments."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "monitoring-model-performance-in-production",
+        "title": "Monitoring Model Performance in Production",
+        "angle": "Outlines metrics, alerts, and dashboards for tracking accuracy, latency, and drift of live models."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "model-drift-detection-techniques",
+        "title": "Model Drift Detection Techniques",
+        "angle": "Presents statistical tests and sliding‑window methods to detect changes in data distribution or model output."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "batch-vs-online-inference-architecture",
+        "title": "Batch vs Online Inference Architecture",
+        "angle": "Compares the trade‑offs of batch processing versus real‑time inference for different use cases."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "auto-scaling-inference-services",
+        "title": "Auto‑Scaling Inference Services",
+        "angle": "Details how to scale GPU or CPU inference clusters automatically based on request load and latency targets."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "ab-testing-for-model-updates",
+        "title": "A/B Testing for Model Updates",
+        "angle": "Shows how to design, run, and analyze A/B tests to evaluate new model versions against production baselines."
+    },
+    {
+        "section": "concepts",
+        "track": "mlops",
+        "slug": "explainability-in-production-systems",
+        "title": "Explainability in Production Systems",
+        "angle": "Explores how to embed SHAP, LIME, or counterfactual explanations into live inference pipelines."
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "statistical-significance-testing-model-comparison",
+        "title": "Statistical significance testing in model comparison",
+        "angle": "Explains hypothesis tests, p‑values, and confidence intervals for comparing two ML models on a test set"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "permutation-tests-performance-evaluation",
+        "title": "Permutation tests for performance evaluation",
+        "angle": "Shows how to generate null distributions for accuracy differences without distributional assumptions"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "effect-size-metrics-classification",
+        "title": "Effect size metrics for classification",
+        "angle": "Describes Cohen's d, Hedges' g, and odds ratio as alternatives to p‑values for model impact"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "bootstrapping-confidence-intervals-auc",
+        "title": "Bootstrapping confidence intervals for AUC",
+        "angle": "Presents a step‑by‑step bootstrap procedure to estimate uncertainty of ROC‑AUC"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "sample-size-binary-classification",
+        "title": "Sample‑size calculation for binary classification",
+        "angle": "Derives formulas to determine required training size given desired error bounds and prevalence"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "power-analysis-regression-models",
+        "title": "Power analysis for regression models",
+        "angle": "Explains how to compute power and required n for detecting a given coefficient in linear regression"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "multiple-comparison-correction-model-selection",
+        "title": "Multiple‑comparison correction in model selection",
+        "angle": "Illustrates Bonferroni, Holm, and Benjamini‑Hochberg adjustments when testing many models"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "bayesian-model-averaging-uncertainty-estimation",
+        "title": "Bayesian model averaging for uncertainty estimation",
+        "angle": "Details how to combine predictions weighted by posterior model probabilities to reduce variance"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "cross-entropy-vs-log-loss",
+        "title": "Cross‑entropy vs. log‑loss interpretation",
+        "angle": "Clarifies the mathematical relationship and when each is preferred in classification tasks"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "calibration-curves-brier-score",
+        "title": "Calibration curves and Brier score analysis",
+        "angle": "Shows how to plot reliability diagrams and compute Brier scores to assess probability calibration"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "reliability-diagram-construction",
+        "title": "Reliability diagram construction from scratch",
+        "angle": "Walks through binning probabilities, computing observed frequencies, and plotting the curve manually"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "statistical-tests-time-series-stationarity",
+        "title": "Statistical tests for time‑series stationarity",
+        "angle": "Covers Augmented Dickey‑Fuller and KPSS tests and their assumptions for detecting non‑stationarity"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "kfold-stratified-kfold-imbalanced-data",
+        "title": "K‑fold vs. stratified K‑fold CV for imbalanced data",
+        "angle": "Explains why stratification preserves class ratios and how it affects variance estimates"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "nested-cross-validation-hyperparameter-tuning",
+        "title": "Nested cross‑validation for hyperparameter tuning",
+        "angle": "Demonstrates the two‑loop CV scheme to avoid optimistic bias when selecting hyperparameters"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "monte-carlo-simulation-expected-error",
+        "title": "Monte‑Carlo simulation for expected error estimation",
+        "angle": "Shows how to simulate data draws to estimate expected generalisation error under a given data‑generating process"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "stability-selection-feature-importance",
+        "title": "Stability selection for feature importance",
+        "angle": "Describes how to run subsampling + regularised models to obtain robust feature selection probabilities"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "permutation-feature-importance-shap-values",
+        "title": "Permutation feature importance vs. SHAP values",
+        "angle": "Contrasts computational cost, interpretation, and assumptions between two popular feature importance techniques"
+    },
+    {
+        "section": "concepts",
+        "track": "stats-experimentation",
+        "slug": "confidence-intervals-feature-importance",
+        "title": "Confidence intervals for feature importance rankings",
+        "angle": "Presents bootstrap methods to quantify uncertainty around the ranking of features"
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-window-functions-feature-engineering",
+        "title": "SQL Window Functions for Feature Engineering",
+        "angle": "Explain how window functions can derive time‑based and aggregate features directly in SQL for ML pipelines."
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-joins-data-normalisation",
+        "title": "SQL Joins and Data Normalisation for Model Input",
+        "angle": "Show how different join types and normalisation levels affect data quality and feature creation in SQL."
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-ctes-incremental-features",
+        "title": "Using CTEs for Incremental Feature Updates",
+        "angle": "Illustrate how Common Table Expressions can streamline incremental data processing for retraining models."
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-partitioning-sharding",
+        "title": "SQL Partitioning and Sharding for Large‑Scale Training",
+        "angle": "Discuss how table partitioning and sharding strategies improve query performance for massive training datasets."
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-data-quality-checks",
+        "title": "Data Quality Checks in SQL for ML",
+        "angle": "Cover common SQL patterns to detect missing values, outliers, and distribution shifts before feeding data into models."
+    },
+    {
+        "section": "concepts",
+        "track": "sql-data",
+        "slug": "sql-aggregation-online-learning",
+        "title": "SQL Aggregation Pipelines for Online Learning",
+        "angle": "Demonstrate how SQL can aggregate streaming data into statistics that feed online learning algorithms in real time."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "learning-rate-schedules-deep-networks",
+        "title": "Learning rate schedules for deep networks",
+        "angle": "Explain the math and intuition behind cosine decay, step decay, and cyclic learning rates, with code examples and common interview follow‑ups."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "contrastive-learning-image-embeddings",
+        "title": "Contrastive learning for image embeddings",
+        "angle": "Detail the InfoNCE objective, temperature tuning, and data‑augmentation pipelines, plus typical interview questions on negative sampling."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "prompt-tuning-vs-full-fine-tuning",
+        "title": "Prompt‑tuning versus full fine‑tuning trade‑offs",
+        "angle": "Contrast parameter‑efficient prompting, LoRA, and full‑model fine‑tuning, covering memory, speed, and generalisation questions."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "sparse-attention-transformers",
+        "title": "Sparse attention mechanisms in Transformers",
+        "angle": "Explain linear‑time attention variants (Linformer, Performer), their kernel approximations, and interview questions on scalability."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "model-drift-detection-production",
+        "title": "Model drift detection techniques for production",
+        "angle": "Detail sliding‑window KS tests, population‑stability index, and concept‑drift alerts, plus interview questions on monitoring pipelines."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "bias-variance-trade-off-explained",
+        "title": "Bias-variance trade-off explained",
+        "angle": "Clarifies the core concept, illustrates with simple models and typical interview follow‑ups."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "gradient-boosting-interview-questions",
+        "title": "Gradient boosting interview questions",
+        "angle": "Covers algorithm mechanics, loss functions, and common performance pitfalls."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "l1-vs-l2-regularization",
+        "title": "L1 vs L2 regularization",
+        "angle": "Explains mathematical differences, effect on sparsity, and model selection scenarios."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "sliding-window-pattern",
+        "title": "Sliding window pattern",
+        "angle": "Details the technique for sequence data, complexity analysis, and typical coding questions."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "cnn-architecture-choices",
+        "title": "Convolutional neural network architecture choices",
+        "angle": "Discusses filter sizes, strides, padding, and when to use depthwise separable convs."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "attention-mechanism-in-transformers",
+        "title": "Attention mechanism in transformers",
+        "angle": "Breaks down query/key/value math, scaling, and multi‑head attention implementation."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "reinforcement-learning-policy-gradients",
+        "title": "Reinforcement learning policy gradients",
+        "angle": "Explains policy gradient theorem, REINFORCE algorithm, variance reduction tricks."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "unsupervised-representation-learning-methods",
+        "title": "Unsupervised representation learning methods",
+        "angle": "Covers autoencoders, contrastive loss, and evaluation metrics."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "explainability-techniques-for-black-box-models",
+        "title": "Explainability techniques for black‑box models",
+        "angle": "Highlights SHAP, LIME, partial dependence plots, and model‑agnostic vs model‑specific."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-fundamentals",
+        "slug": "time-series-forecasting-evaluation-metrics",
+        "title": "Time‑series forecasting evaluation metrics",
+        "angle": "Details MAE, RMSE, MAPE, and business‑impact considerations."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "dropout-and-regularisation-in-deep-networks",
+        "title": "Dropout and Regularisation in Deep Networks",
+        "angle": "Explain how dropout works, when to use it, and how it compares to other regularisation techniques in practice."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "batch-normalisation-vs-layer-normalisation",
+        "title": "Batch Normalisation vs Layer Normalisation",
+        "angle": "Describe the mechanics, benefits, and trade‑offs of batch‑norm and layer‑norm across different architectures."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "gradient-vanishing-and-exploding-problems",
+        "title": "Gradient Vanishing and Exploding Problems",
+        "angle": "Detail the causes, detection methods, and mitigation strategies for vanishing/exploding gradients in deep nets."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "weight-initialisation-schemes",
+        "title": "Weight Initialization Schemes",
+        "angle": "Cover Xavier, He, and orthogonal initialisation, their theoretical justification, and practical impact on training."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "learning-rate-scheduling-techniques",
+        "title": "Learning Rate Scheduling Techniques",
+        "angle": "Discuss step, exponential, cosine, and adaptive schedules, and when each is appropriate for convergence."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "residual-connections-and-highway-networks",
+        "title": "Residual Connections and Highway Networks",
+        "angle": "Explain the architecture, training benefits, and how residuals help in very deep models."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "model-compression-pruning-and-quantisation",
+        "title": "Model Compression: Pruning and Quantisation",
+        "angle": "Outline pruning methods, quantisation levels, and their effect on inference latency and accuracy."
+    },
+    {
+        "section": "interview-questions",
+        "track": "deep-learning",
+        "slug": "neural-architecture-search-basics",
+        "title": "Neural Architecture Search (NAS) Basics",
+        "angle": "Introduce NAS frameworks, search spaces, and evaluation criteria used in automated architecture design."
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "few-shot-prompt-engineering-llms",
+        "title": "Few‑shot Prompt Engineering for LLMs",
+        "angle": "How to design prompts that elicit correct responses from large language models with minimal examples"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "prompt-injection-attacks-mitigation",
+        "title": "Prompt Injection Attacks and Mitigation",
+        "angle": "Understanding and defending against malicious prompts that manipulate model behaviour"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "tokenisation-strategies-multilingual-models",
+        "title": "Tokenisation Strategies for Multilingual Models",
+        "angle": "Comparing subword, wordpiece, and character‑level tokenisers in cross‑lingual contexts"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "llm-alignment-reward-modeling",
+        "title": "LLM Alignment and Reward Modelling",
+        "angle": "Techniques for shaping model outputs to match human values using reward functions"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "zero-shot-learning-vision-language-models",
+        "title": "Zero‑shot Learning with Vision‑Language Models",
+        "angle": "Applying CLIP‑style models to classify unseen categories via textual prompts"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "federated-learning-llm-deployment",
+        "title": "Federated Learning for LLM Deployment",
+        "angle": "Designing privacy‑preserving training pipelines for language models across edge devices"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "efficient-transformer-variants",
+        "title": "Efficient Transformer Variants (e.g., Performer, Longformer)",
+        "angle": "Reducing quadratic self‑attention complexity while maintaining performance"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "data-centric-ai-llm-corpora",
+        "title": "Data‑centric AI: Curating Training Corpora for LLMs",
+        "angle": "Strategies for selecting, cleaning, and balancing data to improve language model quality"
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "prompt-based-vs-full-model-fine-tuning",
+        "title": "Prompt‑Based Fine‑tuning vs Full‑Model Fine‑tuning",
+        "angle": "Comparing parameter‑efficient fine‑tuning methods for adapting large models"
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "model-deployment-pipelines-for-ml-systems",
+        "title": "Model Deployment Pipelines for ML Systems",
+        "angle": "Describe end‑to‑end flow from model training to production, including versioning, monitoring, and rollback strategies."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "data-version-control-and-reproducibility",
+        "title": "Data Version Control and Reproducibility",
+        "angle": "Explain tools and practices for tracking datasets, ensuring deterministic training, and reproducing results."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "feature-store-design-and-usage",
+        "title": "Feature Store Design and Usage",
+        "angle": "Cover architecture of feature stores, real‑time vs batch feature pipelines, and consistency guarantees."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "online-learning-and-incremental-model-updates",
+        "title": "Online Learning and Incremental Model Updates",
+        "angle": "Discuss algorithms, data ingestion, and system constraints for updating models on streaming data."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "model-serving-latency-optimization",
+        "title": "Model Serving Latency Optimization",
+        "angle": "Explore batching, model quantisation, and hardware acceleration to meet strict inference latency SLAs."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "scalable-hyperparameter-tuning-at-scale",
+        "title": "Scalable Hyperparameter Tuning at Scale",
+        "angle": "Outline distributed search strategies, early stopping, and resource allocation for large‑scale tuning."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "robustness-to-distribution-shift",
+        "title": "Robustness to Distribution Shift",
+        "angle": "Detail detection, mitigation, and evaluation techniques for models encountering covariate shift or concept drift."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-system-design",
+        "slug": "explainability-in-production-ml-pipelines",
+        "title": "Explainability in Production ML Pipelines",
+        "angle": "Show how to integrate SHAP, LIME, or counterfactuals into monitoring and alerting for model decisions."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "data-drift-detection-and-mitigation",
+        "title": "Data Drift Detection and Mitigation",
+        "angle": "How to detect, quantify, and respond to changes in data distributions in production ML systems."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "model-card-creation-and-maintenance",
+        "title": "Model Card Creation and Maintenance",
+        "angle": "Best practices for documenting model metadata, performance, and ethical considerations throughout the ML lifecycle."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "feature-engineering-for-tabular-data",
+        "title": "Feature Engineering for Tabular Data",
+        "angle": "Techniques to transform raw tabular inputs into high‑quality features, including interaction terms, encoding, and scaling."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "pipeline-orchestration-with-airflow-and-kubeflow",
+        "title": "Pipeline Orchestration with Airflow and Kubeflow",
+        "angle": "Designing reproducible, scalable data and model pipelines using workflow engines and containerised components."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "model-governance-and-auditing",
+        "title": "Model Governance and Auditing",
+        "angle": "Processes for tracking model lineage, compliance checks, and audit trails in regulated environments."
+    },
+    {
+        "section": "interview-questions",
+        "track": "mlops",
+        "slug": "hyperparameter-optimization-with-bayesian-methods",
+        "title": "Hyperparameter Optimization with Bayesian Methods",
+        "angle": "Implementing Bayesian optimisation frameworks to efficiently explore hyperparameter spaces at scale."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "confusion-matrix-roc-curve-deep-dive",
+        "title": "Confusion Matrix and ROC Curve Deep Dive",
+        "angle": "Explains how to interpret and derive metrics from confusion matrices and ROC curves, including AUC and threshold optimisation."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "statistical-power-sample-size-estimation",
+        "title": "Statistical Power and Sample Size Estimation",
+        "angle": "Covers formulas and practical guidelines for computing required sample sizes to achieve desired power in hypothesis tests."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "propensity-score-matching-causal-inference",
+        "title": "Propensity Score Matching for Causal Inference",
+        "angle": "Details the mechanics, assumptions and evaluation criteria for matching treatment and control groups in observational studies."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "bayesian-ab-testing-vs-frequentist-ab-testing",
+        "title": "Bayesian A/B Testing vs Frequentist A/B Testing",
+        "angle": "Contrasts Bayesian and frequentist approaches to A/B testing, focusing on posterior updates, decision thresholds and interpretability."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "multiple-hypothesis-testing-corrections",
+        "title": "Multiple Hypothesis Testing Corrections",
+        "angle": "Explores Bonferroni, Holm–Bonferroni, Benjamini–Hochberg and other procedures for controlling family‑wise error rate and false discovery rate."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "design-of-experiments-doe-for-model-tuning",
+        "title": "Design of Experiments (DoE) for Model Tuning",
+        "angle": "Shows how factorial designs, fractional factorials and response surface methods can structure systematic hyperparameter searches."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "cross-validation-strategies-imbalanced-data",
+        "title": "Cross‑Validation Strategies for Imbalanced Data",
+        "angle": "Examines stratified k‑fold, leave‑one‑out, and group‑based CV, and how to adjust for class imbalance during evaluation."
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "sql-for-feature-engineering-in-ml-pipelines",
+        "title": "SQL for Feature Engineering in ML Pipelines",
+        "angle": "How to write SQL queries that transform raw data into engineered features for downstream ML models"
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "using-window-functions-for-time-series-feature-extraction",
+        "title": "Using Window Functions for Time‑Series Feature Extraction",
+        "angle": "Applying SQL window functions to create lag, rolling, and cumulative features for sequential data"
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "sql-joins-and-data-normalisation-for-model-training",
+        "title": "SQL Joins and Data Normalisation for Model Training",
+        "angle": "Optimising join strategies and normalisation to avoid data leakage and ensure consistent training sets"
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "sql-aggregations-for-causal-inference-and-propensity-scores",
+        "title": "SQL Aggregations for Causal Inference and Propensity Scores",
+        "angle": "Constructing propensity scores and treatment‑control groups directly in SQL for observational studies"
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "handling-missing-data-with-sql-window-and-conditional-logic",
+        "title": "Handling Missing Data with SQL Window and Conditional Logic",
+        "angle": "Imputing or flagging missing values using SQL window functions and CASE statements before model ingestion"
+    },
+    {
+        "section": "interview-questions",
+        "track": "sql-data",
+        "slug": "sql-for-model-drift-detection-and-data-quality-monitoring",
+        "title": "SQL for Model Drift Detection and Data Quality Monitoring",
+        "angle": "Building SQL queries that compute drift metrics and flag quality issues in production data streams"
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-coding",
+        "slug": "model-calibration-techniques",
+        "title": "Model Calibration Techniques for Probabilistic Classifiers",
+        "angle": "Explain how to assess and improve the probability estimates of classification models, covering Brier score, Platt scaling, isotonic regression, and calibration plots."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-coding",
+        "slug": "active-learning-strategies",
+        "title": "Active Learning Strategies for Label‑Efficient Training",
+        "angle": "Discuss query strategies (uncertainty, diversity, expected model change), pool‑based vs stream‑based settings, and practical implementation tips."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-coding",
+        "slug": "contrastive-learning-representations",
+        "title": "Contrastive Learning for Representation Learning",
+        "angle": "Cover the principles of contrastive loss, data augmentation design, and recent frameworks like SimCLR, MoCo, and their application to downstream tasks."
+    },
+    {
+        "section": "interview-questions",
+        "track": "ml-coding",
+        "slug": "model-explainability-shap-lime",
+        "title": "Model Explainability with SHAP and LIME",
+        "angle": "Detail how SHAP values and LIME explanations are computed, their assumptions, and how to interpret them for complex models."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "two-pointer-technique-array-problems",
+        "title": "Two-pointer technique for array problems",
+        "angle": "Explain how two pointers can solve subarray sum, palindrome, and pair problems with O(n) complexity."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "binary-search-on-answer-space",
+        "title": "Binary search on answer space",
+        "angle": "Show how to apply binary search to optimisation problems like minimising maximum load or finding the kth element."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "depth-first-search-traversal-patterns",
+        "title": "Depth-first search traversal patterns",
+        "angle": "Cover recursive and iterative DFS, backtracking, and their use in tree/graph path problems."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "breadth-first-search-shortest-path",
+        "title": "Breadth-first search for shortest path",
+        "angle": "Illustrate BFS for unweighted graphs, level order traversal, and shortest path in grids."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "union-find-disjoint-set-template",
+        "title": "Union‑find (disjoint set) template",
+        "angle": "Provide path compression, union by rank, and examples like dynamic connectivity and Kruskal's algorithm."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "heap-priority-queue-tricks",
+        "title": "Heap priority queue tricks",
+        "angle": "Discuss min‑heap/max‑heap operations, k‑th largest element, and merging k sorted lists."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "monotonic-stack-next-greater-element",
+        "title": "Monotonic stack for next greater element",
+        "angle": "Explain building a stack that maintains decreasing order to solve next/previous greater/smaller problems."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "hash-map-counting-patterns",
+        "title": "Hash map counting patterns",
+        "angle": "Show frequency maps for subarray sums, two‑sum, and duplicate detection."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "sliding-window-hash-map-subarray-problems",
+        "title": "Sliding window with hash map for subarray problems",
+        "angle": "Combine window expansion with hash map to find unique element subarrays and longest valid substrings."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "backtracking-template-combinatorial-search",
+        "title": "Backtracking template for combinatorial search",
+        "angle": "Outline pruning, early exit, and state restoration for N‑Queens, subset sum, and permutations."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "dynamic-programming-on-intervals",
+        "title": "Dynamic programming on intervals",
+        "angle": "Teach interval DP for matrix chain multiplication, optimal BST, and longest palindromic subsequence."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "knuth-optimisation-dp-speedup",
+        "title": "Knuth optimisation for DP speedup",
+        "angle": "Explain quadrangle inequality, monotonicity, and apply to optimal merge patterns."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "divide-and-conquer-sorting-searching",
+        "title": "Divide‑and‑conquer for sorting and searching",
+        "angle": "Show merge sort, quicksort, and binary search tree traversal as classic divide‑and‑conquer."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "segment-tree-lazy-propagation",
+        "title": "Segment tree with lazy propagation",
+        "angle": "Detail range queries, point updates, and range updates with lazy tags for interval problems."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "fenwick-tree-usage",
+        "title": "Fenwick tree (Binary Indexed Tree) usage",
+        "angle": "Explain prefix sums, point updates, and range sum queries in O(log n)."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "trie-data-structure-prefix-search",
+        "title": "Trie data structure for prefix search",
+        "angle": "Show insertion, search, and autocomplete patterns with space optimisation."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "top-k-frequent-elements-bucket-sort",
+        "title": "Top‑K frequent elements with bucket sort",
+        "angle": "Use frequency array and bucket sort to retrieve top‑k in linear time."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "graph-cycle-detection-algorithms",
+        "title": "Graph cycle detection algorithms",
+        "angle": "Compare DFS cycle detection, Union‑Find, and Kahn's algorithm for DAGs."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "tree-dynamic-programming-weighted-problems",
+        "title": "Tree dynamic programming for weighted problems",
+        "angle": "Apply DP on trees for maximum independent set, weighted path, and subtree queries."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-fundamentals",
+        "slug": "gradient-descent-variants-learning-rate-schedules",
+        "title": "Gradient descent variants and learning rate schedules",
+        "angle": "Summarise SGD, momentum, Adam, RMSProp and common step‑size decay rules with equations and code snippets."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-fundamentals",
+        "slug": "cross-entropy-loss-for-classification",
+        "title": "Cross‑entropy loss for classification",
+        "angle": "Show binary, categorical, and label‑smoothed cross‑entropy formulas, gradient expressions and PyTorch/Keras examples."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-fundamentals",
+        "slug": "confusion-matrix-interpretation-derived-metrics",
+        "title": "Confusion matrix interpretation and derived metrics",
+        "angle": "Explain TP, FP, TN, FN, accuracy, precision, recall, F1, MCC, ROC‑AUC and how to compute them from a numpy array."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-fundamentals",
+        "slug": "bias-variance-decomposition-for-regression",
+        "title": "Bias‑variance decomposition for regression",
+        "angle": "Derive the bias‑variance‑noise split, illustrate with a simple linear model, and give code to estimate each term."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "deep-learning",
+        "slug": "convolutional-layer-parameter-counting",
+        "title": "Convolutional Layer Parameter Counting",
+        "angle": "Show how to compute FLOPs and parameter count for 2D/3D convs, including stride, padding, groups, and dilations."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "deep-learning",
+        "slug": "transformer-attention-cheat-sheet",
+        "title": "Transformer Attention Mechanism Cheat Sheet",
+        "angle": "List the key equations for scaled dot‑product attention, multi‑head attention, and positional encoding with code snippets."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "deep-learning",
+        "slug": "batch-normalisation-variants-usage",
+        "title": "Batch Normalisation Variants and Usage",
+        "angle": "Compare batch‑norm, layer‑norm, group‑norm, and instance‑norm, detailing when each is appropriate and default hyper‑parameters."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "deep-learning",
+        "slug": "dropout-variants-regularisation-tradeoffs",
+        "title": "Dropout Variants and Regularisation Trade‑offs",
+        "angle": "Explain standard dropout, spatial dropout, Monte‑Carlo dropout, and their impact on training dynamics and inference."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "llm-genai",
+        "slug": "regularisation-path-lasso-elasticnet",
+        "title": "Regularisation Path for Lasso and Elastic Net",
+        "angle": "Illustrates how coefficient trajectories change with alpha in Lasso and Elastic Net, with code for plotting and selecting the optimal λ."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "llm-genai",
+        "slug": "learning-rate-schedules-transformers",
+        "title": "Learning Rate Schedules for Transformers",
+        "angle": "Shows common LR schedules (warmup, cosine decay) used in transformer training, with PyTorch examples and convergence trade‑offs."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "llm-genai",
+        "slug": "gradient-checkpointing-memory-efficient",
+        "title": "Gradient Checkpointing for Memory‑Efficient Training",
+        "angle": "Explains checkpointing mechanics, memory‑compute trade‑offs, and a concise implementation with PyTorch."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "llm-genai",
+        "slug": "tokenization-strategies-llms",
+        "title": "Tokenization Strategies for LLMs",
+        "angle": "Compares byte‑pair, WordPiece, and SentencePiece tokenisers, highlighting vocabulary size, sub‑tokenisation, and impact on model size."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "llm-genai",
+        "slug": "prompt-engineering-patterns-gpt",
+        "title": "Prompt Engineering Patterns for GPT‑like Models",
+        "angle": "Lists effective prompt templates (zero‑shot, few‑shot, chain‑of‑thought) with code for automatic prompt construction."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-system-design",
+        "slug": "model-parallelism-strategies-large-transformers",
+        "title": "Model Parallelism Strategies for Large Transformers",
+        "angle": "Explain shard‑by‑layer, pipeline, tensor‑parallelism, and their trade‑offs for training LLMs."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-system-design",
+        "slug": "efficient-data-pipeline-design-high-throughput-ml",
+        "title": "Efficient Data Pipeline Design for High‑Throughput ML",
+        "angle": "Cover data loaders, prefetching, caching, sharding, and GPU‑CPU overlap for production pipelines."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-system-design",
+        "slug": "inference-latency-optimisation-techniques",
+        "title": "Inference Latency Optimisation Techniques",
+        "angle": "Detail quantisation, pruning, model distillation, and runtime optimisations to meet real‑time constraints."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "stats-experimentation",
+        "slug": "bootstrap-confidence-intervals-cheat-sheet",
+        "title": "Bootstrap Confidence Intervals Cheat Sheet",
+        "angle": "Quick reference for computing percentile, BCa, and bias‑corrected intervals from resampled data, with code examples and assumptions."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "stats-experimentation",
+        "slug": "propensity-score-matching-causal-inference",
+        "title": "Propensity Score Matching for Causal Inference",
+        "angle": "One‑page guide to estimating treatment effects: matching algorithms, balance diagnostics, and standard error calculations."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "stats-experimentation",
+        "slug": "auc-roc-precision-recall-tradeoffs",
+        "title": "AUC‑ROC and Precision‑Recall Trade‑offs",
+        "angle": "Formulae, threshold selection, and interpretation of ROC vs PR curves in imbalanced classification."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "stats-experimentation",
+        "slug": "bayesian-linear-regression-cheat-sheet",
+        "title": "Bayesian Linear Regression Cheat Sheet",
+        "angle": "Posterior mean, covariance, predictive distribution formulas, and simple PyTorch code for conjugate updates."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "sql-data",
+        "slug": "sql-aggregate-functions-cheat-sheet",
+        "title": "SQL aggregate functions cheat sheet",
+        "angle": "Quick reference for COUNT, SUM, AVG, MIN, MAX, GROUP BY and HAVING usage in interview queries."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "sql-data",
+        "slug": "database-normalization-forms",
+        "title": "Database normalization forms",
+        "angle": "Compact summary of 1NF to 5NF, functional dependencies, and normalization trade‑offs."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "sql-data",
+        "slug": "feature-scaling-techniques-ml-pipelines",
+        "title": "Feature scaling techniques for ML pipelines",
+        "angle": "One‑page comparison of min‑max, z‑score, robust scaler, and log transforms with code snippets."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "dsa",
+        "slug": "dynamic-programming-state-transition-equations",
+        "title": "Dynamic Programming State Transition Equations",
+        "angle": "Compact list of common DP recurrences (knapsack, LCS, edit distance) with code templates"
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "dsa",
+        "slug": "tree-traversal-orderings-and-stack-usage",
+        "title": "Tree Traversal Orderings and Stack Usage",
+        "angle": "Illustrates inorder, preorder, postorder, and iterative stack implementations for binary trees"
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "bias-variance-tradeoff-explained",
+        "title": "Bias-variance trade-off explained",
+        "angle": "Define the trade-off, show how model complexity affects training vs test error, and give interview answers on when to increase bias or variance."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "gradient-boosting-interview-questions",
+        "title": "Gradient boosting interview questions",
+        "angle": "Cover the algorithmic steps of XGBoost/LightGBM, compare to bagging, and explain key hyperparameters and their impact."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "sliding-window-pattern",
+        "title": "Sliding window pattern",
+        "angle": "Explain the technique for time-series feature extraction, compare fixed vs adaptive windows, and give typical interview pitfalls."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "cross-validation-strategies",
+        "title": "Cross-validation strategies",
+        "angle": "Detail k-fold, stratified, time-series CV, and when each is appropriate for model evaluation."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "ensemble-methods-bagging-vs-boosting",
+        "title": "Ensemble methods: bagging vs boosting",
+        "angle": "Contrast variance reduction vs bias reduction, illustrate with Random Forest vs AdaBoost, and outline interview scenarios."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "decision-tree-splitting-criteria",
+        "title": "Decision tree splitting criteria",
+        "angle": "Compare Gini impurity, entropy, and variance reduction, and explain which criterion to use for classification vs regression."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "support-vector-machine-kernels",
+        "title": "Support vector machine kernels",
+        "angle": "Explain linear, polynomial, RBF, and sigmoid kernels, and give guidance on kernel choice based on data dimensionality."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "neural-network-activation-functions",
+        "title": "Neural network activation functions",
+        "angle": "Contrast ReLU, leaky ReLU, tanh, sigmoid, and GELU, with examples of gradient issues and best practices."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "batch-vs-online-learning",
+        "title": "Batch vs online learning",
+        "angle": "Define the difference in data ingestion, update frequency, and scalability, and discuss interview questions on incremental learning."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "precision-vs-recall-tradeoff",
+        "title": "Precision vs recall trade-off",
+        "angle": "Show the impact of threshold selection, ROC vs PR curves, and when each metric dominates in interview discussions."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "dropout-vs-batch-normalization",
+        "title": "Dropout vs batch normalization",
+        "angle": "Compare regularisation vs internal covariate shift correction, and explain complementary use in deep nets."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "autoencoder-vs-pca-for-dim-reduction",
+        "title": "Autoencoder vs PCA for dimensionality reduction",
+        "angle": "Contrast linear vs nonlinear transforms, reconstruction loss, and typical interview questions on choosing between them."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "transfer-learning-vs-feature-extraction",
+        "title": "Transfer learning vs feature extraction",
+        "angle": "Explain fine-tuning entire network vs freezing layers and using pretrained features, with interview scenarios."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "recurrent-vs-transformer-models",
+        "title": "Recurrent vs Transformer models",
+        "angle": "Contrast sequence models that use recurrence or attention for handling long-range dependencies."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "convolutional-vs-fully-connected-layers",
+        "title": "Convolutional vs Fully Connected layers",
+        "angle": "Explain when spatial structure matters and why convolutions reduce parameters compared to dense layers."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "batch-vs-layer-normalisation",
+        "title": "Batch Normalisation vs Layer Normalisation",
+        "angle": "Compare normalisation techniques across different parallelism and sequence settings."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "adam-vs-rmsprop-optimisation",
+        "title": "Adam vs RMSProp optimisation",
+        "angle": "Highlight differences in adaptive learning rates and bias correction for stochastic gradients."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "softmax-vs-sigmoid-output-layers",
+        "title": "Softmax vs Sigmoid output layers",
+        "angle": "Show how multi‑class vs multi‑label classification shapes the choice of activation and loss."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "early-stopping-vs-learning-rate-schedules",
+        "title": "Early stopping vs Learning rate schedules",
+        "angle": "Discuss when to cut training early versus gradually decaying the step size."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "graph-neural-networks-vs-relational-graph-convolution",
+        "title": "Graph Neural Networks vs Relational Graph Convolution",
+        "angle": "Compare general GNN layers with RGCN’s edge‑type aware message passing."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "contrastive-learning-vs-supervised-contrastive-loss",
+        "title": "Contrastive learning vs Supervised contrastive loss",
+        "angle": "Differentiate unsupervised contrastive objectives from supervised variants that use labels."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "knowledge-distillation-vs-model-pruning",
+        "title": "Knowledge Distillation vs Model Pruning",
+        "angle": "Explain how soft targets versus sparsity reduction both compress models but for different reasons."
+    },
+    {
+        "section": "compare",
+        "track": "deep-learning",
+        "slug": "gan-vs-vae-generative-models",
+        "title": "GAN vs VAE generative models",
+        "angle": "Contrast adversarial training with probabilistic latent variable modelling for image synthesis."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "prompt-engineering-vs-instruction-tuning",
+        "title": "Prompt Engineering vs Instruction Tuning",
+        "angle": "Compare techniques for shaping LLM outputs by designing prompts versus fine‑tuning models on instruction data."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "few-shot-vs-zero-shot-learning",
+        "title": "Few‑shot Learning vs Zero‑shot Learning",
+        "angle": "Contrast the sample efficiency and generalisation behaviour of models when provided a few examples versus none."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "tokenisation-strategies-wordpiece-vs-bpe",
+        "title": "Tokenisation Strategies: Wordpiece vs Byte‑Pair Encoding",
+        "angle": "Examine how sub‑token units affect vocabulary size, out‑of‑vocabulary handling, and downstream performance."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "prompt-retrieval-vs-retrieval-augmented-generation",
+        "title": "Prompt Retrieval vs Retrieval‑Augmented Generation",
+        "angle": "Differentiate between fetching relevant prompts for users and augmenting model generation with external knowledge."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "parameter-efficient-fine-tuning-lora-vs-prefix-tuning",
+        "title": "Parameter‑Efficient Fine‑Tuning: LoRA vs Prefix Tuning",
+        "angle": "Compare low‑rank adaptation and prefix methods in terms of parameter count, speed, and quality."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "model-parallelism-vs-pipeline-parallelism",
+        "title": "Model Parallelism vs Pipeline Parallelism",
+        "angle": "Explain the trade‑offs between splitting a model across devices versus splitting a training step across stages."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "sparse-vs-dense-attention-mechanisms",
+        "title": "Sparse vs Dense Attention Mechanisms",
+        "angle": "Contrast full‑matrix attention with sparsity‑inducing variants in terms of compute, memory, and performance."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "data-efficient-training-knowledge-distillation-vs-dataset-di",
+        "title": "Data‑Efficient Training: Knowledge Distillation vs Dataset Distillation",
+        "angle": "Differentiate compressing a model versus compressing data for efficient training."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "language-model-based-qa-vs-retrieval-based-qa",
+        "title": "Language‑Model‑Based QA vs Retrieval‑Based QA",
+        "angle": "Compare generating answers from scratch versus retrieving and summarising documents."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "llm-alignment-in-context-vs-out-of-context-learning",
+        "title": "LLM Alignment: In‑Context vs Out‑of‑Context Learning",
+        "angle": "Explain how alignment objectives are expressed during inference versus fine‑tuning."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "prompt-compression-vs-prompt-ensembling",
+        "title": "Prompt Compression vs Prompt Ensembling",
+        "angle": "Contrast reducing prompt length for efficiency against combining multiple prompts for robustness."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "token-level-vs-sequence-level-losses-in-llms",
+        "title": "Token‑Level vs Sequence‑Level Losses in LLMs",
+        "angle": "Compare cross‑entropy at each token versus sequence‑level objectives like BLEU or ROUGE."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "autoregressive-vs-autoregressive-diffusion-models",
+        "title": "Autoregressive vs Autoregressive‑Diffusion Models",
+        "angle": "Show how diffusion processes can be used with autoregressive decoders for text generation."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "batchnorm-vs-layernorm-in-transformers",
+        "title": "Batch‑Norm vs Layer‑Norm in Transformers",
+        "angle": "Compare the use, benefits, and trade‑offs of batch‑norm and layer‑norm specifically within transformer architectures, including when each is preferable for training stability and inference speed."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "few-shot-prompting-vs-parameter-efficient-tuning",
+        "title": "Few‑Shot Prompting vs Parameter‑Efficient Tuning",
+        "angle": "Contrast the approaches of few‑shot prompting with methods like LoRA or Prefix Tuning, focusing on data efficiency, computational cost, and typical use‑case scenarios."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "data-parallel-vs-model-parallel-scaling",
+        "title": "Data‑Parallel vs Model‑Parallel Scaling",
+        "angle": "Explain the differences between data‑parallel and model‑parallel strategies for scaling large models, including communication patterns, memory requirements, and when each is suitable."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "contrastive-loss-vs-triplet-loss-for-metric-learning",
+        "title": "Contrastive Loss vs Triplet Loss for Metric Learning",
+        "angle": "Detail the mathematical formulations, sample selection strategies, and practical considerations that distinguish contrastive loss from triplet loss in metric‑learning pipelines."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "embedding-regularisation-dropout-vs-weight-decay",
+        "title": "Embedding Regularisation: Dropout vs Weight Decay",
+        "angle": "Compare how dropout and weight decay affect embedding layers, particularly in language models, and outline when each technique yields better generalisation."
+    },
+    {
+        "section": "compare",
+        "track": "ml-system-design",
+        "slug": "rnn-vs-temporal-convolutional-networks",
+        "title": "Recurrent Neural Networks vs Temporal Convolutional Networks",
+        "angle": "Contrast the architectural assumptions, receptive fields, and training dynamics of RNNs and TCNs for sequential data modelling."
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "hyperparameter-optimization-grid-search-vs-bayesian-optimisa",
+        "title": "Hyperparameter Optimization: Grid Search vs Bayesian Optimisation",
+        "angle": "Contrast exhaustive grid search with probabilistic Bayesian methods for tuning ML models"
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "model-deployment-docker-vs-kubernetes",
+        "title": "Model Deployment Strategies: Docker vs Kubernetes",
+        "angle": "Explain containerisation versus orchestration for serving ML models at scale"
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "feature-engineering-one-hot-vs-target-encoding",
+        "title": "Feature Engineering: One-Hot Encoding vs Target Encoding",
+        "angle": "Compare sparse binary encoding with statistics‑based target encoding for categorical variables"
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "data-augmentation-image-flipping-vs-cutmix",
+        "title": "Data Augmentation: Image Flipping vs CutMix",
+        "angle": "Show simple geometric flips versus sophisticated mix‑and‑match augmentations for vision"
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "loss-functions-cross-entropy-vs-focal-loss",
+        "title": "Loss Functions: Cross‑Entropy vs Focal Loss",
+        "angle": "Contrast standard classification loss with class‑imbalance‑aware focal loss"
+    },
+    {
+        "section": "compare",
+        "track": "mlops",
+        "slug": "distributed-training-data-parallel-vs-model-parallel",
+        "title": "Distributed Training: Data‑Parallel vs Model‑Parallel",
+        "angle": "Differentiate synchronising gradients across workers versus splitting model layers"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "cross-entropy-vs-hinge-loss",
+        "title": "Cross‑entropy vs Hinge Loss for Classification",
+        "angle": "Contrast the probabilistic output of cross‑entropy with the margin‑based nature of hinge loss and when each is preferable"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "k-fold-vs-loocv",
+        "title": "K‑Fold vs Leave‑One‑Out Cross‑Validation",
+        "angle": "Compare computational cost, bias‑variance trade‑off, and suitability for small datasets"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "smote-vs-class-weighting",
+        "title": "SMOTE vs Class‑Weighting for Imbalanced Data",
+        "angle": "Explain synthetic minority oversampling versus cost‑sensitive learning and their impact on model behaviour"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "random-forest-vs-extremely-randomised-trees",
+        "title": "Random Forest vs Extremely Randomised Trees",
+        "angle": "Highlight differences in tree construction randomness, variance reduction, and interpretability"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "early-stopping-vs-model-checkpointing",
+        "title": "Early Stopping vs Model Checkpointing",
+        "angle": "Distinguish between stopping training early to prevent overfitting and saving the best model snapshot"
+    },
+    {
+        "section": "compare",
+        "track": "stats-experimentation",
+        "slug": "dropout-vs-spatial-dropout",
+        "title": "Dropout vs Spatial Dropout in CNNs",
+        "angle": "Show how standard dropout masks individual neurons while spatial dropout removes entire feature maps"
+    },
+    {
+        "section": "compare",
+        "track": "sql-data",
+        "slug": "gradient-descent-vs-stochastic-gradient-descent",
+        "title": "Gradient Descent vs Stochastic Gradient Descent",
+        "angle": "Contrast the batch optimisation of classic gradient descent with the noisy, incremental updates of SGD and when each is preferable."
+    },
+    {
+        "section": "compare",
+        "track": "sql-data",
+        "slug": "feature-scaling-standardisation-vs-robust-scaling",
+        "title": "Feature Scaling: Standardisation vs Robust Scaling",
+        "angle": "Compare z‑score normalisation with median‑based robust scaling for handling outliers in tabular data."
+    },
+    {
+        "section": "compare",
+        "track": "sql-data",
+        "slug": "logistic-regression-vs-probit-regression",
+        "title": "Logistic Regression vs Probit Regression",
+        "angle": "Show how the choice of link function (logit vs probit) affects probability estimates and model interpretation."
+    },
+    {
+        "section": "compare",
+        "track": "sql-data",
+        "slug": "linear-regression-vs-ridge-regression",
+        "title": "Linear Regression vs Ridge Regression",
+        "angle": "Differentiate between ordinary least squares and ridge’s L2 penalty, focusing on bias–variance trade‑off and multicollinearity."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "bias-variance-tradeoff-explained",
+        "title": "Bias–variance trade‑off explained",
+        "angle": "Defines the bias and variance components of prediction error and shows how they affect model selection and interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "gradient-descent-variants-learning-rates",
+        "title": "Gradient descent variants and learning rates",
+        "angle": "Describes batch, mini‑batch, stochastic updates and learning‑rate schedules, with code snippets and interview relevance."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "cross-validation-strategies-and-pitfalls",
+        "title": "Cross‑validation strategies and pitfalls",
+        "angle": "Explains k‑fold, stratified, time‑series CV, and how to avoid leakage in interview scenarios."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "regularisation-l1-l2-elastic-net",
+        "title": "Regularisation: L1 vs L2 vs Elastic Net",
+        "angle": "Clarifies the mathematical differences, feature selection effects, and typical interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "support-vector-machine-kernel-tricks",
+        "title": "Support Vector Machine kernel tricks",
+        "angle": "Shows how kernels map data, with examples, and why interviewers ask about kernel choice."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "decision-tree-impurity-measures",
+        "title": "Decision tree impurity measures",
+        "angle": "Details Gini, entropy, and variance reduction, with code and interview context."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "random-forest-bias-variance-properties",
+        "title": "Random Forest bias and variance properties",
+        "angle": "Explains ensemble averaging, over‑/under‑fitting, and typical interview prompts."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "ensemble-learning-bagging-vs-boosting",
+        "title": "Ensemble learning: bagging vs boosting",
+        "angle": "Compares techniques, key algorithms, and interview focus points."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "adaboost-algorithm-details",
+        "title": "AdaBoost algorithm details",
+        "angle": "Walks through weight updates, weak learner choice, and common interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "xgboost-vs-lightgbm-differences",
+        "title": "XGBoost vs LightGBM differences",
+        "angle": "Highlights algorithmic optimisations, memory usage, and interview relevance."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "neural-network-activation-functions",
+        "title": "Neural network activation functions",
+        "angle": "Lists ReLU, Leaky ReLU, sigmoid, tanh, softmax, with gradients and interview usage."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "backpropagation-mechanics-loss-gradients",
+        "title": "Backpropagation mechanics and loss gradients",
+        "angle": "Shows chain rule application, weight updates, and typical interview derivations."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "convolutional-layer-mathematics-padding",
+        "title": "Convolutional layer mathematics and padding",
+        "angle": "Explains filter size, stride, padding types, and how they affect feature maps in interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "pooling-operations-cnn",
+        "title": "Pooling operations in CNNs",
+        "angle": "Details max, average, global pooling, with examples and interview implications."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "recurrent-neural-network-cell-types",
+        "title": "Recurrent neural network cell types",
+        "angle": "Compares vanilla RNN, LSTM, GRU, with gating equations and interview focus."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "attention-mechanism-fundamentals",
+        "title": "Attention mechanism fundamentals",
+        "angle": "Explains query/key/value, dot‑product attention, scaling, and why interviewers ask about it."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "transformer-encoder-decoder-architecture",
+        "title": "Transformer encoder‑decoder architecture",
+        "angle": "Breaks down multi‑head attention, positional encoding, and typical interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "loss-functions-classification",
+        "title": "Loss functions for classification",
+        "angle": "Details cross‑entropy, focal loss, hinge loss, with code and interview relevance."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "loss-functions-regression",
+        "title": "Loss functions for regression",
+        "angle": "Shows MSE, MAE, Huber loss, and interview scenarios."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "gradient-boosting-hyperparameters-tuning",
+        "title": "Gradient‑boosting hyperparameters tuning",
+        "angle": "Covers learning rate, max depth, subsample, and interview questions on over‑fitting."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "batch-normalisation-mechanics-benefits",
+        "title": "Batch normalisation mechanics and benefits",
+        "angle": "Explains mean/variance scaling, momentum, and interview implications."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "dropout-regularisation-usage",
+        "title": "Dropout regularisation and usage",
+        "angle": "Shows probability, inverted dropout, and interview relevance."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "evaluation-metrics-imbalanced-data",
+        "title": "Evaluation metrics for imbalanced data",
+        "angle": "Defines precision, recall, F1, AUC‑PR, and typical interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "model-calibration-techniques",
+        "title": "Model calibration techniques",
+        "angle": "Explains Platt scaling, isotonic regression, and interview relevance."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "explainability-methods-shap-vs-lime",
+        "title": "Explainability methods: SHAP vs LIME",
+        "angle": "Compares local and global explanations, with code and interview context."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "batch-size-selection-stochastic-gradient-descent",
+        "title": "Batch‑size selection in stochastic gradient descent",
+        "angle": "Explain how batch size affects convergence speed, variance of updates, and memory usage, with a code example showing the trade‑off."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "weight-decay-vs-l2-regularisation-deep-learning",
+        "title": "Weight decay vs L2 regularisation in deep learning",
+        "angle": "Distinguish the optimisation‑time weight‑decay term from the loss‑space L2 penalty and show how each appears in popular frameworks."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "gradient-clipping-recurrent-networks",
+        "title": "Gradient clipping in recurrent networks",
+        "angle": "Show the motivation for clipping, the two common strategies (norm vs value), and a snippet of PyTorch code."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "learning-rate-schedulers-warm-up",
+        "title": "Learning rate schedulers and warm‑up strategies",
+        "angle": "Describe step, cosine, and linear warm‑up schedules, why they help training stability, and how to implement them."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "label-smoothing-classification",
+        "title": "Label smoothing for classification models",
+        "angle": "Define the technique, its effect on softmax probabilities, and a minimal example that improves calibration."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "early-stopping-criteria-monitoring-metrics",
+        "title": "Early stopping criteria and monitoring metrics",
+        "angle": "Explain patience, delta, and the choice of validation metric, with a small Keras callback illustration."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "gradient-accumulation-large-batch",
+        "title": "Gradient accumulation for large‑batch training",
+        "angle": "Show how to simulate a larger batch size with limited GPU memory by accumulating gradients over multiple forward passes."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "weight-pruning-sparsity-neural-networks",
+        "title": "Weight pruning and sparsity in neural networks",
+        "angle": "Contrast magnitude‑based pruning and structured pruning, and give a toy example of pruning a fully‑connected layer."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "knowledge-distillation-teacher-student",
+        "title": "Knowledge distillation and teacher‑student training",
+        "angle": "Define the loss, illustrate with a small PyTorch script, and explain why it matters for deployment."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "batch-normalisation-layer-normalisation",
+        "title": "Batch normalisation vs layer normalisation",
+        "angle": "Contrast the normalisation axis, when each is appropriate, and show a simple implementation in PyTorch."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "dropconnect-regularisation",
+        "title": "DropConnect regularisation technique",
+        "angle": "Describe dropping weights instead of activations, why it can improve robustness, and provide a minimal code example."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "cosine-similarity-loss-metric-learning",
+        "title": "Cosine similarity loss for metric learning",
+        "angle": "Explain how to train embeddings with a cosine loss and why it can outperform Euclidean‑based losses."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "triplet-loss-hard-negative-mining",
+        "title": "Triplet loss and hard negative mining",
+        "angle": "Show the loss formulation, the mining strategy, and a small example using PyTorch."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "focal-loss-class-imbalance-detection",
+        "title": "Focal loss for class‑imbalanced detection",
+        "angle": "Define the focal term, explain its effect on hard examples, and give a concise implementation."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "learning-rate-warm-up-transformers",
+        "title": "Learning rate warm‑up for transformers",
+        "angle": "Illustrate the linear warm‑up followed by decay schedule used in BERT‑style models, with a code snippet."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "adamw-optimiser-weight-decay-decoupling",
+        "title": "AdamW optimiser and weight decay decoupling",
+        "angle": "Explain how AdamW separates weight decay from adaptive learning rates, and show its PyTorch usage."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "spectral-normalisation-gan-stability",
+        "title": "Spectral normalisation for GAN stability",
+        "angle": "Define the spectral norm constraint, why it stabilises GAN training, and provide a minimal example."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "gradient-penalty-wasserstein-gans",
+        "title": "Gradient penalty in Wasserstein GANs",
+        "angle": "Describe the penalty term, its role in enforcing the Lipschitz constraint, and a small code illustration."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "reparameterisation-trick-variational-autoencoders",
+        "title": "Reparameterisation trick in variational autoencoders",
+        "angle": "Show how to back‑prop through stochastic nodes using the trick, with a concise PyTorch example."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "beta-vae-objective-disentanglement",
+        "title": "Beta‑VAE objective and disentanglement",
+        "angle": "Explain the β coefficient, its effect on latent factor independence, and a toy implementation."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "curriculum-learning-deep-nets",
+        "title": "Curriculum learning strategy in deep nets",
+        "angle": "Define ordering training data by difficulty, why it helps optimisation, and give a simple scheduling example."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "self-supervised-contrastive-learning-loss",
+        "title": "Self‑supervised contrastive learning loss",
+        "angle": "Describe InfoNCE, the role of temperature, and a minimal PyTorch implementation."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "masked-language-modelling-objective-transformers",
+        "title": "Masked language modelling objective in transformers",
+        "angle": "Explain the masking strategy, loss computation, and why it trains contextual embeddings."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "fine-tuning-vs-feature-extraction-transfer-learning",
+        "title": "Fine‑tuning vs feature extraction in transfer learning",
+        "angle": "Contrast updating all layers versus freezing early ones, and show a Keras example."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "learning-rate-range-test-optimal-lr",
+        "title": "Learning rate range test for optimal LR",
+        "angle": "Outline the method of gradually increasing LR, interpreting the loss curve, and how to pick a good starting value."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "embedding-layer-dimensionality-tradeoffs",
+        "title": "Embedding layer dimensionality trade‑offs",
+        "angle": "Explain how embedding size affects model capacity, memory, and downstream performance, with a concrete example of word embeddings."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "tokenisation-strategies-for-subword-models",
+        "title": "Tokenisation strategies for subword models",
+        "angle": "Describe BPE, WordPiece, and SentencePiece tokenisers, their vocab sizes, and interview questions around handling OOV words."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "prompt-engineering-fundamentals",
+        "title": "Prompt engineering fundamentals",
+        "angle": "Cover the principles of crafting prompts, prompt templates, and how to evaluate prompt quality in LLM interviews."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "few-shot-vs-zero-shot-inference",
+        "title": "Few‑shot vs zero‑shot inference",
+        "angle": "Define few‑shot and zero‑shot settings, illustrate with code, and discuss their relevance in LLM interview scenarios."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "llm-token-budget-and-cost-optimisation",
+        "title": "LLM token budget and cost optimisation",
+        "angle": "Explain token limits, cost per token, and techniques to minimise token usage while maintaining accuracy."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "prompt-to-prompt-transfer-learning",
+        "title": "Prompt‑to‑prompt transfer learning",
+        "angle": "Show how prompts can be fine‑tuned for new tasks, including example prompt‑tuning code."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "instruction-following-fine-tuning",
+        "title": "Instruction‑following fine‑tuning",
+        "angle": "Describe the process of training an LLM on instruction data, loss functions, and evaluation metrics."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "evaluation-metrics-for-generative-text",
+        "title": "Evaluation metrics for generative text",
+        "angle": "Detail BLEU, ROUGE, METEOR, and human‑judgement metrics, with an example calculation."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "adversarial-prompting-attacks",
+        "title": "Adversarial prompting attacks",
+        "angle": "Explain how malicious prompts can manipulate LLM outputs and typical defence strategies."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "alignment-and-safety-constraints-in-llms",
+        "title": "Alignment and safety constraints in LLMs",
+        "angle": "Discuss RLHF, reward modelling, and safety mitigations used in production LLMs."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "llm-inference-optimisation-with-quantisation",
+        "title": "LLM inference optimisation with quantisation",
+        "angle": "Show how 8‑bit or 4‑bit quantisation reduces memory and latency, with a PyTorch example."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "sparse-attention-mechanisms-in-transformers",
+        "title": "Sparse attention mechanisms in transformers",
+        "angle": "Describe local, block‑sparse, and linear attention, their computational savings, and interview questions."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "prompt-based-data-augmentation-for-nlp",
+        "title": "Prompt‑based data augmentation for NLP",
+        "angle": "Illustrate how to generate synthetic data via prompts and its impact on model robustness."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "multimodal-transformer-architectures",
+        "title": "Multimodal transformer architectures",
+        "angle": "Explain how vision and language tokens are fused in models like CLIP or LLaVA, with a diagrammatic example."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "knowledge-graph-embeddings-in-llms",
+        "title": "Knowledge graph embeddings in LLMs",
+        "angle": "Show how graph embeddings can be integrated into language models to improve factual consistency."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "llm-model-compression-via-pruning",
+        "title": "LLM model compression via pruning",
+        "angle": "Detail structured vs unstructured pruning, fine‑tuning after pruning, and interview questions on trade‑offs."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "domain-specific-llm-fine-tuning-pipelines",
+        "title": "Domain‑specific LLM fine‑tuning pipelines",
+        "angle": "Outline data curation, tokenisation, and evaluation steps for specialised fields like medicine or law."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "bias-detection-in-generative-ai-outputs",
+        "title": "Bias detection in generative AI outputs",
+        "angle": "Explain statistical tests, demographic parity, and how to interview for bias mitigation strategies."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "open-source-llm-deployment-best-practices",
+        "title": "Open‑source LLM deployment best practices",
+        "angle": "Cover inference latency optimisation, GPU memory management, and model serving frameworks."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "contrastive-learning-for-sentence-embeddings",
+        "title": "Contrastive learning for sentence embeddings",
+        "angle": "Describe SimCSE and InfoNCE, loss formulation, and how to evaluate semantic similarity."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "fine-grained-model-explainability-for-llms",
+        "title": "Fine‑grained model explainability for LLMs",
+        "angle": "Show token‑level attribution methods like LIME‑token and Integrated Gradients for transformers."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "llm-training-data-provenance-and-licensing",
+        "title": "LLM training data provenance and licensing",
+        "angle": "Explain dataset sourcing, copyright issues, and interview questions on responsible data use."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "reinforcement-learning-for-dialogue-policy-optimisation",
+        "title": "Reinforcement learning for dialogue policy optimisation",
+        "angle": "Detail policy gradients, reward shaping, and how to evaluate conversation quality."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "dynamic-prompt-tuning-with-reinforcement-learning",
+        "title": "Dynamic prompt tuning with reinforcement learning",
+        "angle": "Show how RL can adapt prompts in real time to maximise task performance."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "llm-alignment-via-behavioural-cloning",
+        "title": "LLM alignment via behavioural cloning",
+        "angle": "Explain how to train models to mimic human responses using supervised fine‑tuning."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "cross-lingual-transfer-in-multilingual-llms",
+        "title": "Cross‑lingual transfer in multilingual LLMs",
+        "angle": "Describe zero‑shot cross‑lingual classification and evaluation on XNLI."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "model-agnostic-calibration-for-llm-confidence-scores",
+        "title": "Model‑agnostic calibration for LLM confidence scores",
+        "angle": "Show temperature scaling and isotonic regression applied to LLM softmax outputs."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "model-agnostic-causal-inference",
+        "title": "Model‑agnostic causal inference for feature importance",
+        "angle": "Shows how to quantify causal effects of features in ML models"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "federated-learning-privacy",
+        "title": "Federated learning privacy guarantees",
+        "angle": "Explains differential privacy and secure aggregation in federated setups"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "gnn-message-passing",
+        "title": "Graph neural network message‑passing mechanics",
+        "angle": "Details the propagation of node states and its role in link prediction"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "bayesian-optimisation",
+        "title": "Bayesian optimisation for hyperparameter tuning",
+        "angle": "Describes acquisition functions and surrogate models used in practice"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "policy-gradient-variance-reduction",
+        "title": "Reinforcement learning policy gradient variance reduction",
+        "angle": "Covers techniques like baselines, GAE, and entropy regularisation"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "contrastive-learning-simclr",
+        "title": "Contrastive learning with SimCLR data‑augmentation pipeline",
+        "angle": "Illustrates how data augmentations create positive pairs for representation learning"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "attention-sparsification",
+        "title": "Attention sparsification techniques for long‑sequence transformers",
+        "angle": "Explains sparse‑max, top‑k, and linear‑time attention variants"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "calibration-language-models",
+        "title": "Calibration of probabilistic language models",
+        "angle": "Shows temperature scaling and Platt‑scoring for LLM confidence estimates"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "counterfactual-explanations",
+        "title": "Explainable AI via counterfactual explanations",
+        "angle": "Demonstrates how to generate minimal changes that flip predictions"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "adversarial-robustness-metrics",
+        "title": "Robustness metrics for adversarial image attacks",
+        "angle": "Defines perturbation norms, attack success rates, and robustness curves"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "knowledge-graph-transe",
+        "title": "Knowledge graph completion with TransE embeddings",
+        "angle": "Describes translational distance scoring and negative sampling strategies"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-system-design",
+        "slug": "dynamic-dnn-pruning",
+        "title": "Dynamic neural network pruning during inference",
+        "angle": "Shows runtime neuron removal based on activation thresholds for latency reduction"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "model-to-model-transfer-learning-tabular",
+        "title": "Model‑to‑model transfer learning for tabular data",
+        "angle": "Explains how fine‑tuning a pre‑trained tabular model on a new dataset reduces data needs and interview questions around feature reuse"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "learning-rate-decay-schedules-transformers",
+        "title": "Learning rate decay schedules in transformer training",
+        "angle": "Details step‑decay, cosine, and linear schedules and why interviewers ask about schedule choice"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "gradient-accumulation-memory-efficiency",
+        "title": "Gradient accumulation for memory‑efficient training",
+        "angle": "Shows how to simulate large batch sizes with small GPU memory and interview scenarios on batch‑size tricks"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "weight-pruning-inference-latency",
+        "title": "Weight pruning during inference for latency reduction",
+        "angle": "Covers magnitude pruning, structured pruning, and their impact on runtime, a common interview topic"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "knowledge-distillation-llm-compression",
+        "title": "Knowledge distillation for LLM compression",
+        "angle": "Describes teacher‑student training, distillation loss, and interview questions on model size trade‑offs"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "few-shot-meta-learning",
+        "title": "Few‑shot learning with meta‑learning algorithms",
+        "angle": "Details MAML, Reptile, and their role in low‑data regimes, a typical interview focus"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "federated-averaging-algorithm",
+        "title": "Federated averaging algorithm in federated learning",
+        "angle": "Explains FedAvg steps, convergence, and privacy aspects asked in interviews"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "bayesian-error-bounds-and-confidence-intervals",
+        "title": "Bayesian error bounds and confidence intervals",
+        "angle": "Explain how Bayesian intervals differ from frequentist ones and why interviewers ask for derivation of credible intervals"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "power-analysis-for-hypothesis-testing",
+        "title": "Power analysis for hypothesis testing",
+        "angle": "Define statistical power, effect size, and sample size calculations in the context of A/B tests"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "sequential-testing-and-interim-analysis",
+        "title": "Sequential testing and interim analysis",
+        "angle": "Describe group‑sequential designs, alpha‑spending, and how they affect trial stopping rules"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "multiple-hypothesis-correction-methods",
+        "title": "Multiple hypothesis correction methods",
+        "angle": "Contrast Bonferroni, Holm, Benjamini‑Hochberg, and why FDR control is preferred in ML pipelines"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "non-parametric-tests-for-model-comparison",
+        "title": "Non‑parametric tests for model comparison",
+        "angle": "Cover Wilcoxon signed‑rank, McNemar, and permutation tests used to compare classifiers without distribution assumptions"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "permutation-feature-importance-vs-shap-values",
+        "title": "Permutation feature importance vs SHAP values",
+        "angle": "Illustrate when each method is appropriate and how they differ in computational cost and interpretation"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "confidence-interval-based-model-selection",
+        "title": "Confidence‑interval based model selection",
+        "angle": "Show how to use overlapping CIs to decide between two models during cross‑validation"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "statistical-significance-vs-practical-significance",
+        "title": "Statistical significance vs practical significance",
+        "angle": "Explain that a p‑value can be small yet effect size negligible, a common interview pitfall"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "bootstrapping-for-uncertainty-estimation",
+        "title": "Bootstrapping for uncertainty estimation",
+        "angle": "Detail how to resample predictions to obtain prediction intervals for regression models"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "robust-statistics-for-outlier-heavy-data",
+        "title": "Robust statistics for outlier‑heavy data",
+        "angle": "Contrast median absolute deviation and Huber loss as tools to mitigate outliers in training"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "causal-inference-basics-for-ml",
+        "title": "Causal inference basics for ML",
+        "angle": "Define potential outcomes, average treatment effect, and how propensity score matching is used to estimate causality"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "instrumental-variable-regression-in-ml",
+        "title": "Instrumental variable regression in ML",
+        "angle": "Explain IV assumptions and how they help when features are endogenous in predictive models"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "survival-analysis-for-churn-prediction",
+        "title": "Survival analysis for churn prediction",
+        "angle": "Show Kaplan‑Meier curves and Cox proportional hazards as tools to model time‑to‑event in customer data"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "time-series-cross-validation-techniques",
+        "title": "Time‑series cross‑validation techniques",
+        "angle": "Describe rolling‑origin and expanding‑window CV for non‑stationary data streams"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "bayesian-model-averaging-for-ensemble-uncertainty",
+        "title": "Bayesian model averaging for ensemble uncertainty",
+        "angle": "Illustrate how to weight models by posterior probabilities instead of simple voting"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "information-theoretic-feature-selection",
+        "title": "Information‑theoretic feature selection",
+        "angle": "Cover mutual information and minimum redundancy maximum relevance (mRMR) criteria used in tabular ML"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "likelihood-ratio-test-for-nested-models",
+        "title": "Likelihood‑ratio test for nested models",
+        "angle": "Explain how to compare a full vs reduced GLM using deviance differences and chi‑square distribution"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "calibration-plots-and-the-brier-score",
+        "title": "Calibration plots and the Brier score",
+        "angle": "Show how to interpret reliability diagrams and compute Brier loss for probabilistic classifiers"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "statistical-tests-for-randomisation-in-a-b-experiments",
+        "title": "Statistical tests for randomisation in A/B experiments",
+        "angle": "Use chi‑square tests on demographic buckets to verify proper random assignment"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "effect-size-metrics-for-classification",
+        "title": "Effect size metrics for classification",
+        "angle": "Define Cohen’s d, odds ratio, and relative risk as measures beyond accuracy"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "non-linear-regression-diagnostics",
+        "title": "Non‑linear regression diagnostics",
+        "angle": "Describe residual plots, leverage, and Cook’s distance for detecting model mis‑specification"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "bootstrap-aggregated-confidence-intervals-for-hyperparameter",
+        "title": "Bootstrap‑aggregated confidence intervals for hyperparameters",
+        "angle": "Show how to estimate uncertainty in tuned hyperparameters via repeated CV"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "permutation-tests-for-feature-selection-significance",
+        "title": "Permutation tests for feature selection significance",
+        "angle": "Explain how to assess whether a feature’s importance is statistically significant by shuffling labels"
+    },
+    {
+        "section": "glossary",
+        "track": "stats-experimentation",
+        "slug": "statistical-power-in-deep-learning-model-comparison",
+        "title": "Statistical power in deep learning model comparison",
+        "angle": "Show how to compute required sample size to detect a 1% accuracy improvement across GPUs"
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-window-functions-ml-pipelines",
+        "title": "SQL window functions in machine‑learning pipelines",
+        "angle": "Shows how analytic functions aggregate features across partitions, a common interview question for data‑engineering roles."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-feature-engineering-joins-aggregations",
+        "title": "Feature engineering with SQL joins and aggregations",
+        "angle": "Explains how to construct derived features from relational data, emphasising join types and group‑by strategies."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-data-preprocessing-imbalanced-classification",
+        "title": "SQL data preprocessing for imbalanced classification",
+        "angle": "Describes sampling, weighting, and stratified sampling techniques implemented directly in SQL before model training."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-time-series-feature-extraction",
+        "title": "SQL for time‑series feature extraction",
+        "angle": "Covers lag, lead, rolling statistics, and trend calculations written in pure SQL for downstream ML models."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-window-functions-cross-validation",
+        "title": "SQL window functions for cross‑validation splits",
+        "angle": "Illustrates how to generate k‑fold or time‑based splits using window functions, a trick asked in interview data‑science interviews."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-model-evaluation-metrics",
+        "title": "SQL for calculating model evaluation metrics",
+        "angle": "Demonstrates how to compute accuracy, precision, recall, ROC‑AUC, and confusion matrices entirely in SQL."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-model-calibration-platt-scaling",
+        "title": "SQL for model calibration and Platt scaling",
+        "angle": "Shows how to fit and apply calibration curves using SQL aggregation, a niche interview topic for ML engineers."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-explainability-shap-aggregation",
+        "title": "SQL for explainability: SHAP values via aggregation",
+        "angle": "Explains how to approximate SHAP contributions with SQL group‑by and join logic, bridging explainability and data engineering."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-graph-based-feature-generation",
+        "title": "SQL for graph‑based feature generation",
+        "angle": "Details how to compute node centrality, PageRank, and subgraph counts using recursive CTEs for graph‑neural‑network inputs."
+    },
+    {
+        "section": "glossary",
+        "track": "sql-data",
+        "slug": "sql-federated-learning-data-prep",
+        "title": "SQL for federated learning data preparation",
+        "angle": "Shows how to partition data by client ID and compute local statistics in SQL, a requirement for federated learning roles."
     }
 ]
