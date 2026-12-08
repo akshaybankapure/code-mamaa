@@ -1,6 +1,7 @@
 name: Deploy
 
-# Manual deploy to shared hosting (Hostinger) over SSH. Run it from Actions > Deploy > Run workflow.
+# Deploys to shared hosting (Hostinger) over SSH on every push to main (so every merged PR),
+# or by hand from Actions > Deploy > Run workflow. Until the DEPLOY_* secrets are set, runs are skipped.
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   DEPLOY_HOST   server IP from hPanel > Advanced > SSH Access
 #   DEPLOY_PORT   SSH port from the same page (Hostinger uses 65002)
@@ -13,10 +14,12 @@ name: Deploy
 # public_html_backup_<timestamp> and public_html becomes a link to DEPLOY_PATH/public.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       seed:
-        description: 'Load plans and course content (first deploy only; overwrites edited lessons)'
+        description: 'Reload plans and course content (done automatically on the first deploy; overwrites edited lessons)'
         type: boolean
         default: false
 
@@ -28,7 +31,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    steps:
+      - id: secrets
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          PATH_: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$KEY" ] && [ -n "$PATH_" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped: DEPLOY_* secrets are not set yet."
+          fi
+
   deploy:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-latest
     env:
       SSH_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
@@ -91,6 +114,8 @@ jobs:
           cd "$APP_PATH"
           if [ ! -f .env ]; then echo "No .env in $APP_PATH. Create it first (see README)."; exit 1; fi
           mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          # First deploy (web root not yet linked to the app): load plans and course content too.
+          if [ ! -L "$(dirname "$APP_PATH")/public_html" ]; then SEED=1; fi
           php artisan migrate --force
           # Adds only missing DSA problems, so admin edits are kept; safe on every deploy.
           php artisan db:seed --class=DsaSeeder --force
