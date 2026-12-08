@@ -23,10 +23,10 @@ class PracticeController extends Controller
         $lastId = $request->user()->practiceAttempts()->latest('id')->value('question_id');
         $question = ($pinned ? Question::where('skill_id', $skill->id)->find($pinned) : null)
             ?? Question::where('skill_id', $skill->id)
-            ->when($lastId, fn ($q) => $q->where('id', '!=', $lastId))
-            ->orderByRaw('ABS(CAST(difficulty AS SIGNED) - ?)', [$difficulty])
-            ->inRandomOrder()
-            ->first();
+                ->when($lastId, fn ($q) => $q->where('id', '!=', $lastId))
+                ->orderByRaw('ABS(CAST(difficulty AS SIGNED) - ?)', [$difficulty])
+                ->inRandomOrder()
+                ->first();
         abort_unless($question, 404);
 
         return Inertia::render('Practice', [

@@ -90,4 +90,14 @@ return [
         'sql-data' => 'SQL and data',
         'dsa' => 'Data structures and algorithms',
     ],
+
+    // How many topics to plan per section and track (library:topics --fill). About 440 pages.
+    'plan' => [
+        'concepts' => ['ml-fundamentals' => 22, 'deep-learning' => 20, 'llm-genai' => 22, 'ml-system-design' => 12, 'mlops' => 12, 'stats-experimentation' => 18, 'sql-data' => 6, 'ml-coding' => 8],
+        'interview-questions' => ['ml-fundamentals' => 10, 'deep-learning' => 8, 'llm-genai' => 10, 'ml-system-design' => 8, 'mlops' => 6, 'stats-experimentation' => 8, 'sql-data' => 6, 'ml-coding' => 4],
+        'dsa-patterns' => ['dsa' => 20],
+        'cheat-sheets' => ['ml-fundamentals' => 5, 'deep-learning' => 4, 'llm-genai' => 5, 'ml-system-design' => 3, 'mlops' => 3, 'stats-experimentation' => 4, 'sql-data' => 4, 'dsa' => 2],
+        'compare' => ['ml-fundamentals' => 14, 'deep-learning' => 10, 'llm-genai' => 14, 'ml-system-design' => 6, 'mlops' => 6, 'stats-experimentation' => 6, 'sql-data' => 4],
+        'glossary' => ['ml-fundamentals' => 30, 'deep-learning' => 28, 'llm-genai' => 32, 'ml-system-design' => 12, 'mlops' => 14, 'stats-experimentation' => 24, 'sql-data' => 10],
+    ],
 ];

@@ -113,16 +113,24 @@ jobs:
           KEY="$(grep '^AI_API_KEY=' .env | cut -d= -f2- | tr -d '"')"
           curl -s -H "Authorization: Bearer $KEY" "$BASE/models" | jq -r '.data[]?.id' | sort | tr '\n' ' ' || true
 
+      - name: Plan topics up to the target counts
+        if: github.event_name != 'push'
+        env:
+          LIBRARY_AI_MODEL: ${{ inputs.model || vars.LIBRARY_AI_MODEL || 'openai/gpt-oss-120b' }}
+        run: php artisan library:topics --fill --model="$LIBRARY_AI_MODEL"
+
       - name: Generate pages
         env:
-          # Optional repository variables: a separate model keeps the live app's daily quota free
-          # (free-plan limits are per model), and a token cap per run.
-          LIBRARY_AI_MODEL: ${{ inputs.model || vars.LIBRARY_AI_MODEL }}
-          TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '150000' }}
+          # The library uses its own model so the live app's daily quota (free-plan limits are per
+          # model) stays free. Override with the LIBRARY_AI_MODEL / LIBRARY_REASONING /
+          # LIBRARY_TOKEN_BUDGET repository variables.
+          LIBRARY_REASONING: ${{ vars.LIBRARY_REASONING || 'low' }}
+          LIBRARY_AI_MODEL: ${{ inputs.model || vars.LIBRARY_AI_MODEL || 'openai/gpt-oss-120b' }}
+          TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '190000' }}
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
-            --limit="$BATCH" --model="$LIBRARY_AI_MODEL" --token-budget="$TOKEN_BUDGET" --max-minutes=150 --quiet-on-quota
+            --limit="$BATCH" --model="$LIBRARY_AI_MODEL" --reasoning="$LIBRARY_REASONING" --token-budget="$TOKEN_BUDGET" --max-minutes=150 --quiet-on-quota
 
       - name: Build to check every page renders
         run: php artisan library:build

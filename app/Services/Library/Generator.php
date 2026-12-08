@@ -171,6 +171,10 @@ class Generator
     private function reviewAndFix(array $topic, array $sectionConfig, string $body): array
     {
         $reply = trim($this->ai->chat(Prompts::reviewAndFix($topic['title'], $body), 0.1, self::DRAFT_TOKENS));
+        // Some models think out loud before answering: read from the last VERDICT line on.
+        if (preg_match_all('/^VERDICT:/mi', $reply, $all, PREG_OFFSET_CAPTURE) && $all[0]) {
+            $reply = substr($reply, end($all[0])[1]);
+        }
         if (preg_match('/^VERDICT:\s*pass\b/i', $reply)) {
             return [$body, []];
         }

@@ -199,7 +199,7 @@ class LibraryTest extends TestCase
         Http::fake(['*' => Http::sequence()
             ->push(['error' => ['message' => 'rate limited']], 429, ['retry-after' => '4'])
             ->pushResponse($ok('DESCRIPTION: '.str_repeat('Perplexity explained simply. ', 8)."\n===\n".$body))
-            ->pushResponse($ok("VERDICT: fixed\nISSUES:\n- picking among 10 tokens: uniform choice\n===\n".$fixedBody)),
+            ->pushResponse($ok("Let me check.\nVERDICT: fixed\nISSUES:\nthinking out loud\nVERDICT: fixed\nISSUES:\n- picking among 10 tokens: uniform choice\n===\n".$fixedBody)),
         ]);
         $waits = [];
         $client = new ThrottledClient('https://ai.test/v1', 'key', 'model', sleeper: function ($s) use (&$waits) {
