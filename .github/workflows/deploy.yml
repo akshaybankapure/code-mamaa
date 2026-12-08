@@ -8,7 +8,7 @@ name: Deploy
 #   DEPLOY_USER   SSH username, e.g. u123456789
 #   DEPLOY_KEY    private SSH key (whole file, or base64 of it); add its public half in hPanel > SSH Access > SSH keys
 #   DEPLOY_PATH   app folder outside the web root, e.g. /home/u123456789/domains/codemamaa.com/app
-#   APP_ENV_FILE  optional: full production .env, written to DEPLOY_PATH/.env only when that file is missing
+#   APP_ENV_FILE  optional: full production .env (or base64 of it), written to DEPLOY_PATH/.env when that file is missing or invalid
 # After the first deploy the .env file lives only on the server and is edited there.
 # On the first successful deploy the old web root (public_html next to DEPLOY_PATH) is moved to
 # public_html_backup_<timestamp> and public_html becomes a link to DEPLOY_PATH/public.
@@ -112,10 +112,23 @@ jobs:
         env:
           APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
         run: |
-          if [ -n "$APP_ENV_FILE" ]; then
-            printf '%s\n' "$APP_ENV_FILE" | ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
-              "cd '$APP_PATH' && if [ ! -f .env ]; then umask 077; cat > .env; echo 'Wrote .env'; else cat > /dev/null; echo '.env already there, left unchanged'; fi"
+          if [ -z "$APP_ENV_FILE" ]; then echo "No APP_ENV_FILE secret; using the .env already on the server."; exit 0; fi
+          # Accept the file as pasted (Windows line endings cleaned up) or base64-encoded on one line.
+          ENV_TEXT="$(printf '%s' "$APP_ENV_FILE" | tr -d '\r')"
+          if ! printf '%s\n' "$ENV_TEXT" | grep -q '^[A-Za-z_][A-Za-z0-9_]*='; then
+            ENV_TEXT="$(printf '%s' "$ENV_TEXT" | tr -d ' \n\t' | base64 -d 2>/dev/null | tr -d '\r')" || true
           fi
+          printf '%s\n' "$ENV_TEXT" > /tmp/app.env
+          # Every line must be blank, a comment, or NAME=value.
+          BAD="$(grep -nvE '^[[:space:]]*(#.*)?$|^[A-Za-z_][A-Za-z0-9_]*=' /tmp/app.env | cut -d: -f1 | head -5 | tr '\n' ' ')"
+          if [ -n "$BAD" ] || ! grep -q '^APP_KEY=base64:' /tmp/app.env; then
+            echo "::error::APP_ENV_FILE is not a valid .env (bad lines: ${BAD:-none}; APP_KEY must be set). Paste the whole file, or its base64 (base64 -i .env)."
+            rm -f /tmp/app.env; exit 1
+          fi
+          # Written when the server has no .env yet, or when the one there can't be parsed.
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+            "cd '$APP_PATH' && if [ -f .env ] && ! grep -qvE '^[[:space:]]*(#.*)?\$|^[A-Za-z_][A-Za-z0-9_]*=' .env; then cat > /dev/null; echo '.env already there and valid, left unchanged'; else umask 077; cat > .env; echo 'Wrote .env'; fi" < /tmp/app.env
+          rm -f /tmp/app.env
 
       - name: Migrate, cache and go live
         run: |
@@ -147,3 +160,7 @@ jobs:
           fi
           php artisan up
           REMOTE
+
+      - name: Leave maintenance mode if the deploy failed
+        if: failure()
+        run: ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" "cd '$APP_PATH' 2>/dev/null && test -f artisan && test -f .env && php artisan up || true"
