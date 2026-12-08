@@ -149,7 +149,7 @@ function StudioBody({ lesson, working, revisions, languages }) {
             <Head title={`Studio · ${title || lesson.skill.name}`} />
 
             {/* Toolbar */}
-            <div className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+            <div className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur dark:bg-[#151b25]/95">
                 <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
                     <Link href={route('admin.content.index')} className="text-sm text-gray-500 hover:text-gray-900">← Content</Link>
                     <span className="text-gray-300">/</span>
@@ -225,7 +225,7 @@ function StudioBody({ lesson, working, revisions, languages }) {
                                     value={title}
                                     onChange={(e) => { setTitle(e.target.value); touch(); }}
                                     placeholder="Lesson title"
-                                    className="w-full border-0 p-0 text-2xl font-bold text-gray-900 placeholder:text-gray-300 focus:ring-0"
+                                    className="w-full border-0 bg-transparent p-0 text-2xl font-bold text-gray-900 placeholder:text-gray-300 focus:ring-0"
                                 />
                                 <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-500">
                                     <label className="flex items-center gap-2">
