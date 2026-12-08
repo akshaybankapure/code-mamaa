@@ -7,6 +7,7 @@ import ThemeToggle from '@/Components/ThemeToggle';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useTheme } from '@/theme';
 import { Head, Link, router } from '@inertiajs/react';
+import TutorChat from '@/Components/Tutor/TutorChat';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const DIFF_TONE = { 1: 'green', 2: 'amber', 3: 'rose' };
@@ -220,6 +221,7 @@ function Workspace({ problem, languages, runnerAssets, solved, lastCode, submiss
                                     ['description', 'Description'],
                                     ['submissions', `Submissions${submissions.length ? ` (${submissions.length})` : ''}`],
                                     ['approach', 'Approach'],
+                                    ['tutor', '✦ AI tutor'],
                                 ].map(([id, label]) => (
                                     <button
                                         key={id}
@@ -231,7 +233,7 @@ function Workspace({ problem, languages, runnerAssets, solved, lastCode, submiss
                                     </button>
                                 ))}
                             </div>
-                            <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                            <div className={`min-h-0 flex-1 ${tab === 'tutor' ? 'hidden' : ''} overflow-y-auto p-5`}>
                                 {tab === 'description' && <Description problem={problem} solved={solved} showHints={showHints} setShowHints={setShowHints} />}
                                 {tab === 'submissions' && <Submissions submissions={submissions} languages={languages} />}
                                 {tab === 'approach' && (problem.approach ? (
@@ -239,6 +241,22 @@ function Workspace({ problem, languages, runnerAssets, solved, lastCode, submiss
                                 ) : (
                                     <p className="text-sm text-gray-500">The walkthrough unlocks once you have an accepted submission. Try the hints on the Description tab first.</p>
                                 ))}
+                            </div>
+                            <div className={`min-h-0 flex-1 ${tab === 'tutor' ? 'flex' : 'hidden'} flex-col`}>
+                                <TutorChat
+                                    endpoint={route('tutor.dsa', problem.slug)}
+                                    intro={solved
+                                        ? 'You have solved this one, so I can discuss full solutions, trade-offs and follow-up questions.'
+                                        : 'I will guide you without giving the answer away: ask for a hint, a code review, help with a failing test, or the complexity of your approach.'}
+                                    extra={() => ({ code, language, result: resultSummary(result) })}
+                                    actions={[
+                                        { mode: 'hint', label: 'Give me a hint' },
+                                        { mode: 'review', label: 'Review my code' },
+                                        { mode: 'debug', label: 'Why is it failing?', enabled: () => Boolean(result) && result.status !== 'accepted' },
+                                        { mode: 'complexity', label: 'Complexity?' },
+                                    ]}
+                                    placeholder="Ask about this problem or your code…"
+                                />
                             </div>
                         </section>
                     )}
@@ -633,4 +651,20 @@ function ConsoleOutput({ result, busy }) {
             ))}
         </pre>
     );
+}
+
+// A short text version of the last run for the tutor: the verdict and the first failing test.
+function resultSummary(result) {
+    if (!result) return null;
+    const lines = [`Verdict: ${result.status} (${result.passed ?? 0}/${result.total ?? 0} tests passed)`];
+    const failed = (result.testResults ?? []).find((t) => !t.passed);
+    if (failed) {
+        if (failed.input && failed.input !== '(hidden)') lines.push(`Input: ${String(failed.input).slice(0, 400)}`);
+        if (failed.expected !== undefined) lines.push(`Expected: ${String(failed.expected).slice(0, 300)}`);
+        if (failed.actual !== undefined) lines.push(`Got: ${String(failed.actual).slice(0, 300)}`);
+        if (failed.stderr) lines.push(`Error: ${String(failed.stderr).slice(0, 600)}`);
+    }
+    const err = result.compile_output || result.stderr;
+    if (err && !failed?.stderr) lines.push(`Error: ${String(err).slice(0, 600)}`);
+    return lines.join('\n');
 }

@@ -12,6 +12,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoadmapController;
+use App\Http\Controllers\TutorController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Route;
@@ -113,6 +114,9 @@ Route::middleware(['auth', 'verified', EnsureOnboarded::class, 'access'])->group
 
     Route::get('/plan', PlanController::class)->name('plan');
     Route::get('/roadmap', RoadmapController::class)->name('roadmap');
+
+    Route::post('/tutor/lessons/{skill:slug}', [TutorController::class, 'lesson'])->middleware('throttle:12,1')->name('tutor.lesson');
+    Route::post('/tutor/dsa/{problem}', [TutorController::class, 'problem'])->middleware('throttle:12,1')->name('tutor.dsa');
 
     Route::get('/learn/{skill:slug}', [LessonController::class, 'show'])->name('lessons.show');
 

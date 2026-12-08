@@ -1,6 +1,7 @@
 import LessonContent from '@/Components/Content/LessonContent';
 import Markdown from '@/Components/Content/Markdown';
 import { outline } from '@/Components/Content/blocks';
+import LessonTutor from '@/Components/Tutor/LessonTutor';
 import { Badge, ExplanationFeedback, scoreColor } from '@/Components/Learning/ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -112,7 +113,7 @@ function LessonBody({ skill, mastery, lesson, track, prev, next, check, canEdit 
                             </nav>
                         )}
 
-                        <div className="mt-8">
+                        <div className="mt-8" data-lesson-body>
                             {lesson.published ? (
                                 <LessonContent blocks={lesson.blocks} onQuizAnswered={(id, ok) => setAnswered((a) => ({ ...a, [id]: a[id] ?? ok }))} />
                             ) : (
@@ -200,6 +201,7 @@ function LessonBody({ skill, mastery, lesson, track, prev, next, check, canEdit 
                     </div>
                 </aside>
             </div>
+            <LessonTutor skill={skill} />
         </AuthenticatedLayout>
     );
 }
