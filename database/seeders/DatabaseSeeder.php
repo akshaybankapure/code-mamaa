@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([ContentSeeder::class, PlanSeeder::class, DsaSeeder::class]);
+        $this->call([ContentSeeder::class, QuestionBankSeeder::class, PlanSeeder::class, DsaSeeder::class]);
 
         // Local demo account (password: "password"). Never run the full seeder in production;
         // use `php artisan db:seed --class=ContentSeeder` there instead.

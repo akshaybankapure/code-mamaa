@@ -20,13 +20,19 @@ class PracticeController extends Controller
         $difficulty = $level < 40 ? 1 : ($level < 70 ? 2 : 3);
 
         $pinned = $request->integer('q') ?: null;
-        $lastId = $request->user()->practiceAttempts()->latest('id')->value('question_id');
-        $question = ($pinned ? Question::where('skill_id', $skill->id)->find($pinned) : null)
-            ?? Question::where('skill_id', $skill->id)
-            ->when($lastId, fn ($q) => $q->where('id', '!=', $lastId))
+        // Don't repeat what this learner saw recently on this skill, until they have seen them all.
+        $recent = $request->user()->practiceAttempts()
+            ->whereHas('question', fn ($q) => $q->where('skill_id', $skill->id))
+            ->latest('id')->limit(12)->pluck('question_id')->unique();
+        $next = fn ($exclude) => Question::where('skill_id', $skill->id)
+            ->whereNotIn('id', $exclude)
             ->orderByRaw('ABS(CAST(difficulty AS SIGNED) - ?)', [$difficulty])
             ->inRandomOrder()
             ->first();
+        $question = ($pinned ? Question::where('skill_id', $skill->id)->find($pinned) : null)
+            ?? $next($recent)
+            ?? $next($recent->take(1))
+            ?? $next([]);
         abort_unless($question, 404);
 
         return Inertia::render('Practice', [
