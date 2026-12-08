@@ -50,6 +50,8 @@ AI_REASONING_EFFORT=default          # leave empty for models without reasoning 
 AI_STREAM=true
 ```
 
+The **AI tutor** (a drawer on every lesson and a tab on every coding problem) answers questions grounded in that page's content: explain simpler, worked example, quiz me, how interviewers ask it, explain a selected passage; and for problems a hint, a code review, why a run failed, or complexity. On unsolved problems it is told never to give the full solution. It is capped by `AI_TUTOR_MAX_TOKENS` (default 1200 per reply), sends at most the last 6 messages of history, and allows `AI_TUTOR_DAILY_LIMIT` questions per learner per day (default 40). Without a key it falls back to answers built from the lesson or the problem's hints.
+
 Replies are streamed, and any `<think>…</think>` reasoning the model emits is removed before the text is used.
 
 With no key set, the app still works end to end: answers are graded offline by rubric keyword coverage and the interviewer uses scripted turns. If the provider errors, the app falls back to the offline path automatically.
