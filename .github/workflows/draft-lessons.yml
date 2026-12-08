@@ -1,0 +1,97 @@
+name: Fill out lessons
+
+# Grows thin lessons on the live site with AI: each lesson is drafted, checked by a strict review
+# pass and revised once. Drafts the final review passes with no notes are published; flagged ones
+# stay as drafts in Admin > Content for a person to check.
+#
+# Runs `php artisan content:draft-lessons` on the server over SSH (same DEPLOY_* secrets as Deploy).
+# It uses its own model, picked from MODELS below, so the live tutor keeps its own quota on AI_MODEL.
+# Free tiers: it paces itself, stops cleanly when the day's quota is spent, and skips lessons that
+# already have a draft, so every run carries on where the last one stopped. Once no lesson is thin,
+# scheduled runs finish in seconds.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'Models to try, first one the provider offers wins (comma-separated)'
+        type: string
+        default: ''
+      limit:
+        description: 'Lessons per run'
+        type: string
+        default: '6'
+      max_minutes:
+        description: 'Stop starting new lessons after this many minutes'
+        type: string
+        default: '100'
+      max_tokens:
+        description: 'Optional cap on tokens per lesson draft'
+        type: string
+        default: ''
+      publish:
+        description: 'Publish drafts the review passes cleanly'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '40 */2 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-lessons
+  cancel-in-progress: false
+
+env:
+  DEFAULT_MODELS: 'moonshotai/kimi-k2-instruct-0905,moonshotai/kimi-k2-instruct,llama-3.3-70b-versatile,openai/gpt-oss-20b'
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SSH_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+      SSH_PORT: ${{ secrets.DEPLOY_PORT }}
+      APP_PATH: ${{ secrets.DEPLOY_PATH }}
+      MODELS: ${{ inputs.models }}
+      LIMIT: ${{ inputs.limit || '6' }}
+      MAX_MINUTES: ${{ inputs.max_minutes || '100' }}
+      MAX_TOKENS: ${{ inputs.max_tokens }}
+      PUBLISH: ${{ (github.event_name == 'schedule' || inputs.publish) && '1' || '0' }}
+    steps:
+      - name: Check inputs
+        run: |
+          for v in "$LIMIT" "$MAX_MINUTES" ${MAX_TOKENS:+"$MAX_TOKENS"}; do
+            case "$v" in ''|*[!0-9]*) echo "::error::limit, max_minutes and max_tokens must be whole numbers"; exit 1 ;; esac
+          done
+          M="${MODELS:-$DEFAULT_MODELS}"
+          if ! printf '%s' "$M" | grep -qE '^[A-Za-z0-9._/:, -]+$'; then echo "::error::models has unexpected characters"; exit 1; fi
+          echo "MODELS=$M" >> "$GITHUB_ENV"
+
+      - name: Set up SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ] || [ -z "$DEPLOY_HOST" ]; then echo "::error::DEPLOY_* secrets are not set."; exit 1; fi
+          mkdir -p ~/.ssh
+          KEY="$(printf '%s' "$DEPLOY_KEY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed '/^$/d')"
+          case "$KEY" in
+            -----BEGIN*) printf '%s\n' "$KEY" > ~/.ssh/deploy_key ;;
+            *) printf '%s' "$KEY" | tr -d ' \n' | base64 -d > ~/.ssh/deploy_key ;;
+          esac
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Draft, review and publish
+        run: |
+          set +e
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ServerAliveInterval=30 -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+            "cd '$APP_PATH' && php artisan content:draft-lessons --no-interaction --pause=30 --limit='$LIMIT' --max-minutes='$MAX_MINUTES' --model='$MODELS' ${MAX_TOKENS:+--max-tokens=$MAX_TOKENS} $([ "$PUBLISH" = 1 ] && echo --publish-clean)"
+          code=$?
+          if [ "$code" = 3 ]; then
+            echo "::notice::The model's quota is spent for now; the next run carries on."
+            exit 0
+          fi
+          exit $code

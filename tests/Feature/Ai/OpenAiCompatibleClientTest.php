@@ -40,7 +40,7 @@ class OpenAiCompatibleClientTest extends TestCase
     public function test_streams_from_the_configured_provider_with_the_configured_settings(): void
     {
         $this->configure();
-        Http::fake(['api.groq.test/*' => Http::response($this->sse(['<think>', 'let me think', '</think>', "\n\nHello", ' there'], ), 200, ['Content-Type' => 'text/event-stream'])]);
+        Http::fake(['api.groq.test/*' => Http::response($this->sse(['<think>', 'let me think', '</think>', "\n\nHello", ' there']), 200, ['Content-Type' => 'text/event-stream'])]);
 
         $reply = app(AiClient::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -93,8 +93,30 @@ class OpenAiCompatibleClientTest extends TestCase
             app(AiClient::class)->chat([['role' => 'user', 'content' => 'Again']]);
         } finally {
             Http::assertSentCount(1);
-            cache()->forget(OpenAiCompatibleClient::COOLDOWN_KEY);
+            cache()->forget(OpenAiCompatibleClient::COOLDOWN_KEY.':qwen/qwen3.8-27b');
         }
+    }
+
+    public function test_cool_down_is_per_model_so_bulk_jobs_never_block_the_live_app(): void
+    {
+        $this->configure(stream: true);
+        Http::fake(['api.groq.test/*' => Http::sequence()
+            ->push(['error' => ['message' => 'Rate limit reached on tokens per day']], 429, ['Retry-After' => '3600'])
+            ->push(['choices' => [['message' => ['content' => 'live reply']]]])]);
+        $bulk = app(AiClient::class)->withModel('other/model', stream: false);
+
+        try {
+            $bulk->chat([['role' => 'user', 'content' => 'Draft']]);
+            $this->fail('expected a rate limit');
+        } catch (AiRateLimited $e) {
+            $this->assertTrue($e->quotaSpent());
+            $this->assertSame(3600, $e->retryAfter);
+        }
+        Http::assertSent(fn (Request $r) => $r['model'] === 'other/model' && $r['stream'] === false);
+
+        $live = app(AiClient::class)->withModel(null, stream: false);
+        $this->assertSame('live reply', $live->chat([['role' => 'user', 'content' => 'Hi']]));
+        cache()->forget($bulk->cooldownKey());
     }
 
     public function test_stream_error_event_raises(): void
@@ -116,8 +138,8 @@ class OpenAiCompatibleClientTest extends TestCase
     public function test_reasoning_filter_handles_partial_tags(): void
     {
         $this->assertSame('Answer', ReasoningFilter::strip("<think>a</think>\nAnswer"));
-        $this->assertSame('Answer', ReasoningFilter::strip("stray reasoning</think>Answer"));
-        $this->assertSame('Answer', ReasoningFilter::strip("Answer<think>cut off mid-thought"));
+        $this->assertSame('Answer', ReasoningFilter::strip('stray reasoning</think>Answer'));
+        $this->assertSame('Answer', ReasoningFilter::strip('Answer<think>cut off mid-thought'));
         $this->assertSame('Plain', ReasoningFilter::strip('Plain'));
     }
 }

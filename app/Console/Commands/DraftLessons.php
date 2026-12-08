@@ -4,22 +4,30 @@ namespace App\Console\Commands;
 
 use App\Models\AdminAction;
 use App\Models\Lesson;
+use App\Models\LessonRevision;
 use App\Models\Skill;
+use App\Services\Ai\AiClient;
+use App\Services\Ai\AiRateLimited;
+use App\Services\Ai\OpenAiCompatibleClient;
 use App\Services\Content\ContentDrafter;
 use App\Services\Content\LessonBlocks;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use RuntimeException;
 
 /**
  * Drafts lessons with AI for an admin to review in the studio. Each lesson is drafted, reviewed
  * by a second strict pass, and revised once if the review found problems; whatever the reviewer
- * still flags is left on the draft as notes. Nothing is published, and a draft someone is
- * already working on is never overwritten.
+ * still flags is left on the draft as notes. A draft someone is already working on is never
+ * overwritten. By default nothing is published; with --publish-clean a draft that the final
+ * review passes with no notes (and that is longer than the lesson it replaces) goes live, and
+ * flagged ones stay as drafts for an admin.
  *
  * Built for free-tier rate limits: it pauses between lessons, backs off for minutes on a 429,
- * and is resumable. Lessons that already have a draft are skipped, so re-running the same
- * command after an interruption carries on with the ones that are left.
+ * can use its own model (limits are per model, so the live tutor keeps its quota), stops
+ * cleanly with exit code 3 once the daily quota is spent, and is resumable. Lessons that
+ * already have a draft are skipped, so re-running the command carries on with the rest.
  */
 class DraftLessons extends Command
 {
@@ -29,13 +37,32 @@ class DraftLessons extends Command
         {--limit=10 : Draft at most this many lessons in one run}
         {--no-review : Skip the review and revise passes}
         {--pause=20 : Seconds to wait between lessons, to stay under the provider rate limit}
+        {--model= : Use this model instead of AI_MODEL, so the live features keep their own quota (a comma-separated list picks the first one the provider offers)}
+        {--max-tokens= : Cap on tokens per lesson draft (default: ai.content.max_tokens)}
+        {--publish-clean : Publish drafts the final review passes with no notes}
+        {--max-minutes=0 : Stop starting new lessons after this many minutes (0: no limit)}
         {--dry-run : List what would be drafted without calling the model}';
 
-    protected $description = 'Draft thin lessons with AI into the content studio for review (never publishes)';
+    protected $description = 'Draft thin lessons with AI into the content studio; optionally publish the ones review passes';
 
-    public function handle(ContentDrafter $drafter): int
+    public const QUOTA_SPENT = 3;
+
+    public function handle(AiClient $ai): int
     {
-        $drafter->withBackoff([10, 30, 60, 120]);
+        if (filled($this->option('model')) && $ai instanceof OpenAiCompatibleClient) {
+            $model = $this->pickModel($ai, (string) $this->option('model'));
+            if ($model === null) {
+                $this->error('None of these models is offered by the provider: '.$this->option('model'));
+
+                return self::FAILURE;
+            }
+            $ai = $ai->withModel($model, stream: false);
+        }
+        $drafter = (new ContentDrafter($ai))
+            ->withBackoff([10, 30, 60, 120])
+            ->withMaxTokens((int) $this->option('max-tokens') ?: null);
+        $started = time();
+        $maxMinutes = (int) $this->option('max-minutes');
         $minWords = (int) ($this->option('min-words') ?: config('learning.content.min_words', 500));
         $slugs = (array) $this->option('skill');
 
@@ -67,8 +94,20 @@ class DraftLessons extends Command
             return self::FAILURE;
         }
 
+        if ($ai instanceof OpenAiCompatibleClient) {
+            $this->line('Model: '.$ai->model());
+        }
+
         $failed = 0;
+        $published = 0;
+        $flagged = 0;
+        $limitedInARow = 0;
+        $done = 0;
         foreach ($skills->values() as $n => $skill) {
+            if ($maxMinutes > 0 && time() - $started >= $maxMinutes * 60) {
+                $this->line("Time budget of {$maxMinutes} min used; the rest wait for the next run.");
+                break;
+            }
             if ($n > 0) {
                 Sleep::for((int) $this->option('pause'))->seconds();
             }
@@ -84,12 +123,25 @@ class DraftLessons extends Command
                         $notes = $drafter->reviewLesson($skill, $draft['title'], $draft['blocks']);
                     }
                 }
+            } catch (AiRateLimited $e) {
+                $failed++;
+                $this->warn('  skipped: rate limited'.($e->detail ? " ({$e->detail})" : ''));
+                if ($e->quotaSpent() || ++$limitedInARow >= 2) {
+                    $this->summary($done, $published, $flagged, $failed);
+                    $this->warn('Stopping: the provider quota is spent for now. Run the same command later to carry on.');
+
+                    return self::QUOTA_SPENT;
+                }
+
+                continue;
             } catch (RuntimeException $e) {
                 $failed++;
                 $this->warn("  skipped: {$e->getMessage()}");
 
                 continue;
             }
+            $limitedInARow = 0;
+            $done++;
 
             $lesson = $skill->lesson ?? Lesson::create(['skill_id' => $skill->id, 'title' => $skill->name, 'minutes' => 1, 'blocks' => []]);
             $lesson->forceFill([
@@ -98,11 +150,94 @@ class DraftLessons extends Command
             ])->save();
             AdminAction::record('content.lesson_ai_drafted', $lesson, ['skill' => $skill->slug, 'blocks' => count($draft['blocks']), 'open_notes' => count($notes), 'via' => 'command']);
             $this->line('  saved as a draft: '.count($draft['blocks']).' blocks, '.$draft['minutes'].' min'.($notes ? ', '.count($notes).' note(s) for the reviewer' : ''));
+
+            if ($this->option('publish-clean')) {
+                $why = $this->publishBlocker($lesson, $notes, $draft);
+                if ($why) {
+                    $flagged++;
+                    $this->line("  left as a draft: {$why}");
+                } else {
+                    $this->publish($lesson);
+                    $published++;
+                    $this->line('  <info>published</info> ('.self::words($lesson).' words)');
+                }
+            }
         }
 
-        $this->info('Done. Review and publish the drafts in Admin > Content.'.($failed ? " {$failed} skipped: run the same command again to retry them." : ''));
+        $this->summary($done, $published, $flagged, $failed);
 
-        return $failed === $skills->count() ? self::FAILURE : self::SUCCESS;
+        return $failed > 0 && $done === 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function pickModel(OpenAiCompatibleClient $ai, string $wanted): ?string
+    {
+        $choices = array_values(array_filter(array_map('trim', explode(',', $wanted))));
+        if (count($choices) === 1 || $this->option('dry-run')) {
+            return $choices[0] ?? null;
+        }
+        $offered = $ai->availableModels();
+        if ($offered === []) {
+            return $choices[0];
+        }
+        foreach ($choices as $choice) {
+            if (in_array($choice, $offered, true)) {
+                return $choice;
+            }
+        }
+
+        return null;
+    }
+
+    private function summary(int $done, int $published, int $flagged, int $failed): void
+    {
+        $this->info("Drafted {$done}, published {$published}, left {$flagged} for review, skipped {$failed}."
+            .($flagged ? ' Review the flagged drafts in Admin > Content.' : '')
+            .($failed ? ' Run the same command again to retry the skipped ones.' : ''));
+    }
+
+    /** Why this draft should wait for a person instead of going live, or null when it is clean. */
+    private function publishBlocker(Lesson $lesson, array $notes, array $draft): ?string
+    {
+        if ($this->option('no-review')) {
+            return 'it was not reviewed';
+        }
+        if ($notes) {
+            return count($notes).' review note(s) to check';
+        }
+        if ($problems = LessonBlocks::publishProblems($draft['blocks'])) {
+            return $problems[0];
+        }
+        $before = $lesson->published_at ? self::words($lesson) : 0;
+        $after = self::words(new Lesson(['blocks' => $draft['blocks']]));
+        if ($after <= $before) {
+            return "it is not longer than the live lesson ({$after} vs {$before} words)";
+        }
+
+        return null;
+    }
+
+    private function publish(Lesson $lesson): void
+    {
+        $draft = $lesson->draft;
+        DB::transaction(function () use ($lesson, $draft) {
+            $lesson->forceFill([
+                'title' => $draft['title'],
+                'minutes' => $draft['minutes'],
+                'blocks' => $draft['blocks'],
+                'draft' => null,
+                'draft_updated_at' => null,
+                'published_at' => now(),
+            ])->save();
+            LessonRevision::create([
+                'lesson_id' => $lesson->id,
+                'user_id' => null,
+                'title' => $draft['title'],
+                'minutes' => $draft['minutes'],
+                'blocks' => $draft['blocks'],
+                'created_at' => now(),
+            ]);
+        });
+        AdminAction::record('content.lesson_published', $lesson, ['skill' => $lesson->skill->slug, 'blocks' => count($draft['blocks']), 'via' => 'command', 'source' => 'ai']);
     }
 
     public static function words(?Lesson $lesson): int

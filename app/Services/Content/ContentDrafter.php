@@ -27,7 +27,17 @@ class ContentDrafter
      */
     private array $backoff = [];
 
+    private ?int $lessonTokens = null;
+
     public function __construct(private AiClient $ai) {}
+
+    /** Cap on the tokens a lesson draft may use, for models with tight per-minute output limits. */
+    public function withMaxTokens(?int $tokens): static
+    {
+        $this->lessonTokens = $tokens ?: null;
+
+        return $this;
+    }
 
     public function enabled(): bool
     {
@@ -213,7 +223,7 @@ TXT;
         $reply = trim(preg_replace('/^```(?:markdown|md)?\s*\n(.*)\n```\s*$/s', '$1', trim($reply)));
         $title = $skill->name;
         if (preg_match('/^\s*TITLE:\s*(.+)$/mi', $reply, $m)) {
-            $title = Str::limit(trim($m[1], " *#\""), 200, '');
+            $title = Str::limit(trim($m[1], ' *#"'), 200, '');
             $reply = preg_replace('/^\s*TITLE:.*$/mi', '', $reply, 1);
         }
         $blocks = LessonBlocks::clean(LessonMarkdown::toBlocks($reply));
@@ -227,7 +237,7 @@ TXT;
 
     private function maxTokens(): int
     {
-        return (int) config('ai.content.max_tokens', 4000);
+        return $this->lessonTokens ?? (int) config('ai.content.max_tokens', 4000);
     }
 
     private function ask(array $messages, float $temperature, int $maxTokens): string
@@ -245,7 +255,8 @@ TXT;
 
                 return $reply;
             } catch (Throwable $e) {
-                if ($attempt >= count($this->backoff)) {
+                // A spent daily quota will not come back within any backoff; give up straight away.
+                if ($attempt >= count($this->backoff) || ($e instanceof AiRateLimited && $e->quotaSpent())) {
                     throw $e instanceof AiRateLimited ? $e : new RuntimeException('The AI request failed: '.Str::limit($e->getMessage(), 200), 0, $e);
                 }
                 $wait = $this->backoff[$attempt++];

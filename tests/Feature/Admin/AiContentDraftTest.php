@@ -2,14 +2,17 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Console\Commands\DraftLessons;
 use App\Models\AdminAction;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Models\User;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiRateLimited;
 use App\Services\Content\LessonMarkdown;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
@@ -217,7 +220,7 @@ MD;
 
             public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
             {
-                throw new \App\Services\Ai\AiRateLimited(25);
+                throw new AiRateLimited(25);
             }
         });
         config(['ai.content.daily_limit' => 1]);
@@ -243,7 +246,7 @@ MD;
             public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
             {
                 if (++$this->calls === 1) {
-                    throw new \App\Services\Ai\AiRateLimited(45);
+                    throw new AiRateLimited(45);
                 }
 
                 return str_contains($messages[0]['content'], 'reviewing a lesson') ? '{"issues": []}' : AiContentDraftTest::LESSON;
@@ -286,6 +289,78 @@ MD;
         // draft, review, revise, review
         $this->assertCount(4, $this->sent);
         $this->assertStringContainsString('Wrong claim.', $this->sent[2]['user']);
+    }
+
+    public function test_publish_clean_publishes_passing_drafts_and_leaves_flagged_ones(): void
+    {
+        // Lesson one passes review; lesson two is flagged on both reviews.
+        $issue = '{"issues": [{"quote": "x", "problem": "Wrong claim.", "fix": "Correct it."}]}';
+        $this->fakeAi(['{"issues": []}', $issue, $issue]);
+        [$clean, $flagged] = Skill::with('lesson')->whereHas('lesson')->orderBy('id')->take(2)->get();
+        $clean->lesson->forceFill(['blocks' => [['id' => 'a1', 'type' => 'markdown', 'text' => 'Too short.']]])->save();
+        $flaggedBlocks = $flagged->lesson->blocks;
+
+        $this->artisan('content:draft-lessons', ['--skill' => [$clean->slug, $flagged->slug], '--publish-clean' => true, '--max-tokens' => 3000])
+            ->expectsOutputToContain('Drafted 2, published 1, left 1 for review')
+            ->assertSuccessful();
+
+        $live = $clean->lesson->fresh();
+        $this->assertNull($live->draft);
+        $this->assertSame('Softmax, from logits to probabilities', $live->title);
+        $this->assertSame('published', $live->status());
+        $this->assertDatabaseHas('lesson_revisions', ['lesson_id' => $live->id, 'user_id' => null]);
+        $this->assertDatabaseHas('admin_actions', ['action' => 'content.lesson_published', 'target_id' => $live->id]);
+        $this->assertSame(3000, $this->sent[0]['max']);
+
+        $held = $flagged->lesson->fresh();
+        $this->assertSame($flaggedBlocks, $held->blocks, 'flagged draft is not published');
+        $this->assertCount(1, $held->draft['review_notes']);
+    }
+
+    public function test_command_stops_cleanly_when_the_daily_quota_is_spent(): void
+    {
+        $this->app->instance(AiClient::class, new class implements AiClient
+        {
+            public int $calls = 0;
+
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
+            {
+                $this->calls++;
+                throw new AiRateLimited(1800, 'Rate limit reached on tokens per day (TPD)');
+            }
+        });
+        $slugs = Skill::whereHas('lesson')->orderBy('id')->take(3)->pluck('slug')->all();
+
+        $this->artisan('content:draft-lessons', ['--skill' => $slugs])
+            ->expectsOutputToContain('quota is spent')
+            ->assertExitCode(DraftLessons::QUOTA_SPENT);
+
+        $this->assertSame(1, app(AiClient::class)->calls, 'no retries or further lessons once the day is spent');
+    }
+
+    public function test_command_can_run_on_its_own_model_picked_from_what_the_provider_offers(): void
+    {
+        config(['ai.base_url' => 'https://api.example.test/v1', 'ai.api_key' => 'k', 'ai.model' => 'live/model', 'ai.stream' => true, 'ai.reasoning_effort' => 'default']);
+        $this->app->forgetInstance(AiClient::class);
+        Http::fake([
+            'api.example.test/v1/models' => ['data' => [['id' => 'live/model'], ['id' => 'second/choice']]],
+            'api.example.test/v1/chat/completions' => fn ($r) => Http::response(['choices' => [['message' => [
+                'content' => str_contains($r['messages'][0]['content'], 'reviewing a lesson') ? '{"issues": []}' : self::LESSON,
+            ]]]]),
+        ]);
+        $skill = $this->skill();
+
+        $this->artisan('content:draft-lessons', ['--skill' => [$skill->slug], '--model' => 'gone/model, second/choice'])
+            ->expectsOutputToContain('Model: second/choice')->assertSuccessful();
+
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/chat/completions')
+            && $r['model'] === 'second/choice' && $r['stream'] === false && ! isset($r['reasoning_effort']));
+        Http::assertNotSent(fn ($r) => ($r['model'] ?? null) === 'live/model');
     }
 
     public function test_overview_flags_short_lessons_and_ai_drafts(): void
