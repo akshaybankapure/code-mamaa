@@ -40,7 +40,7 @@ on:
     - cron: '30 20 * * *' # 02:00 in India
   push:
     branches: [feature/free-library]
-    paths: [content/library/topics.json]
+    paths: [content/library/topics.json, 'app/Services/Library/**']
 
 permissions:
   contents: write

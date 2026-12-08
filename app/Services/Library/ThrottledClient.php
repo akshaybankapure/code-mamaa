@@ -27,6 +27,11 @@ class ThrottledClient
 
     public int $tokensUsed = 0;
 
+    private string $lastLimitMessage = '';
+
+    /** Limits the provider reported (per-minute tokens, daily requests), for the run log. */
+    public array $limits = [];
+
     public int $calls = 0;
 
     /** @var (callable(string): void)|null */
@@ -40,7 +45,7 @@ class ThrottledClient
         private string $apiKey,
         private string $model,
         private ?string $reasoningEffort = null,
-        private int $maxWait = 300,
+        private int $maxWait = 1200,
         private int $timeout = 600,
         ?callable $sleeper = null,
     ) {
@@ -101,13 +106,14 @@ class ThrottledClient
 
             if ($response->status() === 429 || $response->status() === 503) {
                 $wait = $this->retryAfter($response);
+                $this->lastLimitMessage = mb_substr((string) $response->json('error.message', ''), 0, 300);
                 if ($wait > $this->maxWait) {
-                    throw new QuotaExhausted(sprintf('Rate limited for another %d minutes (likely the daily quota).', ceil($wait / 60)));
+                    throw new QuotaExhausted(sprintf('Rate limited for another %d minutes (%s).', ceil($wait / 60), $this->lastLimitMessage ?: 'likely the daily quota'));
                 }
                 if ($attempt >= 12) {
                     throw new QuotaExhausted('Still rate limited after 12 waits.');
                 }
-                $this->pause($wait, 'rate limit');
+                $this->pause($wait, 'rate limit'.($this->lastLimitMessage ? ': '.$this->lastLimitMessage : ''));
 
                 continue;
             }
@@ -152,6 +158,14 @@ class ThrottledClient
         $now = microtime(true);
         $tokens = $response->header('x-ratelimit-remaining-tokens');
         $requests = $response->header('x-ratelimit-remaining-requests');
+        foreach (['x-ratelimit-limit-tokens' => 'tokens per minute', 'x-ratelimit-limit-requests' => 'requests per day'] as $h => $label) {
+            if ($response->header($h) !== '' && ! isset($this->limits[$label])) {
+                $this->limits[$label] = $response->header($h);
+                if ($this->log) {
+                    ($this->log)("  provider limit: {$this->limits[$label]} {$label}");
+                }
+            }
+        }
         if ($tokens !== '') {
             $this->remainingTokens = (int) $tokens;
             $this->tokensResetAt = $now + self::duration($response->header('x-ratelimit-reset-tokens'));
