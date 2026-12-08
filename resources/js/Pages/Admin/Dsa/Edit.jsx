@@ -5,13 +5,15 @@ import { useState } from 'react';
 
 const TYPES_HELP = 'Types: int, long, double, bool, string, char, ListNode, TreeNode, and arrays like int[], int[][], string[], char[][]. Return type can also be void.';
 
-export default function Edit({ problem, topics, languages, languageLabels }) {
+export default function Edit({ problem, topics, patterns, languages, languageLabels }) {
     const isNew = !problem;
     const { data, setData, post, put, processing, errors, transform } = useForm({
         title: problem?.title ?? '',
         slug: problem?.slug ?? '',
         difficulty: problem?.difficulty ?? 1,
         topics: problem?.topics ?? [],
+        pattern: problem?.pattern ?? '',
+        companies: problem?.companies ?? '',
         statement: problem?.statement ?? '',
         constraints: problem?.constraints ?? '',
         hints: problem?.hints ?? '',
@@ -97,7 +99,19 @@ export default function Edit({ problem, topics, languages, languageLabels }) {
                             {errors.topics && <span className="mt-1 block text-xs text-rose-600">{errors.topics}</span>}
                         </div>
                     </div>
-                    {area('statement', 'Statement', 8, 'Blank line between paragraphs. `code`, **bold** and "- " bullets work.')}
+                    <div className="grid gap-4 md:grid-cols-3">
+                        {field('pattern', 'Pattern',
+                            <select value={data.pattern} onChange={(e) => setData('pattern', e.target.value)} className="mt-1 w-full rounded-md border-gray-300 text-sm">
+                                <option value="">None (listed under "Other")</option>
+                                {['dsa', 'ml'].map((track) => (
+                                    <optgroup key={track} label={track === 'ml' ? 'ML coding' : 'DSA patterns'}>
+                                        {Object.entries(patterns).filter(([, p]) => p.track === track).map(([key, p]) => <option key={key} value={key}>{p.label}</option>)}
+                                    </optgroup>
+                                ))}
+                            </select>, 'Groups the problem on the practice page')}
+                        <div className="md:col-span-2">{text('companies', 'Company tags', { placeholder: 'Google, Amazon, Meta' }, 'Comma-separated. Learners can filter by these.')}</div>
+                    </div>
+                    {area('statement', 'Statement', 8, 'Markdown: `code`, **bold**, "- " bullets, tables and $maths$.')}
                     <div className="grid gap-4 md:grid-cols-2">
                         {area('constraints', 'Constraints', 4, 'One per line')}
                         {area('hints', 'Hints', 4, 'One per line, revealed one at a time')}

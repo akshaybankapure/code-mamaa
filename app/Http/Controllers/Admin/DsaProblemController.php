@@ -35,6 +35,7 @@ class DsaProblemController extends Controller
                 'slug' => $p->slug,
                 'title' => $p->title,
                 'difficulty' => $p->difficulty,
+                'pattern' => $p->pattern,
                 'topics' => $p->topics,
                 'is_published' => $p->is_published,
                 'tests' => $p->test_cases_count,
@@ -45,6 +46,7 @@ class DsaProblemController extends Controller
                 'updated' => $p->updated_at?->toDateString(),
             ]),
             'topics' => config('dsa.topics'),
+            'patterns' => config('dsa.patterns'),
         ]);
     }
 
@@ -84,7 +86,9 @@ class DsaProblemController extends Controller
                 'slug' => $problem->slug,
                 'title' => $problem->title,
                 'difficulty' => $problem->difficulty,
+                'pattern' => $problem->pattern ?? '',
                 'topics' => $problem->topics,
+                'companies' => implode(', ', $problem->companies ?? []),
                 'statement' => $problem->statement,
                 'constraints' => implode("\n", $problem->constraints ?? []),
                 'hints' => implode("\n", $problem->hints ?? []),
@@ -102,6 +106,7 @@ class DsaProblemController extends Controller
                 ]),
             ] : null,
             'topics' => config('dsa.topics'),
+            'patterns' => config('dsa.patterns'),
             'languages' => StarterCode::LANGUAGES,
             'languageLabels' => config('dsa.language_labels'),
         ]);
@@ -117,6 +122,8 @@ class DsaProblemController extends Controller
             'difficulty' => ['required', 'integer', 'in:1,2,3'],
             'topics' => ['required', 'array', 'min:1'],
             'topics.*' => [Rule::in(array_keys(config('dsa.topics')))],
+            'pattern' => ['nullable', Rule::in(DsaProblem::patternKeys())],
+            'companies' => ['nullable', 'string', 'max:500'],
             'statement' => ['required', 'string', 'max:20000'],
             'constraints' => ['nullable', 'string', 'max:5000'],
             'hints' => ['nullable', 'string', 'max:5000'],
@@ -168,6 +175,8 @@ class DsaProblemController extends Controller
             'slug' => $data['slug'],
             'difficulty' => $data['difficulty'],
             'topics' => array_values($data['topics']),
+            'pattern' => $data['pattern'] ?? null,
+            'companies' => $this->companies($data['companies'] ?? ''),
             'statement' => $data['statement'],
             'constraints' => $this->lines($data['constraints'] ?? ''),
             'hints' => $this->lines($data['hints'] ?? ''),
@@ -213,6 +222,13 @@ class DsaProblemController extends Controller
         }
 
         return ['params' => $out, 'returns' => $returns];
+    }
+
+    /** "Google, amazon ,Google" -> ["Google", "amazon"]: trimmed, de-duplicated case-insensitively. */
+    private function companies(string $text): array
+    {
+        return collect(explode(',', $text))->map(fn ($c) => trim($c))->filter()
+            ->unique(fn ($c) => mb_strtolower($c))->take(12)->values()->all();
     }
 
     private function lines(string $text): array

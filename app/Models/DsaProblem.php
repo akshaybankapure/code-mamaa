@@ -18,6 +18,7 @@ class DsaProblem extends Model
     {
         return [
             'topics' => 'array',
+            'companies' => 'array',
             'constraints' => 'array',
             'hints' => 'array',
             'signature' => 'array',
@@ -46,6 +47,12 @@ class DsaProblem extends Model
         return $query->where('is_published', true);
     }
 
+    /** Pattern keys in roadmap order. */
+    public static function patternKeys(): array
+    {
+        return array_keys(config('dsa.patterns'));
+    }
+
     /** Languages offered right now: the configured ones, minus Java while its compiler isn't deployed. */
     public static function languages(): array
     {
@@ -61,6 +68,11 @@ class DsaProblem extends Model
         return [
             'mode' => $this->mode,
             'entry' => $this->mode === 'function' ? $this->entry : null,
+            // Which arguments to build as linked lists or trees. JavaScript otherwise relies on the
+            // JSDoc in the learner's code, which they may have deleted.
+            'argTypes' => $this->mode === 'function'
+                ? collect($this->signature['params'] ?? [])->map(fn ($p) => in_array($p[1], ['ListNode', 'TreeNode'], true) ? $p[1] : null)->all()
+                : null,
             'compare' => $this->compare,
             'timeoutMs' => (int) config('dsa.timeout_ms'),
             'memoryLimitMb' => (int) config('dsa.memory_limit_mb'),
