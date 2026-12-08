@@ -22,6 +22,9 @@ class OpenAiCompatibleClient implements AiClient
 {
     public const COOLDOWN_KEY = 'ai:rate-limited-until';
 
+    /** Tokens this client instance has used so far, as the provider reports them. */
+    private int $tokensUsed = 0;
+
     /**
      * @param  array{temperature?: float, max_completion_tokens?: int, top_p?: float, reasoning_effort?: ?string, stream?: bool}  $options
      */
@@ -54,6 +57,7 @@ class OpenAiCompatibleClient implements AiClient
     public function withModel(?string $model, ?bool $stream = null, ?string $reasoningEffort = null): static
     {
         $copy = clone $this;
+        $copy->tokensUsed = 0;
         if (filled($model) && $model !== $this->model) {
             $copy->model = $model;
             // Reasoning settings are model-specific; another model may reject them.
@@ -82,6 +86,11 @@ class OpenAiCompatibleClient implements AiClient
             fn ($m) => is_array($m) ? ($m['id'] ?? null) : null,
             (array) $response->json('data', []),
         ))) : [];
+    }
+
+    public function tokensUsed(): int
+    {
+        return $this->tokensUsed;
     }
 
     public function model(): ?string
@@ -144,6 +153,9 @@ class OpenAiCompatibleClient implements AiClient
         $text = $stream
             ? $this->readStream($response)
             : (string) $response->json('choices.0.message.content', '');
+        if (! $stream) {
+            $this->tokensUsed += (int) $response->json('usage.total_tokens', 0);
+        }
         if (trim($text) === '' && ! $stream && $response->json('choices.0.finish_reason') === 'length') {
             // Reasoning models can spend the whole token budget thinking and never answer.
             throw new RuntimeException('The model ran out of tokens before it answered. Allow more tokens or use a lower reasoning effort.');

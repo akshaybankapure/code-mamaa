@@ -12,6 +12,7 @@ use App\Services\Ai\OpenAiCompatibleClient;
 use App\Services\Content\ContentDrafter;
 use App\Services\Content\LessonBlocks;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -43,11 +44,15 @@ class DraftLessons extends Command
         {--reasoning-effort= : For reasoning models: low keeps thinking short so the answer fits in the token cap}
         {--publish-clean : Publish drafts the final review passes with no notes}
         {--max-minutes=0 : Stop starting new lessons after this many minutes (0: no limit)}
+        {--daily-tokens=0 : Most tokens this job may use in any 24 hours, its share of the model quota (0: no limit)}
         {--dry-run : List what would be drafted without calling the model}';
 
     protected $description = 'Draft thin lessons with AI into the content studio; optionally publish the ones review passes';
 
     public const QUOTA_SPENT = 3;
+
+    /** Rough cost of one lesson (draft, review, revise, review), checked against --daily-tokens before starting one. */
+    public const LESSON_TOKENS = 25000;
 
     public function handle(AiClient $ai): int
     {
@@ -110,9 +115,19 @@ class DraftLessons extends Command
                 $this->line("Time budget of {$maxMinutes} min used; the rest wait for the next run.");
                 break;
             }
+            if ($budget = (int) $this->option('daily-tokens')) {
+                $spent = $this->tokensInLastDay($ai);
+                if ($spent + self::LESSON_TOKENS > $budget) {
+                    $this->summary($done, $published, $flagged, $failed);
+                    $this->warn("Stopping: this job used {$spent} of its {$budget} tokens in the last 24 hours. The next run carries on.");
+
+                    return self::QUOTA_SPENT;
+                }
+            }
             if ($n > 0) {
                 Sleep::for((int) $this->option('pause'))->seconds();
             }
+            $tokensBefore = $ai instanceof OpenAiCompatibleClient ? $ai->tokensUsed() : 0;
             $this->line("Drafting <info>{$skill->slug}</info>…");
             try {
                 $draft = $drafter->draftLesson($skill);
@@ -126,6 +141,7 @@ class DraftLessons extends Command
                     }
                 }
             } catch (AiRateLimited $e) {
+                $this->recordTokens($ai, $tokensBefore);
                 $failed++;
                 $this->warn('  skipped: rate limited'.($e->detail ? " ({$e->detail})" : ''));
                 if ($e->quotaSpent() || ++$limitedInARow >= 2) {
@@ -137,11 +153,13 @@ class DraftLessons extends Command
 
                 continue;
             } catch (RuntimeException $e) {
+                $this->recordTokens($ai, $tokensBefore);
                 $failed++;
                 $this->warn("  skipped: {$e->getMessage()}");
 
                 continue;
             }
+            $this->recordTokens($ai, $tokensBefore);
             $limitedInARow = 0;
             $done++;
 
@@ -191,6 +209,31 @@ class DraftLessons extends Command
     private static function unreviewed(array $notes): bool
     {
         return (bool) ($notes[0]['unreviewed'] ?? false);
+    }
+
+    private function ledgerKey(AiClient $ai): string
+    {
+        return 'content:draft-lessons:tokens:'.($ai instanceof OpenAiCompatibleClient ? $ai->model() : 'default');
+    }
+
+    /** Tokens this job used in the last 24 hours (the provider's daily limits are a rolling window). */
+    private function tokensInLastDay(AiClient $ai): int
+    {
+        $since = now()->getTimestamp() - 86400;
+
+        return (int) collect(Cache::get($this->ledgerKey($ai), []))->filter(fn ($e) => $e[0] >= $since)->sum(fn ($e) => $e[1]);
+    }
+
+    private function recordTokens(AiClient $ai, int $before): void
+    {
+        if (! $ai instanceof OpenAiCompatibleClient || ($used = $ai->tokensUsed() - $before) <= 0) {
+            return;
+        }
+        $since = now()->getTimestamp() - 86400;
+        $ledger = collect(Cache::get($this->ledgerKey($ai), []))->filter(fn ($e) => $e[0] >= $since)->values()->all();
+        $ledger[] = [now()->getTimestamp(), $used];
+        Cache::put($this->ledgerKey($ai), $ledger, 86400 * 2);
+        $this->line("  used {$used} tokens");
     }
 
     private function pickModel(OpenAiCompatibleClient $ai, string $wanted): ?string

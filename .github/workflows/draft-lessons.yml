@@ -29,6 +29,10 @@ on:
         description: 'Optional cap on tokens per lesson draft'
         type: string
         default: ''
+      daily_tokens:
+        description: 'Most tokens this job may use in any 24 hours (its share of the model quota)'
+        type: string
+        default: '100000'
       reasoning_effort:
         description: 'For reasoning models (low, medium, high); empty for models without it'
         type: string
@@ -50,7 +54,8 @@ concurrency:
 env:
   # First one the provider offers wins; the run logs the full list. Kept off AI_MODEL (the live tutor's)
   # and, where possible, off the library generator's gpt-oss models, since each model has its own daily quota.
-  DEFAULT_MODELS: 'moonshotai/kimi-k2-instruct-0905,meta-llama/llama-4-maverick-17b-128e-instruct,llama-3.3-70b-versatile,qwen/qwen3-32b,meta-llama/llama-4-scout-17b-16e-instruct,openai/gpt-oss-120b'
+  # (December 2026: the provider offers gpt-oss-120b/20b and the tutor's model; 20b is the library's light model.)
+  DEFAULT_MODELS: 'moonshotai/kimi-k2-instruct-0905,meta-llama/llama-4-maverick-17b-128e-instruct,llama-3.3-70b-versatile,qwen/qwen3-32b,openai/gpt-oss-120b'
 
 jobs:
   draft:
@@ -64,12 +69,14 @@ jobs:
       LIMIT: ${{ inputs.limit || '6' }}
       MAX_MINUTES: ${{ inputs.max_minutes || '100' }}
       MAX_TOKENS: ${{ inputs.max_tokens }}
+      # The library generator keeps about 90k a day on the same model; this job takes about 100k.
+      DAILY_TOKENS: ${{ inputs.daily_tokens || '100000' }}
       REASONING: ${{ github.event_name == 'schedule' && 'low' || inputs.reasoning_effort }}
       PUBLISH: ${{ (github.event_name == 'schedule' || inputs.publish) && '1' || '0' }}
     steps:
       - name: Check inputs
         run: |
-          for v in "$LIMIT" "$MAX_MINUTES" ${MAX_TOKENS:+"$MAX_TOKENS"}; do
+          for v in "$LIMIT" "$MAX_MINUTES" "$DAILY_TOKENS" ${MAX_TOKENS:+"$MAX_TOKENS"}; do
             case "$v" in ''|*[!0-9]*) echo "::error::limit, max_minutes and max_tokens must be whole numbers"; exit 1 ;; esac
           done
           M="${MODELS:-$DEFAULT_MODELS}"
@@ -96,7 +103,7 @@ jobs:
         run: |
           set +e
           ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ServerAliveInterval=30 -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
-            "cd '$APP_PATH' && php artisan content:draft-lessons --no-interaction --pause=30 --limit='$LIMIT' --max-minutes='$MAX_MINUTES' --model='$MODELS' ${MAX_TOKENS:+--max-tokens=$MAX_TOKENS} ${REASONING:+--reasoning-effort=$REASONING} $([ "$PUBLISH" = 1 ] && echo --publish-clean)"
+            "cd '$APP_PATH' && php artisan content:draft-lessons --no-interaction --pause=30 --limit='$LIMIT' --max-minutes='$MAX_MINUTES' --daily-tokens='$DAILY_TOKENS' --model='$MODELS' ${MAX_TOKENS:+--max-tokens=$MAX_TOKENS} ${REASONING:+--reasoning-effort=$REASONING} $([ "$PUBLISH" = 1 ] && echo --publish-clean)"
           code=$?
           if [ "$code" = 3 ]; then
             echo "::notice::The model's quota is spent for now; the next run carries on."
