@@ -14,17 +14,11 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoadmapController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'roles' => array_values(config('learning.roles')),
-    ]);
-})->name('home');
+Route::get('/', WelcomeController::class)->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
