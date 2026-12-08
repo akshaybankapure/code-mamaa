@@ -124,19 +124,6 @@ class AdminTest extends TestCase
         $this->assertSame(699900, $plan->fresh()->price);
     }
 
-    public function test_admin_edits_lesson(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $lesson = Lesson::first();
-
-        $this->actingAs($admin)->patch("/admin/content/lessons/{$lesson->id}", [
-            'title' => 'New title', 'intuition' => 'Para one', 'key_points' => "A\n\nB\n", 'interview_angle' => 'Ask', 'minutes' => 12,
-        ])->assertRedirect(route('admin.content.index'));
-
-        $this->assertSame(['A', 'B'], $lesson->fresh()->key_points);
-        $this->assertSame('New title', $lesson->fresh()->title);
-    }
-
     public function test_ip_block_and_review(): void
     {
         $admin = User::factory()->admin()->create();

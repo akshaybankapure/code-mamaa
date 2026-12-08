@@ -40,6 +40,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/billing/confirm/{payment}', [BillingController::class, 'confirm'])->middleware('throttle:20,1')->name('billing.confirm');
 });
 
+Route::get('/content-assets/{name}', [Admin\Content\LessonStudioController::class, 'asset'])->name('content.asset');
+
 Route::post('/webhooks/{gateway}', WebhookController::class)
     ->whereIn('gateway', ['razorpay', 'stripe'])
     ->middleware('throttle:120,1')
@@ -71,9 +73,25 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::post('/plans', [Admin\PlanController::class, 'store'])->name('plans.store');
         Route::patch('/plans/{plan}', [Admin\PlanController::class, 'update'])->name('plans.update');
 
-        Route::get('/content', [Admin\ContentController::class, 'index'])->name('content.index');
-        Route::get('/content/lessons/{lesson}', [Admin\ContentController::class, 'edit'])->name('content.edit');
-        Route::patch('/content/lessons/{lesson}', [Admin\ContentController::class, 'update'])->name('content.update');
+        Route::get('/content', Admin\Content\OverviewController::class)->name('content.index');
+        Route::post('/content/tracks', [Admin\Content\TrackController::class, 'store'])->name('content.tracks.store');
+        Route::patch('/content/tracks/{track}', [Admin\Content\TrackController::class, 'update'])->name('content.tracks.update');
+        Route::post('/content/tracks/{track}/move', [Admin\Content\TrackController::class, 'move'])->name('content.tracks.move');
+        Route::delete('/content/tracks/{track}', [Admin\Content\TrackController::class, 'destroy'])->name('content.tracks.destroy');
+        Route::post('/content/skills', [Admin\Content\SkillController::class, 'store'])->name('content.skills.store');
+        Route::get('/content/skills/{skill}', [Admin\Content\SkillController::class, 'show'])->name('content.skills.show');
+        Route::patch('/content/skills/{skill}', [Admin\Content\SkillController::class, 'update'])->name('content.skills.update');
+        Route::post('/content/skills/{skill}/move', [Admin\Content\SkillController::class, 'move'])->name('content.skills.move');
+        Route::delete('/content/skills/{skill}', [Admin\Content\SkillController::class, 'destroy'])->name('content.skills.destroy');
+        Route::post('/content/skills/{skill}/questions', [Admin\Content\QuestionController::class, 'store'])->name('content.questions.store');
+        Route::patch('/content/questions/{question}', [Admin\Content\QuestionController::class, 'update'])->name('content.questions.update');
+        Route::delete('/content/questions/{question}', [Admin\Content\QuestionController::class, 'destroy'])->name('content.questions.destroy');
+        Route::get('/content/lessons/{lesson}', [Admin\Content\LessonStudioController::class, 'edit'])->name('content.lessons.edit');
+        Route::put('/content/lessons/{lesson}/draft', [Admin\Content\LessonStudioController::class, 'saveDraft'])->middleware('throttle:120,1')->name('content.lessons.draft');
+        Route::post('/content/lessons/{lesson}/publish', [Admin\Content\LessonStudioController::class, 'publish'])->name('content.lessons.publish');
+        Route::delete('/content/lessons/{lesson}/draft', [Admin\Content\LessonStudioController::class, 'discard'])->name('content.lessons.discard');
+        Route::post('/content/lessons/{lesson}/revisions/{revision}/restore', [Admin\Content\LessonStudioController::class, 'restore'])->name('content.lessons.restore');
+        Route::post('/content/uploads', [Admin\Content\LessonStudioController::class, 'upload'])->middleware('throttle:30,1')->name('content.uploads');
 
         Route::get('/dsa', [Admin\DsaProblemController::class, 'index'])->name('dsa.index');
         Route::get('/dsa/create', [Admin\DsaProblemController::class, 'create'])->name('dsa.create');

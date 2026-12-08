@@ -227,6 +227,13 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
                     </div>
                 )}
+                {flash?.error && (
+                    <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+                        <div className="rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                            {flash.error}
+                        </div>
+                    </div>
+                )}
                 {children}
             </main>
         </div>

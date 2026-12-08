@@ -1,3 +1,4 @@
+import Markdown from '@/Components/Content/Markdown';
 import { Badge, Card, DIFFICULTY, ExplanationFeedback, Header, McqOptions, PageShell } from '@/Components/Learning/ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -34,7 +35,7 @@ function PracticeBody({ skill, mastery, question }) {
                         <Badge tone="indigo">{isMcq ? 'Multiple choice' : 'Explain it'}</Badge>
                         <Badge>{DIFFICULTY[question.difficulty]}</Badge>
                     </div>
-                    <h3 className="mt-4 text-lg font-medium text-gray-900">{question.prompt}</h3>
+                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900">{question.prompt}</Markdown>
                     <form onSubmit={submit} className="mt-5">
                         {isMcq ? (
                             <McqOptions
