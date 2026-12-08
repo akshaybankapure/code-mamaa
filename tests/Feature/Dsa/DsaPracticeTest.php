@@ -76,7 +76,7 @@ class DsaPracticeTest extends TestCase
             ->where('problem.hidden_count', $hidden)
             ->where('problem.approach', null)
             ->where('problem.runner.entry', 'twoSum')
-            ->has('problem.starters', count(config('dsa.languages')))
+            ->has('problem.starters', count(DsaProblem::languages()))
             ->where('next', 'valid-parentheses')
             ->where('prev', null));
     }

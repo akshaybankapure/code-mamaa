@@ -53,8 +53,10 @@ export const VERDICTS = {
  * the same whether a language's harness prints it as null or as [] (they differ by language).
  */
 export async function comparatorFor(mode) {
-    if (mode !== 'json' && mode !== 'json-unordered') return mode;
     const { compareOutputs } = await loadModule();
+    if (mode !== 'json' && mode !== 'json-unordered') {
+        return (actual, expected, test) => compareOutputs(actual, expected, test, mode);
+    }
     const empty = (s) => (s.trim() === '[]' ? 'null' : s);
     return (actual, expected, test) => compareOutputs(empty(actual), empty(expected), test, mode);
 }

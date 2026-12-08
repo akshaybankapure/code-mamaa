@@ -1,3 +1,71 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Dark theme. Pages are written with Tailwind's light palette; under html.dark these rules remap
+ * the handful of neutral and tint colours the app uses, so every page gets a dark version without
+ * a dark: variant on each element. New UI can still use dark: variants directly.
+ */
+.dark {
+    --dk-page: #0d1117;
+    --dk-surface: #151b25;
+    --dk-raised: #1b2230;
+    --dk-hover: #222a3a;
+    --dk-line: #273041;
+    --dk-line-strong: #364156;
+    color-scheme: dark;
+}
+.dark body { background-color: var(--dk-page); }
+
+.dark .bg-gray-100 { background-color: var(--dk-page); }
+.dark .bg-white { background-color: var(--dk-surface); }
+.dark .bg-gray-50 { background-color: var(--dk-raised); }
+.dark .bg-gray-200, .dark .bg-gray-300 { background-color: var(--dk-line-strong); }
+.dark .bg-gray-900, .dark .bg-gray-800 { background-color: #3b4558; }
+.dark .bg-gray-500\/75 { background-color: rgb(0 0 0 / 0.6); }
+.dark .hover\:bg-gray-50:hover, .dark .focus\:bg-gray-50:focus { background-color: var(--dk-hover); }
+.dark .hover\:bg-gray-100:hover, .dark .focus\:bg-gray-100:focus, .dark .hover\:bg-gray-200:hover { background-color: var(--dk-hover); }
+.dark .disabled\:bg-gray-50:disabled { background-color: var(--dk-raised); }
+
+.dark .text-gray-900, .dark .hover\:text-gray-900:hover { color: #f1f3f6; }
+.dark .text-gray-800, .dark .hover\:text-gray-800:hover, .dark .focus\:text-gray-800:focus { color: #e3e6eb; }
+.dark .text-gray-700, .dark .hover\:text-gray-700:hover, .dark .focus\:text-gray-700:focus { color: #cdd2da; }
+.dark .text-gray-600 { color: #b3bac6; }
+.dark .text-gray-500, .dark .hover\:text-gray-500:hover, .dark .focus\:text-gray-500:focus { color: #949dad; }
+.dark .text-gray-400, .dark .disabled\:text-gray-400:disabled { color: #7a8496; }
+.dark .text-gray-300 { color: #5d6678; }
+
+.dark .border-gray-100, .dark .border-gray-200, .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]), .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--dk-line); }
+.dark .border-gray-300, .dark .hover\:border-gray-300:hover, .dark .focus\:border-gray-300:focus { border-color: var(--dk-line-strong); }
+.dark .ring-gray-200, .dark .ring-black { --tw-ring-color: var(--dk-line); }
+.dark .shadow-sm, .dark .shadow, .dark .shadow-md, .dark .shadow-lg { --tw-shadow-color: rgb(0 0 0 / 0.5); }
+
+/* Tints */
+.dark .bg-indigo-50, .dark .bg-indigo-100, .dark .focus\:bg-indigo-100:focus { background-color: rgb(99 102 241 / 0.16); }
+.dark .bg-emerald-50, .dark .bg-emerald-100 { background-color: rgb(16 185 129 / 0.15); }
+.dark .bg-amber-50, .dark .bg-amber-100, .dark .bg-amber-50\/50 { background-color: rgb(245 158 11 / 0.14); }
+.dark .bg-rose-50, .dark .bg-rose-100 { background-color: rgb(244 63 94 / 0.14); }
+.dark .text-indigo-600, .dark .text-indigo-700, .dark .text-indigo-800, .dark .text-indigo-900,
+.dark .hover\:text-indigo-600:hover, .dark .focus\:text-indigo-800:focus { color: #a5b4fc; }
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800, .dark .text-green-600 { color: #6ee7b7; }
+.dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: #fcd34d; }
+.dark .text-rose-600, .dark .text-rose-700, .dark .text-rose-800, .dark .text-rose-900, .dark .text-red-600 { color: #fda4af; }
+.dark .border-indigo-100, .dark .border-indigo-200 { border-color: rgb(99 102 241 / 0.35); }
+.dark .border-amber-200 { border-color: rgb(245 158 11 / 0.35); }
+.dark .border-rose-200 { border-color: rgb(244 63 94 / 0.35); }
+.dark .ring-indigo-200 { --tw-ring-color: rgb(99 102 241 / 0.45); }
+
+/* Landing gradient */
+.dark .bg-gradient-to-b.from-indigo-50 { background-image: linear-gradient(to bottom, #1a1d3a, var(--dk-page) 45%); }
+
+/* Form controls (@tailwindcss/forms paints them white) */
+.dark input:not([type=checkbox]):not([type=radio]), .dark select, .dark textarea {
+    background-color: var(--dk-raised);
+    border-color: var(--dk-line-strong);
+    color: #e3e6eb;
+}
+.dark input::placeholder, .dark textarea::placeholder { color: #6b7485; }
+.dark input[type=checkbox], .dark input[type=radio] { background-color: var(--dk-raised); border-color: var(--dk-line-strong); }
+.dark input[type=checkbox]:checked, .dark input[type=radio]:checked { background-color: #6366f1; border-color: #6366f1; }
+.dark select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239aa3b2' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); }

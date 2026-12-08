@@ -11,13 +11,13 @@ A web app that gets experienced engineers interview-ready for **ML Engineer**, *
 
 ## Coding practice (DSA)
 
-A problem bank with an in-browser editor. Learners write solutions in JavaScript, Python or C++ (Java optional), **run** them against the examples, then **submit** against every test, including hidden ones. Progress, submission history and an editorial that unlocks after solving are tracked per learner; admins manage problems under **Admin > DSA problems**.
+A problem bank with an IDE-style editor (CodeMirror: highlighting, autocomplete, bracket matching, multiple cursors, resizable panes, a console and custom test cases). Learners write solutions in JavaScript, Python, C++ or Java, **run** them against the examples, then **submit** against every test, including hidden ones. Progress, submission history and an editorial that unlocks after solving are tracked per learner; admins manage problems under **Admin > DSA problems**.
 
 Code runs entirely in the learner's browser with [`@neuralinc1/code-runner`](https://www.npmjs.com/package/@neuralinc1/code-runner) (Web Workers + WebAssembly), so the server only serves problems and stores verdicts. This keeps shared hosting load near zero.
 
 - `npm install`, `npm run dev` and `npm run build` all copy the runner's worker files to `public/runner/` (deploy that folder with `public/build`). Without them every run fails with "worker crashed"; the editor now says so and points here.
 - Python and C++ runtimes load from jsDelivr on first use and are cached by the browser. To self-host them instead, see `DSA_PYODIDE_URL` / `DSA_CLANG_URL` in `config/dsa.php`.
-- Java: run `npm run runner:java` before the build (downloads ~7.5 MB to `public/runner/teavm/`), then add `java` to `DSA_LANGUAGES`.
+- Java: `npm run build` also downloads TeaVM's in-browser Java compiler (~7.5 MB) to `public/runner/teavm/` from teavm.org (skipped when already there). Learners only download it the first time they run Java. If the download fails, the build carries on and Java is hidden until those files exist.
 - Seed or top up the starter bank of 20 problems with `php artisan db:seed --class=DsaSeeder --force`. It only adds missing problems, so admin edits are kept.
 - Verdicts are computed in the browser, so a determined learner could fake their own results. That only affects their own progress; re-check on a server before using results for anything public such as leaderboards or certificates.
 
@@ -66,7 +66,7 @@ vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testin
 1. Build assets locally or in CI: `npm ci && npm run build` (produces `public/build`).
 2. Upload the project, run `composer install --no-dev --optimize-autoloader`.
 3. Point the domain's document root at `public/` (or a subdomain folder whose `index.php` points to it).
-4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`.
+4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`, and `DSA_LANGUAGES=javascript,python,cpp,java` (or leave it unset for all four).
 5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force && php artisan db:seed --class=PlanSeeder --force && php artisan db:seed --class=DsaSeeder --force`
 6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
 7. Register your own account in the app, then `php artisan app:make-admin you@yourdomain.com`.

@@ -89,7 +89,7 @@ class DsaController extends Controller
                 'samples' => $problem->testCases()->where('is_sample', true)->get()->map->toRunner(),
                 'hidden_count' => $problem->testCases()->where('is_sample', false)->count(),
             ],
-            'languages' => collect(config('dsa.languages'))->map(fn ($l) => ['id' => $l, 'label' => config("dsa.language_labels.$l", $l)]),
+            'languages' => collect(DsaProblem::languages())->map(fn ($l) => ['id' => $l, 'label' => config("dsa.language_labels.$l", $l)]),
             'runnerAssets' => [
                 'base' => config('dsa.asset_base_url'),
                 'pyodide' => config('dsa.pyodide_index_url'),
@@ -117,7 +117,7 @@ class DsaController extends Controller
         $total = $problem->testCases()->count();
 
         $data = $request->validate([
-            'language' => ['required', Rule::in(config('dsa.languages'))],
+            'language' => ['required', Rule::in(DsaProblem::languages())],
             'code' => ['required', 'string', 'max:65000'],
             'status' => ['required', Rule::in(DsaSubmission::STATUSES)],
             'passed' => ['required', 'integer', 'min:0', "max:{$total}"],
