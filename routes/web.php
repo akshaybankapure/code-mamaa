@@ -98,6 +98,17 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::post('/content/skills/{skill}/ai-questions', [Admin\Content\AiDraftController::class, 'questions'])->middleware('throttle:10,1')->name('content.skills.ai-questions');
         Route::post('/content/uploads', [Admin\Content\LessonStudioController::class, 'upload'])->middleware('throttle:30,1')->name('content.uploads');
 
+        Route::get('/library', [Admin\LibraryController::class, 'index'])->name('library.index');
+        Route::get('/library/create', [Admin\LibraryController::class, 'create'])->name('library.create');
+        Route::post('/library', [Admin\LibraryController::class, 'store'])->name('library.store');
+        Route::post('/library/preview', [Admin\LibraryController::class, 'preview'])->middleware('throttle:120,1')->name('library.preview');
+        Route::post('/library/rebuild', [Admin\LibraryController::class, 'rebuild'])->middleware('throttle:6,1')->name('library.rebuild');
+        Route::get('/library/{libraryPage}/edit', [Admin\LibraryController::class, 'edit'])->name('library.edit');
+        Route::put('/library/{libraryPage}', [Admin\LibraryController::class, 'update'])->name('library.update');
+        Route::post('/library/{libraryPage}/publish', [Admin\LibraryController::class, 'publish'])->name('library.publish');
+        Route::post('/library/{libraryPage}/unpublish', [Admin\LibraryController::class, 'unpublish'])->name('library.unpublish');
+        Route::delete('/library/{libraryPage}', [Admin\LibraryController::class, 'destroy'])->name('library.destroy');
+
         Route::get('/dsa', [Admin\DsaProblemController::class, 'index'])->name('dsa.index');
         Route::get('/dsa/create', [Admin\DsaProblemController::class, 'create'])->name('dsa.create');
         Route::post('/dsa', [Admin\DsaProblemController::class, 'store'])->name('dsa.store');

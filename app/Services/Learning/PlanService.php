@@ -51,6 +51,7 @@ class PlanService
             }
             if ($week >= $weeks) {
                 $overflow[] = $item; // does not fit before the interview
+
                 continue;
             }
             $plan[$week][] = $item;

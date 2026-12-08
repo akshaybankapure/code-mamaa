@@ -10,6 +10,7 @@ const TABS = [
     { label: 'Plans', route: 'admin.plans.index', match: 'admin.plans.*', admin: true },
     { label: 'Content', route: 'admin.content.index', match: 'admin.content.*', admin: true },
     { label: 'DSA problems', route: 'admin.dsa.index', match: 'admin.dsa.*', admin: true },
+    { label: 'Free library', route: 'admin.library.index', match: 'admin.library.*', admin: true },
     { label: 'Audit log', route: 'admin.audit', match: 'admin.audit' },
 ];
 
