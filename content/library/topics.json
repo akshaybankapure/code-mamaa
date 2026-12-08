@@ -1,0 +1,79 @@
+[
+    {
+        "section": "concepts",
+        "track": "ml-fundamentals",
+        "slug": "bias-variance-tradeoff",
+        "title": "Bias-variance trade-off explained",
+        "angle": "Decomposition of expected error, how model complexity, data size and regularisation move each term, and how to diagnose which one you have from learning curves."
+    },
+    {
+        "section": "concepts",
+        "track": "deep-learning",
+        "slug": "attention-mechanism",
+        "title": "Attention mechanism explained",
+        "angle": "Scaled dot-product attention from first principles: queries, keys, values, the scaling factor, masking, multi-head attention and its cost in sequence length."
+    },
+    {
+        "section": "interview-questions",
+        "track": "llm-genai",
+        "slug": "rag-interview-questions",
+        "title": "RAG interview questions and answers",
+        "angle": "Retrieval-augmented generation end to end: chunking, embeddings, retrieval and reranking, prompting, evaluation, failure modes and production concerns."
+    },
+    {
+        "section": "dsa-patterns",
+        "track": "dsa",
+        "slug": "sliding-window",
+        "title": "Sliding window pattern",
+        "angle": "Fixed and variable size windows over arrays and strings, the shrink condition, and how it turns O(n^2) scans into O(n)."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "ml-fundamentals",
+        "slug": "classification-metrics",
+        "title": "Classification metrics cheat sheet",
+        "angle": "Confusion matrix, precision, recall, F1, ROC AUC, PR AUC, log loss, calibration, thresholds and which metric to use for imbalanced data."
+    },
+    {
+        "section": "compare",
+        "track": "ml-fundamentals",
+        "slug": "l1-vs-l2-regularization",
+        "title": "L1 vs L2 regularization",
+        "angle": "Lasso vs ridge: penalty shape, sparsity, geometry, behaviour with correlated features, elastic net, and weight decay in neural networks."
+    },
+    {
+        "section": "compare",
+        "track": "llm-genai",
+        "slug": "rag-vs-fine-tuning",
+        "title": "RAG vs fine-tuning",
+        "angle": "When to add knowledge with retrieval vs change behaviour with fine-tuning (including LoRA), cost, freshness, hallucination, evaluation, and combining both."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "perplexity",
+        "title": "Perplexity",
+        "angle": "Definition as exponentiated average negative log-likelihood, how to read it, why it is not comparable across tokenizers, and its limits as an LLM quality metric."
+    },
+    {
+        "section": "interview-questions",
+        "track": "stats-experimentation",
+        "slug": "ab-testing-interview-questions",
+        "title": "A/B testing interview questions and answers",
+        "angle": "Experiment design for data scientist interviews: hypotheses, metrics and guardrails, power and sample size, p-values and confidence intervals, peeking, novelty effects, network effects and interpreting results."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "kv-cache",
+        "title": "KV cache in LLM inference explained",
+        "angle": "Why autoregressive decoding caches keys and values, the memory formula per token, prefill vs decode, paged attention, multi-query and grouped-query attention, and cache eviction trade-offs."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "sql-data",
+        "slug": "sql-window-functions",
+        "title": "SQL window functions cheat sheet",
+        "angle": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD, running totals, moving averages, frames (ROWS vs RANGE), PARTITION BY vs GROUP BY, and the classic interview queries they solve."
+    }
+]

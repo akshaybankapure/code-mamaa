@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets the nightly library run test the pages it commits (pushes made by Actions don't trigger workflows).
+  workflow_dispatch:
 
 permissions:
   contents: read

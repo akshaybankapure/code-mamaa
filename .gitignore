@@ -26,3 +26,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /public/runner
+/public/library
+/public/library.__*
+/public/sitemap.xml

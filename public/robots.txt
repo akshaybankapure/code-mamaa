@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /billing
+Disallow: /content-assets/
+
+Sitemap: https://codemamaa.com/sitemap.xml

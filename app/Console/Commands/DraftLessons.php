@@ -10,7 +10,6 @@ use App\Services\Ai\AiClient;
 use App\Services\Ai\AiRateLimited;
 use App\Services\Ai\OpenAiCompatibleClient;
 use App\Services\Content\ContentDrafter;
-use App\Services\Content\LessonBlocks;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;

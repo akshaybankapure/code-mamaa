@@ -82,7 +82,10 @@ export default function Welcome({ auth, roles, canLogin, canRegister }) {
                 </main>
 
                 <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-500">
-                    © {new Date().getFullYear()} {appName}
+                    <a href="/library/" className="font-medium text-gray-600 hover:text-indigo-600">
+                        Free AI and ML interview prep library
+                    </a>
+                    <span className="mx-2">·</span>© {new Date().getFullYear()} {appName}
                 </footer>
             </div>
         </>
