@@ -58,6 +58,8 @@ The **AI tutor** (a drawer on every lesson and a tab on every coding problem) an
 
 To fill thin lessons in bulk, run `php artisan content:draft-lessons` (or `--skill=slug` for specific ones, `--dry-run` to preview). Each lesson is drafted, reviewed, revised once if needed, and saved as a draft marked *AI draft* in Admin > Content, with any remaining reviewer notes attached. It pauses between lessons (`--pause`, default 20 s), waits out rate limits, never overwrites a draft in progress, and can simply be re-run to carry on after an interruption.
 
+`--publish-clean` publishes the drafts that the final review passes with no notes (and that are longer than the live lesson); flagged ones stay as drafts. `--model` runs it on another model (a comma-separated list picks the first one the provider offers) so the live tutor keeps its own quota, `--max-tokens` caps each draft, and `--max-minutes` bounds a run. When the day's quota is spent it stops with exit code 3. The **Fill out lessons** workflow (Actions) runs all of this on the server over SSH every two hours until no lesson is thin.
+
 Replies are streamed, and any `<think>…</think>` reasoning the model emits is removed before the text is used.
 
 With no key set, the app still works end to end: answers are graded offline by rubric keyword coverage and the interviewer uses scripted turns. If the provider errors, the app falls back to the offline path automatically.

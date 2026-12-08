@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -12,8 +13,10 @@ use RuntimeException;
  * The provider is chosen purely by config (AI_BASE_URL, AI_API_KEY, AI_MODEL), and the
  * generation settings come from config/ai.php too. Streams when enabled.
  *
- * Free tiers rate-limit hard, so a 429 starts a short shared cool-down: until it ends every
- * caller gets AiRateLimited at once (and falls back) instead of queueing more doomed requests.
+ * Free tiers rate-limit hard, so a 429 starts a short cool-down: until it ends every caller of
+ * the same model gets AiRateLimited at once (and falls back) instead of queueing more doomed
+ * requests. Limits are per model, so the cool-down is too: a bulk job on another model never
+ * blocks the live features.
  */
 class OpenAiCompatibleClient implements AiClient
 {
@@ -47,6 +50,47 @@ class OpenAiCompatibleClient implements AiClient
         );
     }
 
+    /** A copy that talks to another model (and optionally streams differently), e.g. for bulk jobs. */
+    public function withModel(?string $model, ?bool $stream = null): static
+    {
+        $copy = clone $this;
+        if (filled($model) && $model !== $this->model) {
+            $copy->model = $model;
+            // Reasoning settings are model-specific; another model may reject them.
+            $copy->options['reasoning_effort'] = null;
+        }
+        if ($stream !== null) {
+            $copy->options['stream'] = $stream;
+        }
+
+        return $copy;
+    }
+
+    /** The model ids the provider offers (empty when it can't be asked). */
+    public function availableModels(): array
+    {
+        if (! $this->enabled()) {
+            return [];
+        }
+        $response = Http::withToken($this->apiKey)->acceptJson()->timeout(20)
+            ->get(rtrim($this->baseUrl, '/').'/models');
+
+        return $response->successful() ? array_values(array_filter(array_map(
+            fn ($m) => is_array($m) ? ($m['id'] ?? null) : null,
+            (array) $response->json('data', []),
+        ))) : [];
+    }
+
+    public function model(): ?string
+    {
+        return $this->model;
+    }
+
+    public function cooldownKey(): string
+    {
+        return self::COOLDOWN_KEY.':'.$this->model;
+    }
+
     public function enabled(): bool
     {
         return filled($this->baseUrl) && filled($this->apiKey) && filled($this->model);
@@ -57,7 +101,7 @@ class OpenAiCompatibleClient implements AiClient
         if (! $this->enabled()) {
             throw new RuntimeException('AI provider is not configured.');
         }
-        if ($until = Cache::get(self::COOLDOWN_KEY)) {
+        if ($until = Cache::get($this->cooldownKey())) {
             throw new AiRateLimited(max(1, (int) $until - time()));
         }
 
@@ -78,16 +122,20 @@ class OpenAiCompatibleClient implements AiClient
             ->timeout($this->timeout)
             ->withOptions(['stream' => $stream])
             // Retry blips and server errors, but not a 429: retrying straight away only burns more quota.
-            ->retry(2, 500, fn ($e) => ! ($e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 429), throw: false)
+            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->status() === 429), throw: false)
             ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
 
         if ($response->status() === 429) {
-            $wait = (int) min(max((int) $response->header('Retry-After') ?: (int) config('ai.cooldown_seconds', 30), 5), 300);
-            Cache::put(self::COOLDOWN_KEY, time() + $wait, $wait);
-            throw new AiRateLimited($wait);
+            $asked = (int) $response->header('Retry-After') ?: (int) config('ai.cooldown_seconds', 30);
+            $wait = (int) min(max($asked, 5), 300);
+            Cache::put($this->cooldownKey(), time() + $wait, $wait);
+            // The exception carries the provider's own wait, so a bulk job can tell a per-minute
+            // limit from a spent daily quota; the shared cool-down stays short either way.
+            throw new AiRateLimited(max($asked, 1), self::errorMessage($response));
         }
         if ($response->failed()) {
-            throw new RuntimeException('AI request failed with status '.$response->status());
+            $detail = self::errorMessage($response);
+            throw new RuntimeException('AI request failed with status '.$response->status().($detail ? ': '.$detail : ''));
         }
 
         $text = $stream
@@ -95,6 +143,17 @@ class OpenAiCompatibleClient implements AiClient
             : (string) $response->json('choices.0.message.content', '');
 
         return ReasoningFilter::strip($text);
+    }
+
+    private static function errorMessage(Response $response): string
+    {
+        try {
+            $message = $response->json('error.message');
+        } catch (\Throwable) {
+            $message = null;
+        }
+
+        return mb_substr(is_string($message) ? $message : '', 0, 300);
     }
 
     /** Collect the content deltas from a server-sent events stream. */
