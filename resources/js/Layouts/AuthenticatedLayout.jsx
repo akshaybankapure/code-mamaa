@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 const NAV = [
     { label: 'Dashboard', route: 'dashboard', match: 'dashboard' },
+    { label: 'Roadmap', route: 'roadmap', match: 'roadmap' },
     { label: 'My plan', route: 'plan', match: 'plan' },
     { label: 'Coding practice', route: 'dsa.index', match: 'dsa.*' },
     { label: 'Mock interviews', route: 'mocks.index', match: 'mocks.*' },

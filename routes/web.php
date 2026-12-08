@@ -11,6 +11,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoadmapController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Route;
@@ -111,6 +112,7 @@ Route::middleware(['auth', 'verified', EnsureOnboarded::class, 'access'])->group
     Route::get('/assessment/{assessment}/result', [AssessmentController::class, 'result'])->name('assessment.result');
 
     Route::get('/plan', PlanController::class)->name('plan');
+    Route::get('/roadmap', RoadmapController::class)->name('roadmap');
 
     Route::get('/learn/{skill:slug}', [LessonController::class, 'show'])->name('lessons.show');
 
