@@ -9,6 +9,7 @@ use App\Services\Ai\AiRateLimited;
 use App\Services\Ai\JsonReply;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Throwable;
 
@@ -83,8 +84,9 @@ class ContentDrafter
         $system = 'You are a strict senior ML engineer reviewing a lesson in an interview-prep course before it goes live. '
             .'Report only real problems: factual or technical errors, misleading simplifications, invented numbers or citations, '
             .'quiz questions whose marked answer is wrong or ambiguous, code that would not run or does the wrong thing, and maths errors. '
-            .'Do not report style preferences. Reply with JSON only: '
-            .'{"issues": [{"quote": "short exact quote from the lesson", "problem": "what is wrong", "fix": "the correction"}]} '
+            .'Do not report style preferences. Mark each issue "major" if it would teach a learner something wrong or make a quiz answer wrong, '
+            .'otherwise "minor" (imprecise wording, a missing caveat, a nicer example). Reply with JSON only: '
+            .'{"issues": [{"severity": "major", "quote": "short exact quote from the lesson", "problem": "what is wrong", "fix": "the correction"}]} '
             .'with at most 8 issues, most serious first. Keep each quote under 15 words and each problem and fix to one sentence. '
             .'Use {"issues": []} if the lesson is correct.';
         $user = "Skill: {$skill->name} ({$skill->track->name})\n\nLESSON TITLE: {$title}\n\n".Str::limit(LessonMarkdown::fromBlocks($blocks), 12000);
@@ -97,6 +99,7 @@ class ContentDrafter
         return collect($data['issues'])->filter(fn ($i) => is_array($i) && trim((string) ($i['problem'] ?? '')) !== '')
             ->take(8)
             ->map(fn ($i) => [
+                'severity' => strtolower(trim((string) ($i['severity'] ?? ''))) === 'minor' ? 'minor' : 'major',
                 'quote' => Str::limit(trim((string) ($i['quote'] ?? '')), 300),
                 'problem' => Str::limit(trim((string) $i['problem']), 600),
                 'fix' => Str::limit(trim((string) ($i['fix'] ?? '')), 600),
@@ -227,7 +230,21 @@ TXT;
             $title = Str::limit(trim($m[1], ' *#"'), 200, '');
             $reply = preg_replace('/^\s*TITLE:.*$/mi', '', $reply, 1);
         }
-        $blocks = LessonBlocks::clean(LessonMarkdown::toBlocks($reply));
+        $blocks = array_map(function ($b) {
+            // A model sometimes writes a whole sentence where a short title goes: keep it as body text.
+            if (in_array($b['type'] ?? null, ['callout', 'example'], true) && mb_strlen((string) ($b['title'] ?? '')) > 120) {
+                $key = $b['type'] === 'callout' ? 'text' : 'problem';
+                $b[$key] = trim($b['title']."\n\n".($b[$key] ?? ''));
+                $b['title'] = '';
+            }
+
+            return $b;
+        }, LessonMarkdown::toBlocks($reply));
+        try {
+            $blocks = LessonBlocks::clean($blocks);
+        } catch (ValidationException $e) {
+            throw new RuntimeException('The model returned a lesson that does not fit the format: '.collect($e->errors())->flatten()->first());
+        }
         $blocks = array_values(array_filter($blocks, fn ($b) => ! ($b['type'] === 'quiz' && count($b['options']) < 2)));
         if (count(array_filter($blocks, fn ($b) => $b['type'] !== 'divider')) < 3) {
             throw new RuntimeException('The model returned too little to use as a lesson. Try again.');

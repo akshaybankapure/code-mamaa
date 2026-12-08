@@ -408,6 +408,22 @@ MD;
         $this->assertSame(4, Lesson::whereNotNull('draft')->count());
     }
 
+    public function test_minor_notes_alone_do_not_block_publishing(): void
+    {
+        $this->fakeAi(['{"issues": [{"severity": "minor", "quote": "x", "problem": "Could mention temperature.", "fix": "Add a line."}]}']);
+        $skill = $this->skill();
+        $skill->lesson->forceFill(['blocks' => [['id' => 'a1', 'type' => 'markdown', 'text' => 'Too short.']]])->save();
+
+        $this->artisan('content:draft-lessons', ['--skill' => [$skill->slug], '--publish-clean' => true])
+            ->expectsOutputToContain('published 1')
+            ->assertSuccessful();
+
+        $this->assertNull($skill->lesson->fresh()->draft);
+        $this->assertCount(2, $this->sent, 'no revision for minor notes');
+        $log = AdminAction::where('action', 'content.lesson_published')->latest('id')->first();
+        $this->assertSame('Could mention temperature.', $log->meta['minor_notes'][0]['problem']);
+    }
+
     public function test_overview_flags_short_lessons_and_ai_drafts(): void
     {
         $lesson = $this->skill()->lesson;
