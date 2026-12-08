@@ -3,12 +3,16 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
-        "dev": "vite"
+        "build": "npm run runner:assets && vite build",
+        "dev": "npm run runner:assets && vite",
+        "postinstall": "npm run runner:assets",
+        "runner:assets": "code-runner copy-assets public/runner",
+        "runner:java": "code-runner fetch-java public/runner/teavm"
     },
     "devDependencies": {
         "@headlessui/react": "^2.0.0",
         "@inertiajs/react": "^2.0.0",
+        "@neuralinc1/code-runner": "^0.1.0",
         "@tailwindcss/forms": "^0.5.3",
         "@vitejs/plugin-react": "^6.3.1",
         "autoprefixer": "^10.4.12",
