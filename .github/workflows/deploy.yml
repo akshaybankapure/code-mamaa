@@ -121,6 +121,7 @@ jobs:
             -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p $SSH_PORT" \
             --exclude='/.git' --exclude='/.github' --exclude='/node_modules' --exclude='/tests' \
             --exclude='/.env' --exclude='/storage/' --exclude='/public/storage' \
+            --exclude='/public/library' --exclude='/public/library.__*' --exclude='/public/sitemap.xml' \
             ./ "$SSH_TARGET:$APP_PATH/"
 
       - name: Write .env on first deploy
@@ -165,6 +166,8 @@ jobs:
           php artisan config:cache
           php artisan route:cache
           php artisan view:cache
+          # Free library: render the markdown pages and published admin pages to static HTML + sitemap.xml.
+          php artisan library:build || echo "Library build failed; the app is still deployed. Run php artisan library:build on the server to retry."
           # First deploy: keep the old site as a backup and serve the app's public/ folder.
           WEB_ROOT="$(dirname "$APP_PATH")/public_html"
           if [ -d "$WEB_ROOT" ] && [ ! -L "$WEB_ROOT" ]; then

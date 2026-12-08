@@ -1,0 +1,102 @@
+name: Generate library content
+
+# Writes free library pages (content/library/<section>/<slug>.md) for topics in
+# content/library/topics.json that have no page yet, using the app's AI provider, and commits
+# them to the branch it ran on. Review the pages in the pull request before merging.
+#
+# AI settings come from the AI_BASE_URL / AI_API_KEY / AI_MODEL repository secrets when set,
+# otherwise from the AI_* lines of the APP_ENV_FILE secret used by the deploy.
+# Run it from Actions > Generate library content > Run workflow (on a branch, not main).
+
+on:
+  workflow_dispatch:
+    inputs:
+      section:
+        description: 'Only this section (concepts, interview-questions, dsa-patterns, cheat-sheets, compare, glossary); empty for all'
+        type: string
+        default: ''
+      track:
+        description: 'Only this track (e.g. deep-learning); empty for all'
+        type: string
+        default: ''
+      only:
+        description: 'Only these slugs, comma separated'
+        type: string
+        default: ''
+      limit:
+        description: 'Most pages to write in this run'
+        type: string
+        default: '25'
+      model:
+        description: 'Model to use instead of AI_MODEL (optional)'
+        type: string
+        default: ''
+  push:
+    branches: [feature/free-library]
+    paths: [content/library/topics.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: library-generate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_sqlite
+          coverage: none
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Configure the AI provider
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          if [ -n "$AI_API_KEY" ]; then
+            printf 'AI_BASE_URL=%s\nAI_API_KEY=%s\nAI_MODEL=%s\n' "$AI_BASE_URL" "$AI_API_KEY" "$AI_MODEL" > /tmp/ai.env
+          else
+            ENV_TEXT="$(printf '%s' "$APP_ENV_FILE" | tr -d '\r')"
+            if ! printf '%s\n' "$ENV_TEXT" | grep -q '^[A-Za-z_][A-Za-z0-9_]*='; then
+              ENV_TEXT="$(printf '%s' "$ENV_TEXT" | tr -d ' \n\t' | base64 -d 2>/dev/null | tr -d '\r')" || true
+            fi
+            printf '%s\n' "$ENV_TEXT" | grep -E '^AI_[A-Z_]+=' > /tmp/ai.env || true
+          fi
+          KEY="$(grep '^AI_API_KEY=' /tmp/ai.env | cut -d= -f2- | tr -d '"')"
+          if [ -z "$KEY" ]; then echo "::error::No AI_API_KEY found in secrets or APP_ENV_FILE."; exit 1; fi
+          echo "::add-mask::$KEY"
+          # The generator needs whole replies, so turn streaming off and allow long pages.
+          grep -vE '^AI_(API_KEY|BASE_URL|MODEL|STREAM|MAX_COMPLETION_TOKENS)=' .env > /tmp/base.env || true
+          { cat /tmp/base.env; cat /tmp/ai.env | grep -vE '^AI_(STREAM|MAX_COMPLETION_TOKENS)='; echo 'AI_STREAM=false'; } > .env
+          rm -f /tmp/ai.env /tmp/base.env
+          echo "Model: $(grep '^AI_MODEL=' .env | cut -d= -f2-)"
+
+      - name: Generate pages
+        run: |
+          php artisan library:generate \
+            --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
+            --limit="${{ inputs.limit || '25' }}" --model="${{ inputs.model }}" --pause=3
+
+      - name: Build to check every page renders
+        run: php artisan library:build
+
+      - name: Commit new pages
+        run: |
+          git add content/library
+          if git diff --cached --quiet; then echo "No new pages."; exit 0; fi
+          git -c user.name=akshaybankapure -c user.email=hotakshay15@gmail.com commit -m "Add generated library pages"
+          git push
