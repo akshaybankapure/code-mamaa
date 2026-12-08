@@ -22,6 +22,7 @@ class GenerateLibrary extends Command
         {--limit=10 : Most pages to write in this run}
         {--force : Regenerate pages that already have a file}
         {--model= : Use this model instead of AI_MODEL (a larger model gives more accurate pages)}
+        {--quiet-on-quota : Exit successfully when stopped by the provider rate limit, for scheduled runs}
         {--pause=8 : Seconds to wait between pages, to stay under provider rate limits}';
 
     protected $description = 'Generate free library pages from the topic list with the configured AI provider';
@@ -60,6 +61,12 @@ class GenerateLibrary extends Command
             } catch (Throwable $e) {
                 $this->error('  failed: '.$e->getMessage());
                 $failed++;
+                if (str_contains($e->getMessage(), '429')) {
+                    // Still rate limited after long backoff: most likely the provider's daily
+                    // token quota. Stop here; the next run carries on where this one left off.
+                    $this->warn('  The AI provider is still rate limiting. Stopping; run again later to continue.');
+                    break;
+                }
 
                 continue;
             }
@@ -81,7 +88,7 @@ class GenerateLibrary extends Command
 
         $this->info("Wrote {$written} page(s), {$flagged} flagged. Review them, set `review: passed` on fixed ones, then commit.");
 
-        return $failed > 0 && $written === 0 ? self::FAILURE : self::SUCCESS;
+        return $failed > 0 && $written === 0 && ! $this->option('quiet-on-quota') ? self::FAILURE : self::SUCCESS;
     }
 
     private function client(): OpenAiCompatibleClient

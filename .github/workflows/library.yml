@@ -7,6 +7,11 @@ name: Generate library content
 # AI settings come from the AI_BASE_URL / AI_API_KEY / AI_MODEL repository secrets when set,
 # otherwise from the AI_* lines of the APP_ENV_FILE secret used by the deploy.
 # Run it from Actions > Generate library content > Run workflow (on a branch, not main).
+#
+# It also runs once a day on its own, adding a small batch to the library/content branch, so the
+# whole library builds up over a few weeks within a free AI plan's daily token limit. Merge that
+# branch's pull request whenever you have reviewed a batch. When the provider's daily quota runs
+# out mid-run, the run stops cleanly and the next one carries on.
 
 on:
   workflow_dispatch:
@@ -31,6 +36,8 @@ on:
         description: 'Model to use instead of AI_MODEL (optional)'
         type: string
         default: ''
+  schedule:
+    - cron: '30 20 * * *' # 02:00 in India
   push:
     branches: [feature/free-library]
     paths: [content/library/topics.json]
@@ -44,11 +51,26 @@ concurrency:
 
 jobs:
   generate:
-    if: github.ref != 'refs/heads/main'
+    if: github.event_name == 'schedule' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      BATCH: ${{ inputs.limit || vars.LIBRARY_DAILY_BATCH || '20' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use the library/content branch for scheduled runs
+        if: github.event_name == 'schedule'
+        run: |
+          if git ls-remote --exit-code --heads origin library/content > /dev/null; then
+            git checkout -B library/content origin/library/content
+            # Pick up code changes from main without touching generated pages.
+            git -c user.name=akshaybankapure -c user.email=hotakshay15@gmail.com merge --no-edit origin/main || { echo "::error::library/content no longer merges cleanly with main"; exit 1; }
+          else
+            git checkout -B library/content origin/main
+          fi
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -89,7 +111,7 @@ jobs:
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
-            --limit="${{ inputs.limit || '25' }}" --model="${{ inputs.model }}" --pause=8
+            --limit="$BATCH" --model="${{ inputs.model }}" --pause=8 --quiet-on-quota
 
       - name: Build to check every page renders
         run: php artisan library:build
@@ -99,4 +121,4 @@ jobs:
           git add content/library
           if git diff --cached --quiet; then echo "No new pages."; exit 0; fi
           git -c user.name=akshaybankapure -c user.email=hotakshay15@gmail.com commit -m "Add generated library pages"
-          git push
+          git push -u origin HEAD
