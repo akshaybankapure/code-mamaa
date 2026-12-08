@@ -2,7 +2,7 @@ import AdminShell from '@/Components/Admin/AdminShell';
 import { Badge, Card, DIFFICULTY } from '@/Components/Learning/ui';
 import { Link } from '@inertiajs/react';
 
-export default function Index({ problems, topics }) {
+export default function Index({ problems, topics, patterns }) {
     return (
         <AdminShell
             title="DSA problems"
@@ -19,7 +19,7 @@ export default function Index({ problems, topics }) {
                         <tr>
                             <th className="px-4 py-2">Problem</th>
                             <th className="px-4 py-2">Difficulty</th>
-                            <th className="px-4 py-2">Topics</th>
+                            <th className="px-4 py-2">Pattern</th>
                             <th className="px-4 py-2 text-right">Tests</th>
                             <th className="px-4 py-2 text-right">Submissions</th>
                             <th className="px-4 py-2 text-right">Acceptance</th>
@@ -36,7 +36,7 @@ export default function Index({ problems, topics }) {
                                     <div className="text-xs text-gray-400">{p.slug}</div>
                                 </td>
                                 <td className="px-4 py-2.5">{DIFFICULTY[p.difficulty]}</td>
-                                <td className="px-4 py-2.5 text-gray-600">{p.topics.map((t) => topics[t] ?? t).join(', ')}</td>
+                                <td className="px-4 py-2.5 text-gray-600">{patterns[p.pattern]?.label ?? <span className="text-gray-400">None</span>}</td>
                                 <td className="px-4 py-2.5 text-right tabular-nums">{p.tests} <span className="text-gray-400">({p.samples} shown)</span></td>
                                 <td className="px-4 py-2.5 text-right tabular-nums">{p.submissions}</td>
                                 <td className="px-4 py-2.5 text-right tabular-nums">{p.acceptance != null ? `${p.acceptance}%` : '-'}</td>

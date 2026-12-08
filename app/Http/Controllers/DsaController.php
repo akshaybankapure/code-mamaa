@@ -21,7 +21,7 @@ class DsaController extends Controller
     {
         $user = $request->user();
         $problems = DsaProblem::published()->orderBy('position')->orderBy('id')
-            ->get(['id', 'slug', 'title', 'difficulty', 'topics']);
+            ->get(['id', 'slug', 'title', 'difficulty', 'pattern', 'topics', 'companies']);
 
         $solved = $user->dsaSubmissions()->where('status', 'accepted')->distinct()->pluck('dsa_problem_id')->flip();
         $attempted = $user->dsaSubmissions()->distinct()->pluck('dsa_problem_id')->flip();
@@ -30,7 +30,9 @@ class DsaController extends Controller
             'slug' => $p->slug,
             'title' => $p->title,
             'difficulty' => $p->difficulty,
+            'pattern' => $p->pattern,
             'topics' => $p->topics,
+            'companies' => $p->companies ?? [],
             'status' => $solved->has($p->id) ? 'solved' : ($attempted->has($p->id) ? 'attempted' : 'todo'),
         ]);
 
@@ -47,6 +49,9 @@ class DsaController extends Controller
         return Inertia::render('Dsa/Index', [
             'problems' => $rows,
             'topics' => config('dsa.topics'),
+            'patterns' => config('dsa.patterns'),
+            'tracks' => config('dsa.tracks'),
+            'focus' => ['pattern' => $request->string('pattern')->toString() ?: null, 'track' => $request->string('track')->toString() ?: null],
             'stats' => [
                 'solved' => $rows->where('status', 'solved')->count(),
                 'total' => $rows->count(),
@@ -79,6 +84,9 @@ class DsaController extends Controller
                 'title' => $problem->title,
                 'difficulty' => $problem->difficulty,
                 'topics' => $problem->topics,
+                'pattern' => $problem->pattern,
+                'pattern_label' => config("dsa.patterns.{$problem->pattern}.label"),
+                'companies' => $problem->companies ?? [],
                 'statement' => $problem->statement,
                 'constraints' => $problem->constraints ?? [],
                 'hints' => $problem->hints ?? [],

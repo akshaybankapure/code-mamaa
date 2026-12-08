@@ -3,6 +3,7 @@
 namespace Tests\Feature\Ai;
 
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiRateLimited;
 use App\Services\Ai\OpenAiCompatibleClient;
 use App\Services\Ai\ReasoningFilter;
 use Illuminate\Http\Client\Request;
@@ -71,6 +72,29 @@ class OpenAiCompatibleClientTest extends TestCase
 
         $this->expectException(\RuntimeException::class);
         app(AiClient::class)->chat([['role' => 'user', 'content' => 'Hi']]);
+    }
+
+    public function test_a_429_starts_a_shared_cool_down_without_retrying(): void
+    {
+        $this->configure();
+        Http::fake(['api.groq.test/*' => Http::response(['error' => ['message' => 'rate limited']], 429, ['Retry-After' => '42'])]);
+
+        try {
+            app(AiClient::class)->chat([['role' => 'user', 'content' => 'Hi']]);
+            $this->fail('expected AiRateLimited');
+        } catch (AiRateLimited $e) {
+            $this->assertSame(42, $e->retryAfter);
+        }
+        Http::assertSentCount(1); // no immediate retries that burn quota
+
+        // While cooling down, callers fail fast without calling the provider.
+        $this->expectException(AiRateLimited::class);
+        try {
+            app(AiClient::class)->chat([['role' => 'user', 'content' => 'Again']]);
+        } finally {
+            Http::assertSentCount(1);
+            cache()->forget(OpenAiCompatibleClient::COOLDOWN_KEY);
+        }
     }
 
     public function test_stream_error_event_raises(): void

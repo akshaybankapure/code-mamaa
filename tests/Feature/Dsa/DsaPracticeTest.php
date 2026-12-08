@@ -28,9 +28,11 @@ class DsaPracticeTest extends TestCase
 
     public function test_seed_bank_is_complete_and_rerunning_it_keeps_admin_edits(): void
     {
-        $this->assertSame(20, DsaProblem::published()->count());
+        $this->assertSame(45, DsaProblem::published()->count());
         foreach (DsaProblem::with('testCases')->get() as $p) {
             $this->assertNotEmpty($p->entry, $p->slug);
+            $this->assertContains($p->pattern, DsaProblem::patternKeys(), "{$p->slug} pattern");
+            $this->assertIsArray($p->companies, $p->slug);
             $this->assertTrue($p->testCases->where('is_sample', true)->isNotEmpty(), "{$p->slug} has no sample test");
             $this->assertTrue($p->testCases->where('is_sample', false)->isNotEmpty(), "{$p->slug} has no hidden test");
             foreach (StarterCode::LANGUAGES as $lang) {
@@ -44,7 +46,42 @@ class DsaPracticeTest extends TestCase
         DsaProblem::where('slug', 'two-sum')->update(['title' => 'Edited']);
         $this->seed(DsaSeeder::class);
         $this->assertSame('Edited', DsaProblem::where('slug', 'two-sum')->value('title'));
-        $this->assertSame(20, DsaProblem::count());
+        $this->assertSame(45, DsaProblem::count());
+    }
+
+    public function test_rerunning_the_seeder_fills_in_patterns_for_problems_that_predate_them(): void
+    {
+        DsaProblem::where('slug', 'two-sum')->update(['pattern' => null, 'companies' => null, 'position' => 999, 'title' => 'Edited']);
+        DsaProblem::where('slug', 'softmax')->update(['pattern' => 'ml-models', 'companies' => ['Acme']]);
+
+        $this->seed(DsaSeeder::class);
+
+        $twoSum = DsaProblem::where('slug', 'two-sum')->first();
+        $this->assertSame('arrays-hashing', $twoSum->pattern);
+        $this->assertContains('Google', $twoSum->companies);
+        $this->assertSame(10, $twoSum->position);
+        $this->assertSame('Edited', $twoSum->title);
+
+        // A pattern an admin already set is left alone.
+        $softmax = DsaProblem::where('slug', 'softmax')->first();
+        $this->assertSame('ml-models', $softmax->pattern);
+        $this->assertSame(['Acme'], $softmax->companies);
+    }
+
+    public function test_problem_list_groups_by_pattern_and_track(): void
+    {
+        $this->actingAs($this->learner())->get('/dsa?pattern=ml-llm')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->component('Dsa/Index')
+            ->where('focus.pattern', 'ml-llm')
+            ->has('patterns.ml-llm', fn (Assert $x) => $x->where('track', 'ml')->etc())
+            ->has('tracks', 2)
+            ->where('problems.0.pattern', 'arrays-hashing')
+            ->where('problems.0.companies', fn ($c) => collect($c)->contains('Google')));
+
+        $this->actingAs($this->learner())->get('/dsa/softmax')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->where('problem.pattern', 'ml-math')
+            ->where('problem.pattern_label', 'Math & metrics')
+            ->where('problem.starters.python', fn ($code) => str_contains($code, 'def softmax(self, logits: List[float]) -> List[float]:')));
     }
 
     public function test_problem_list_shows_progress(): void
@@ -57,10 +94,12 @@ class DsaPracticeTest extends TestCase
 
         $this->actingAs($user)->get('/dsa')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Dsa/Index')
-            ->has('problems', 20)
+            ->has('problems', 45)
             ->where('stats.solved', 1)
             ->where('problems.0.status', 'solved')
-            ->where('problems.1.status', 'attempted')
+            ->where('problems.1.status', 'todo')
+            ->where('problems.11.slug', 'valid-parentheses')
+            ->where('problems.11.status', 'attempted')
             ->has('recent', 2));
     }
 
@@ -77,7 +116,7 @@ class DsaPracticeTest extends TestCase
             ->where('problem.approach', null)
             ->where('problem.runner.entry', 'twoSum')
             ->has('problem.starters', count(DsaProblem::languages()))
-            ->where('next', 'valid-parentheses')
+            ->where('next', 'contains-duplicate')
             ->where('prev', null));
     }
 
@@ -133,7 +172,7 @@ class DsaPracticeTest extends TestCase
 
         $this->actingAs($this->learner())->get('/dsa/two-sum')->assertNotFound();
         $this->getJson('/dsa/two-sum/tests')->assertNotFound();
-        $this->get('/dsa')->assertInertia(fn (Assert $p) => $p->has('problems', 19));
+        $this->get('/dsa')->assertInertia(fn (Assert $p) => $p->has('problems', 44));
 
         $this->actingAs(User::factory()->admin()->onboarded()->create())->get('/dsa/two-sum')->assertOk();
     }
@@ -149,11 +188,12 @@ class DsaPracticeTest extends TestCase
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin);
 
-        $this->get('/admin/dsa')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Admin/Dsa/Index')->has('problems', 20));
+        $this->get('/admin/dsa')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Admin/Dsa/Index')->has('problems', 45));
         $this->get('/admin/dsa/create')->assertOk();
 
         $payload = [
             'title' => 'Sum of Two', 'slug' => '', 'difficulty' => 1, 'topics' => ['math'],
+            'pattern' => 'ml-math', 'companies' => ' Google, amazon ,google,, Meta ',
             'statement' => 'Add `a` and `b`.', 'constraints' => "a, b fit in int\n", 'hints' => '', 'approach' => 'Just add.',
             'mode' => 'function', 'entry' => 'add', 'compare' => 'json',
             'params' => "a: int\nb: int", 'returns' => 'int', 'regenerate_starters' => true, 'starters' => [],
@@ -167,13 +207,15 @@ class DsaPracticeTest extends TestCase
 
         $problem = DsaProblem::where('slug', 'sum-of-two')->firstOrFail();
         $this->assertSame(['a, b fit in int'], $problem->constraints);
+        $this->assertSame('ml-math', $problem->pattern);
+        $this->assertSame(['Google', 'amazon', 'Meta'], $problem->companies);
         $this->assertStringContainsString('def add(self, a: int, b: int) -> int:', $problem->starters['python']);
         $this->assertStringContainsString('int add(int a, int b)', $problem->starters['cpp']);
         $this->assertSame(2, $problem->testCases()->count());
         $this->assertDatabaseHas('admin_actions', ['action' => 'dsa.problem_created', 'target_id' => $problem->id]);
 
         $this->get('/admin/dsa/sum-of-two/edit')->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('problem.params', "a: int\nb: int")->has('problem.tests', 2));
+            ->where('problem.params', "a: int\nb: int")->where('problem.companies', 'Google, amazon, Meta')->has('problem.tests', 2));
 
         $this->put('/admin/dsa/sum-of-two', ['is_published' => false, 'regenerate_starters' => false,
             'starters' => ['python' => 'custom'], 'tests' => [['input' => '[1, 1]', 'expected' => '2', 'is_sample' => true]]] + $payload)
@@ -197,7 +239,7 @@ class DsaPracticeTest extends TestCase
         $payload['params'] = "a: int\nb: int";
         $payload['tests'] = [['input' => '1, 2', 'expected' => 'three', 'is_sample' => true], ['input' => '[1]', 'expected' => '1', 'is_sample' => true]];
         $this->post('/admin/dsa', $payload)->assertSessionHasErrors(['tests.0.input', 'tests.0.expected', 'tests.1.input']);
-        $this->assertSame(20, DsaProblem::count());
+        $this->assertSame(45, DsaProblem::count());
     }
 
     public function test_support_staff_cannot_edit_problems(): void
