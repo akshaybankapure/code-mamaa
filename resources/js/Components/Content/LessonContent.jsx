@@ -6,6 +6,11 @@ import { CALLOUTS, slugify, videoEmbed } from './blocks';
 import Markdown from './Markdown';
 import { highlight } from './highlight';
 
+// Titles are plain text; drop Markdown emphasis a writer (or a model) wrapped them in.
+function plainTitle(title) {
+    return (title ?? '').replace(/(\*\*|__|`)/g, '').replace(/^\s*[*_]+|[*_]+\s*$/g, '').trim();
+}
+
 // Renders a lesson's blocks. Used by the learner lesson page and the studio's live preview,
 // so what admins see is exactly what learners get.
 export default function LessonContent({ blocks, onQuizAnswered }) {
@@ -46,7 +51,7 @@ function Block({ block: b, anchor, onQuizAnswered }) {
                 <aside className={`rounded-xl border-l-4 px-5 py-4 ${c.cls}`}>
                     <div className="flex items-center gap-2 text-sm font-semibold">
                         <span aria-hidden className="text-base">{c.icon}</span>
-                        {b.title || c.label}
+                        {plainTitle(b.title) || c.label}
                     </div>
                     {b.text && <Markdown className="prose-sm mt-1.5 text-current prose-p:my-1.5 prose-strong:text-current prose-li:my-0.5 [&_*]:text-inherit">{b.text}</Markdown>}
                 </aside>
@@ -143,7 +148,7 @@ function Example({ block: b }) {
     return (
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="border-b border-gray-100 bg-gray-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Worked example{b.title ? ` · ${b.title}` : ''}
+                Worked example{b.title ? ` · ${plainTitle(b.title)}` : ''}
             </div>
             <div className="px-5 py-4">
                 <Markdown>{b.problem}</Markdown>
