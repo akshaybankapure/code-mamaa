@@ -80,6 +80,9 @@ jobs:
       - run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
       # Also downloads the in-browser Java compiler from teavm.org into public/runner/teavm/.
       - run: npm ci && npm run build
+        env:
+          # Baked into the JS bundle at build time (page titles, header); the server .env isn't read here.
+          VITE_APP_NAME: Code Mamaa
 
       - name: Check admin email
         if: inputs.admin_email != ''
