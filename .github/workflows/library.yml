@@ -108,8 +108,9 @@ jobs:
 
       - name: Plan topics up to the target counts
         env:
-          LIBRARY_AI_MODEL: ${{ inputs.model || vars.LIBRARY_AI_MODEL || 'openai/gpt-oss-120b' }}
-        run: php artisan library:topics --fill --model="$LIBRARY_AI_MODEL"
+          # A lighter model (its own free quota) plans topics, so the main model's quota goes to pages.
+          LIBRARY_LIGHT_MODEL: ${{ vars.LIBRARY_LIGHT_MODEL || 'openai/gpt-oss-20b' }}
+        run: php artisan library:topics --fill --model="$LIBRARY_LIGHT_MODEL"
 
       - name: Generate pages
         env:
@@ -121,8 +122,17 @@ jobs:
           TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '190000' }}
         run: |
           php artisan library:generate \
-            --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
+            --section="${{ inputs.section }}" --except="${{ inputs.section == '' && 'glossary' || '' }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
             --limit="$BATCH" --model="$LIBRARY_AI_MODEL" --reasoning="$LIBRARY_REASONING" --review-reasoning="${{ vars.LIBRARY_REVIEW_REASONING || 'medium' }}" --token-budget="$TOKEN_BUDGET" --max-minutes=150 --quiet-on-quota
+
+      - name: Generate glossary pages with the lighter model
+        if: inputs.section == ''
+        env:
+          LIBRARY_LIGHT_MODEL: ${{ vars.LIBRARY_LIGHT_MODEL || 'openai/gpt-oss-20b' }}
+          TOKEN_BUDGET: ${{ vars.LIBRARY_TOKEN_BUDGET || '190000' }}
+        run: |
+          php artisan library:generate --section=glossary --limit=40 --model="$LIBRARY_LIGHT_MODEL" \
+            --reasoning=low --review-reasoning=medium --token-budget="$TOKEN_BUDGET" --max-minutes=60 --quiet-on-quota
 
       - name: Build to check every page renders
         run: php artisan library:build
@@ -135,7 +145,7 @@ jobs:
           git push -u origin HEAD
 
       - name: Open a pull request for the new pages and test them
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.ref_name == 'library/content'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
