@@ -76,14 +76,14 @@ Sessions, cache and queue use the database driver, so no Redis is needed.
 
 ### Automated deploy to Hostinger (GitHub Actions)
 
-`.github/workflows/deploy.yml` builds the app and uploads it over SSH. It only runs when started by hand (Actions > Deploy > Run workflow).
+`.github/workflows/deploy.yml` builds the app and uploads it over SSH. It runs on every push to `main` (so every merged PR deploys) and can also be started by hand (Actions > Deploy > Run workflow). Until the `DEPLOY_*` secrets are set, runs are skipped. Hostinger's own Git deploy is not used because it can't run Composer, the Vite build or migrations for a Laravel app.
 
 One-time setup:
 
 1. In hPanel: set the website to PHP 8.3, create a MySQL database and user (the app connects to `127.0.0.1`), and turn on SSH Access.
 2. Make a deploy key pair (`ssh-keygen -t ed25519 -f deploy_key -N ""`) and add `deploy_key.pub` in hPanel > Advanced > SSH Access > SSH keys.
 3. Add the repository secrets listed at the top of the workflow file. `DEPLOY_PATH` is `/home/<user>/domains/<domain>/app`. `APP_ENV_FILE` holds the whole production `.env` (from `.env.example`, with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, an `APP_KEY` from `php artisan key:generate --show`, and `DSA_LANGUAGES=javascript,python,cpp,java`). It is only written when the server has no `.env` yet; after that, edit `.env` on the server.
-4. Run the workflow with **seed** ticked the first time, then unticked for later deploys (that seeding resets edited lessons). The DSA problem bank (`DsaSeeder`) is topped up on every deploy and keeps admin edits. The build downloads the Java compiler from teavm.org; if that fails, Java stays hidden.
+4. Merge to `main` or run the workflow by hand. The first deploy also loads plans and course content. Later deploys don't, unless you run it by hand with **seed** ticked (that resets edited lessons). The DSA problem bank (`DsaSeeder`) is topped up on every deploy and keeps admin edits. The build downloads the Java compiler from teavm.org; if that fails, Java stays hidden.
 5. The first successful deploy moves the old `public_html` to `public_html_backup_<timestamp>` next to it and links `public_html` to the app's `public/` folder. To roll back, remove the link and rename the backup to `public_html`.
 6. Register your account in the app, then make it admin over SSH: `cd ~/domains/<domain>/app && php artisan app:make-admin you@example.com`.
 7. Optional, light cron (hPanel > Cron Jobs): `php /home/<user>/domains/<domain>/app/artisan security:prune` once a day.
