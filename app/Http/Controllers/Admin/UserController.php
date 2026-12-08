@@ -174,6 +174,7 @@ class UserController extends Controller
     {
         return match (true) {
             $u->isSuspended() => 'suspended',
+            $u->isStaff() => 'staff',
             (bool) $u->is_paid => 'paid',
             $u->onTrial() => 'trial',
             default => 'expired',
