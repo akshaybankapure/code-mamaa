@@ -21,7 +21,8 @@ use Throwable;
 class GenerateLibrary extends Command
 {
     protected $signature = 'library:generate
-        {--section= : Only this section}
+        {--section= : Only these sections (comma-separated)}
+        {--except= : Skip these sections (comma-separated)}
         {--track= : Only this track}
         {--only= : Comma-separated slugs to generate}
         {--limit=10 : Most pages to write in this run}
@@ -48,7 +49,8 @@ class GenerateLibrary extends Command
         $topics = $this->topics();
         $only = array_filter(array_map('trim', explode(',', (string) $this->option('only'))));
         $queue = collect($topics)
-            ->when($this->option('section'), fn ($c, $s) => $c->where('section', $s))
+            ->when($this->option('section'), fn ($c, $s) => $c->whereIn('section', explode(',', $s)))
+            ->when($this->option('except'), fn ($c, $s) => $c->whereNotIn('section', explode(',', $s)))
             ->when($this->option('track'), fn ($c, $t) => $c->where('track', $t))
             ->when($only, fn ($c) => $c->whereIn('slug', $only))
             ->filter(fn ($t) => $this->option('force') || ! $library->fileExists($t['section'], $t['slug']))
