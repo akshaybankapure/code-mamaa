@@ -8,9 +8,10 @@ interface AiClient
     public function enabled(): bool;
 
     /**
-     * Send a chat conversation and return the assistant's text.
+     * Send a chat conversation and return the assistant's text (reasoning removed).
+     * Temperature and token limit default to the configured values when null.
      *
      * @param  array<int, array{role: string, content: string}>  $messages
      */
-    public function chat(array $messages, float $temperature = 0.3, int $maxTokens = 800): string;
+    public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string;
 }

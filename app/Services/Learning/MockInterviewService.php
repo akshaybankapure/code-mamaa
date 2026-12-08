@@ -187,7 +187,7 @@ class MockInterviewService
                     .'Be concise and professional, one question at a time, never reveal answers or scores. Reply with only what you would say.'],
                 ...$history,
                 ['role' => 'user', 'content' => '[Interviewer instruction, not from the candidate] '.$instruction],
-            ], 0.5, 300);
+            ]);
 
             return $reply !== '' ? $reply : $fallback;
         } catch (Throwable $e) {
