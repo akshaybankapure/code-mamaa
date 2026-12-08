@@ -36,6 +36,8 @@ return [
     // Content studio: skills with fewer multiple-choice questions than this are flagged as thin.
     'content' => [
         'min_mcq' => 5,
+        // A published lesson shorter than this is flagged as thin (and drafted by content:draft-lessons).
+        'min_words' => (int) env('CONTENT_MIN_WORDS', 500),
     ],
 
     // Mock interview round types and the tracks each one draws from.

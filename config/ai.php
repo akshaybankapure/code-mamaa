@@ -16,10 +16,22 @@ return [
     'reasoning_effort' => env('AI_REASONING_EFFORT', 'default'),
     'stream' => (bool) env('AI_STREAM', true),
 
+    // After a 429 (provider rate limit), skip the provider for this long when it sends no Retry-After.
+    // Live features use their offline fallback meanwhile. Free tiers hit this often.
+    'cooldown_seconds' => (int) env('AI_COOLDOWN_SECONDS', 30),
+
     // AI tutor on lessons and coding problems. Kept lean: short history, capped replies, a daily quota per learner.
     'tutor' => [
         'max_tokens' => (int) env('AI_TUTOR_MAX_TOKENS', 1200),
-        'daily_limit' => (int) env('AI_TUTOR_DAILY_LIMIT', 40),
+        'daily_limit' => (int) env('AI_TUTOR_DAILY_LIMIT', 15),
         'history' => 6,
+    ],
+
+    // Admin content drafting (lessons and question suggestions). Admin-only, still capped per day.
+    'content' => [
+        'max_tokens' => (int) env('AI_CONTENT_MAX_TOKENS', 4000),
+        'review_max_tokens' => (int) env('AI_CONTENT_REVIEW_MAX_TOKENS', 1200),
+        'questions_max_tokens' => (int) env('AI_CONTENT_QUESTIONS_MAX_TOKENS', 2500),
+        'daily_limit' => (int) env('AI_CONTENT_DAILY_LIMIT', 30),
     ],
 ];

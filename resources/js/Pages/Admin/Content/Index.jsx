@@ -92,7 +92,7 @@ function SkillForm({ tracks, trackId, roles, onDone }) {
     );
 }
 
-export default function Index({ tracks, stats, roles, minMcq }) {
+export default function Index({ tracks, stats, roles, minMcq, minWords }) {
     const [q, setQ] = useState('');
     const [filter, setFilter] = useState('all');
     const [modal, setModal] = useState(null);
@@ -105,11 +105,13 @@ export default function Index({ tracks, stats, roles, minMcq }) {
                 if (needle && !`${s.name} ${s.lesson?.title ?? ''} ${t.name}`.toLowerCase().includes(needle)) return false;
                 if (filter === 'drafts') return ['draft', 'changes'].includes(s.lesson?.status);
                 if (filter === 'thin') return s.mcq < minMcq;
+                if (filter === 'short') return (s.lesson?.words ?? 0) < minWords;
+                if (filter === 'ai') return s.lesson?.ai_draft;
                 if (filter === 'missing') return !s.lesson || s.lesson.status === 'empty' || s.lesson.status === 'draft';
                 return true;
             }),
         })).filter((t) => t.shown.length || (!needle && filter === 'all'));
-    }, [tracks, q, filter, minMcq]);
+    }, [tracks, q, filter, minMcq, minWords]);
 
     const move = (url, direction) => router.post(url, { direction }, { preserveScroll: true });
 
@@ -124,18 +126,19 @@ export default function Index({ tracks, stats, roles, minMcq }) {
                 </div>
             }
         >
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
                 <Stat label="Tracks" value={stats.tracks} />
                 <Stat label="Skills" value={stats.skills} hint={`${stats.published} with a live lesson`} />
                 <Stat label="Unpublished drafts" value={stats.drafts} />
                 <Stat label="Questions" value={stats.questions} hint={`${stats.skills ? Math.round(stats.questions / stats.skills) : 0} per skill`} />
                 <Stat label="Thin question banks" value={stats.thin} hint={`Under ${minMcq} multiple choice`} />
+                <Stat label="Short lessons" value={stats.short} hint={`Under ${minWords} words${stats.ai_drafts ? ` · ${stats.ai_drafts} AI drafts to review` : ''}`} />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search skills and lessons" className="w-72 rounded-md border-gray-300 text-sm shadow-sm" />
                 <div className="flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs font-medium">
-                    {[['all', 'All'], ['drafts', 'Has draft'], ['missing', 'Not live'], ['thin', 'Thin question bank']].map(([k, l]) => (
+                    {[['all', 'All'], ['drafts', 'Has draft'], ['ai', 'AI drafts'], ['missing', 'Not live'], ['short', 'Short lesson'], ['thin', 'Thin question bank']].map(([k, l]) => (
                         <button key={k} onClick={() => setFilter(k)} className={`rounded-md px-3 py-1.5 ${filter === k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}>{l}</button>
                     ))}
                 </div>
@@ -169,9 +172,12 @@ export default function Index({ tracks, stats, roles, minMcq }) {
                                         </div>
                                         <div className="min-w-[16rem] flex-1">
                                             <Link href={route('admin.content.skills.show', s.id)} className="font-medium text-gray-900 hover:text-indigo-600">{s.name}</Link>
-                                            <div className="text-xs text-gray-500">{s.lesson?.title ?? 'No lesson'} · {s.lesson?.blocks ?? 0} blocks · {s.lesson?.minutes ?? 0} min</div>
+                                            <div className="text-xs text-gray-500">
+                                                {s.lesson?.title ?? 'No lesson'} · <span className={(s.lesson?.words ?? 0) < minWords ? 'text-rose-600' : ''}>{s.lesson?.words ?? 0} words</span> · {s.lesson?.minutes ?? 0} min
+                                            </div>
                                         </div>
                                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
+                                        {s.lesson?.ai_draft && <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700" title="Drafted by AI. Review before publishing.">✦ AI draft</span>}
                                         {!s.in_plans && <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500" title="All role weights are 0">Hidden from plans</span>}
                                         <span className={`w-28 text-xs tabular-nums ${s.mcq < minMcq ? 'text-rose-600' : 'text-gray-500'}`}>{s.mcq} MCQ · {s.explain} explain</span>
                                         <span className="w-24 text-xs text-gray-400">{ago(s.lesson?.edited)}</span>

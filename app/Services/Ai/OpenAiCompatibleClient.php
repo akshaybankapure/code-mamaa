@@ -3,6 +3,7 @@
 namespace App\Services\Ai;
 
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -10,9 +11,14 @@ use RuntimeException;
  * Talks to any provider that exposes an OpenAI-compatible /chat/completions endpoint.
  * The provider is chosen purely by config (AI_BASE_URL, AI_API_KEY, AI_MODEL), and the
  * generation settings come from config/ai.php too. Streams when enabled.
+ *
+ * Free tiers rate-limit hard, so a 429 starts a short shared cool-down: until it ends every
+ * caller gets AiRateLimited at once (and falls back) instead of queueing more doomed requests.
  */
 class OpenAiCompatibleClient implements AiClient
 {
+    public const COOLDOWN_KEY = 'ai:rate-limited-until';
+
     /**
      * @param  array{temperature?: float, max_completion_tokens?: int, top_p?: float, reasoning_effort?: ?string, stream?: bool}  $options
      */
@@ -51,6 +57,9 @@ class OpenAiCompatibleClient implements AiClient
         if (! $this->enabled()) {
             throw new RuntimeException('AI provider is not configured.');
         }
+        if ($until = Cache::get(self::COOLDOWN_KEY)) {
+            throw new AiRateLimited(max(1, (int) $until - time()));
+        }
 
         $stream = (bool) ($this->options['stream'] ?? false);
 
@@ -68,9 +77,15 @@ class OpenAiCompatibleClient implements AiClient
             ->acceptJson()
             ->timeout($this->timeout)
             ->withOptions(['stream' => $stream])
-            ->retry(2, 500, throw: false)
+            // Retry blips and server errors, but not a 429: retrying straight away only burns more quota.
+            ->retry(2, 500, fn ($e) => ! ($e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 429), throw: false)
             ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
 
+        if ($response->status() === 429) {
+            $wait = (int) min(max((int) $response->header('Retry-After') ?: (int) config('ai.cooldown_seconds', 30), 5), 300);
+            Cache::put(self::COOLDOWN_KEY, time() + $wait, $wait);
+            throw new AiRateLimited($wait);
+        }
         if ($response->failed()) {
             throw new RuntimeException('AI request failed with status '.$response->status());
         }

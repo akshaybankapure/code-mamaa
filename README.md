@@ -50,7 +50,13 @@ AI_REASONING_EFFORT=default          # leave empty for models without reasoning 
 AI_STREAM=true
 ```
 
-The **AI tutor** (a drawer on every lesson and a tab on every coding problem) answers questions grounded in that page's content: explain simpler, worked example, quiz me, how interviewers ask it, explain a selected passage; and for problems a hint, a code review, why a run failed, or complexity. On unsolved problems it is told never to give the full solution. It is capped by `AI_TUTOR_MAX_TOKENS` (default 1200 per reply), sends at most the last 6 messages of history, and allows `AI_TUTOR_DAILY_LIMIT` questions per learner per day (default 40). Without a key it falls back to answers built from the lesson or the problem's hints.
+The **AI tutor** (a drawer on every lesson and a tab on every coding problem) answers questions grounded in that page's content: explain simpler, worked example, quiz me, how interviewers ask it, explain a selected passage; and for problems a hint, a code review, why a run failed, or complexity. On unsolved problems it is told never to give the full solution. It is capped by `AI_TUTOR_MAX_TOKENS` (default 1200 per reply), sends at most the last 6 messages of history, and allows `AI_TUTOR_DAILY_LIMIT` questions per learner per day (default 15). Without a key it falls back to answers built from the lesson or the problem's hints.
+
+**Free-tier rate limits.** When the provider answers 429, the app stops calling it for the `Retry-After` time (or `AI_COOLDOWN_SECONDS`, default 30) and every live feature falls back on its own: the tutor says it is busy and answers from the material, grading uses the offline keyword grader, and mock interviews use scripted turns.
+
+**AI content drafting** (admin only). In the lesson studio, *Draft with AI* writes a full lesson for the skill (intuition, mechanics, a worked example, common mistakes, the interview angle, quick checks), then a second strict pass reviews it and lists anything to fix. The result is only a draft: nothing reaches learners until an admin publishes it. On a skill's page, *Suggest questions* drafts multiple-choice questions that are added one at a time with *Add*. Admins get `AI_CONTENT_DAILY_LIMIT` calls a day (default 30); `AI_CONTENT_MAX_TOKENS` (default 4000) caps a lesson.
+
+To fill thin lessons in bulk, run `php artisan content:draft-lessons` (or `--skill=slug` for specific ones, `--dry-run` to preview). Each lesson is drafted, reviewed, revised once if needed, and saved as a draft marked *AI draft* in Admin > Content, with any remaining reviewer notes attached. It pauses between lessons (`--pause`, default 20 s), waits out rate limits, never overwrites a draft in progress, and can simply be re-run to carry on after an interruption.
 
 Replies are streamed, and any `<think>…</think>` reasoning the model emits is removed before the text is used.
 

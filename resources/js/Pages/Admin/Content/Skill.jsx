@@ -1,4 +1,5 @@
 import AdminShell from '@/Components/Admin/AdminShell';
+import { send } from '@/Components/Content/api';
 import Markdown from '@/Components/Content/Markdown';
 import { Badge, Card, DIFFICULTY } from '@/Components/Learning/ui';
 import Modal from '@/Components/Modal';
@@ -135,6 +136,74 @@ function QuestionForm({ skill, question, type, onDone }) {
     );
 }
 
+function Suggestions({ skill }) {
+    const [state, setState] = useState({ busy: false, error: null, items: [], count: 5, guidance: '' });
+    const [adding, setAdding] = useState(null);
+
+    const suggest = async () => {
+        setState((s) => ({ ...s, busy: true, error: null }));
+        try {
+            const res = await send(route('admin.content.skills.ai-questions', skill.id), 'POST', { count: state.count, guidance: state.guidance || null });
+            setState((s) => ({ ...s, busy: false, items: res.questions.map((q, i) => ({ ...q, key: `${Date.now()}-${i}` })) }));
+        } catch (e) {
+            setState((s) => ({ ...s, busy: false, error: e.message }));
+        }
+    };
+    const drop = (key) => setState((s) => ({ ...s, items: s.items.filter((q) => q.key !== key) }));
+    const add = (q) => {
+        setAdding(q.key);
+        router.post(route('admin.content.questions.store', skill.id), {
+            type: 'mcq', difficulty: q.difficulty, prompt: q.prompt, options: q.options, answer_index: q.answer_index, explanation: q.explanation, rubric: [],
+        }, { preserveScroll: true, preserveState: true, onSuccess: () => drop(q.key), onFinish: () => setAdding(null) });
+    };
+
+    return (
+        <Card className="border-violet-200 dark:border-violet-400/30">
+            <div className="flex flex-wrap items-center gap-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">✦</span>
+                <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-gray-900">Suggest questions with AI</div>
+                    <p className="text-sm text-gray-500">Drafts multiple-choice questions from this skill's lesson, avoiding ones already in the bank. Nothing is added until you click Add.</p>
+                </div>
+                <select value={state.count} onChange={(e) => setState({ ...state, count: Number(e.target.value) })} className="rounded-md border-gray-300 text-sm">
+                    {[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} questions</option>)}
+                </select>
+                <button onClick={suggest} disabled={state.busy} className="rounded-md bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-60">
+                    {state.busy ? 'Thinking… (about 20 s)' : state.items.length ? 'Suggest more' : 'Suggest'}
+                </button>
+            </div>
+            <input value={state.guidance} onChange={(e) => setState({ ...state, guidance: e.target.value })} placeholder="Optional focus, e.g. 'trade-offs at serving time, hard questions only'" className={`${input} mt-3`} />
+            {state.error && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">{state.error}</p>}
+            {state.items.length > 0 && (
+                <ul className="mt-4 space-y-3">
+                    {state.items.map((q) => (
+                        <li key={q.key} className="rounded-lg border border-gray-200 p-4">
+                            <div className="flex items-start gap-3">
+                                <Badge tone={DIFF_TONE[q.difficulty]}>{DIFFICULTY[q.difficulty]}</Badge>
+                                <div className="min-w-0 flex-1">
+                                    <Markdown className="prose-sm">{q.prompt}</Markdown>
+                                    <ol className="mt-1 space-y-0.5 text-sm">
+                                        {q.options.map((o, j) => (
+                                            <li key={j} className={j === q.answer_index ? 'font-medium text-emerald-700' : 'text-gray-600'}>
+                                                {String.fromCharCode(65 + j)}. {o} {j === q.answer_index && '✓'}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    {q.explanation && <p className="mt-2 text-xs text-gray-500">{q.explanation}</p>}
+                                </div>
+                                <div className="flex shrink-0 gap-2 text-sm">
+                                    <button onClick={() => drop(q.key)} className="rounded-md px-2 py-1 text-gray-500 hover:bg-gray-100">Dismiss</button>
+                                    <button onClick={() => add(q)} disabled={adding === q.key} className="rounded-md bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 disabled:opacity-60">Add</button>
+                                </div>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Card>
+    );
+}
+
 export default function Skill({ skill, questions, tracks, roles }) {
     const [modal, setModal] = useState(null);
     const [tab, setTab] = useState('mcq');
@@ -198,6 +267,8 @@ export default function Skill({ skill, questions, tracks, roles }) {
                     ))}
                 </ul>
             </Card>
+
+            <Suggestions skill={skill} />
 
             <SkillSettings skill={skill} tracks={tracks} roles={roles} />
 

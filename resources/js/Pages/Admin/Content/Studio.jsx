@@ -39,10 +39,13 @@ function StudioBody({ lesson, working, revisions, languages }) {
     const [history, setHistory] = useState(false);
     const [drag, setDrag] = useState(null);
     const [publishing, setPublishing] = useState(false);
+    const [source, setSource] = useState(working.source);
+    const [notes, setNotes] = useState(working.review_notes ?? []);
+    const [ai, setAi] = useState({ open: false, busy: null, error: null, guidance: '', mode: working.blocks.length ? 'append' : 'replace' });
     const dirty = useRef(false);
     const previewRef = useRef(null);
 
-    const payload = useMemo(() => ({ title, minutes: Number(minutes) || 1, blocks }), [title, minutes, blocks]);
+    const payload = useMemo(() => ({ title, minutes: Number(minutes) || 1, blocks, source: source ?? null, review_notes: notes }), [title, minutes, blocks, source, notes]);
 
     const touch = () => {
         dirty.current = true;
@@ -123,6 +126,38 @@ function StudioBody({ lesson, working, revisions, languages }) {
         setDrag(null);
     };
 
+    const review = async (t = title, b = blocks) => {
+        setAi((a) => ({ ...a, busy: 'review', error: null }));
+        try {
+            const res = await send(route('admin.content.lessons.ai-review', lesson.id), 'POST', { title: t || 'Untitled', blocks: b });
+            setNotes(res.issues);
+            touch();
+            setAi((a) => ({ ...a, busy: null }));
+        } catch (e) {
+            setAi((a) => ({ ...a, busy: null, error: e.message }));
+        }
+    };
+    const draftWithAi = async () => {
+        setAi((a) => ({ ...a, busy: 'draft', error: null }));
+        try {
+            const res = await send(route('admin.content.lessons.ai-draft', lesson.id), 'POST', { guidance: ai.guidance || null });
+            const replace = ai.mode === 'replace' || blocks.length === 0;
+            const nextBlocks = replace ? res.blocks : [...blocks, ...res.blocks];
+            const nextTitle = replace ? res.title : title;
+            if (replace) setTitle(res.title);
+            setBlocks(nextBlocks);
+            setMinutes(estimateMinutes(nextBlocks));
+            setSource('ai');
+            setNotes([]);
+            touch();
+            setAi((a) => ({ ...a, open: false, busy: null, guidance: '' }));
+            review(nextTitle, nextBlocks);
+        } catch (e) {
+            setAi((a) => ({ ...a, busy: null, error: e.message }));
+        }
+    };
+    const resolveNote = (i) => { setNotes(notes.filter((_, j) => j !== i)); touch(); };
+
     const publish = () => {
         setPublishing(true);
         dirty.current = false;
@@ -163,6 +198,7 @@ function StudioBody({ lesson, working, revisions, languages }) {
                                 <button key={k} type="button" onClick={() => setView(k)} className={`rounded-md px-3 py-1 ${view === k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}>{l}</button>
                             ))}
                         </div>
+                        <button type="button" onClick={() => setAi((a) => ({ ...a, open: !a.open, error: null }))} className="rounded-md border border-violet-200 bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100 dark:border-violet-400/30 dark:bg-violet-500/10 dark:text-violet-200">✦ Draft with AI</button>
                         <button type="button" onClick={() => setHistory(!history)} className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">History ({revisions.length})</button>
                         {(status === 'changes' || status === 'draft') && (
                             <button type="button" onClick={discard} className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">Discard draft</button>
@@ -188,6 +224,72 @@ function StudioBody({ lesson, working, revisions, languages }) {
                     <div className="mb-4 rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">
                         <div className="font-semibold">Fix these before publishing:</div>
                         <ul className="ml-5 mt-1 list-disc">{publishErrors.map((e) => <li key={e}>{e}</li>)}</ul>
+                    </div>
+                )}
+
+                {ai.open && (
+                    <div className="mb-4 rounded-xl border border-violet-200 bg-white p-5 shadow-sm dark:border-violet-400/30">
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">✦</span>
+                            <div className="min-w-0 flex-1">
+                                <div className="font-semibold text-gray-900">Draft this lesson with AI</div>
+                                <p className="mt-0.5 text-sm text-gray-500">
+                                    Writes a full lesson for <span className="font-medium text-gray-700">{lesson.skill.name}</span>: intuition, how it works, a worked example, common mistakes, the interview angle and quick checks.
+                                    A second AI pass then checks it for errors. It is saved as a draft; learners see nothing until you publish.
+                                </p>
+                                <textarea
+                                    value={ai.guidance}
+                                    onChange={(e) => setAi({ ...ai, guidance: e.target.value })}
+                                    rows={3}
+                                    placeholder="Optional notes, e.g. 'Focus on LoRA vs full fine-tuning, include the memory maths, aim at senior candidates.'"
+                                    className="mt-3 w-full rounded-md border-gray-300 text-sm"
+                                />
+                                <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+                                    {blocks.length > 0 && (
+                                        <div className="flex gap-4 text-gray-700">
+                                            <label className="flex items-center gap-1.5"><input type="radio" checked={ai.mode === 'append'} onChange={() => setAi({ ...ai, mode: 'append' })} /> Add below the current content</label>
+                                            <label className="flex items-center gap-1.5"><input type="radio" checked={ai.mode === 'replace'} onChange={() => setAi({ ...ai, mode: 'replace' })} /> Replace it (the published version stays in History)</label>
+                                        </div>
+                                    )}
+                                    <div className="ml-auto flex items-center gap-2">
+                                        <button type="button" onClick={() => setAi({ ...ai, open: false })} className="rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-100">Cancel</button>
+                                        <button type="button" onClick={draftWithAi} disabled={ai.busy !== null} className="rounded-md bg-violet-600 px-4 py-1.5 font-semibold text-white hover:bg-violet-500 disabled:opacity-60">
+                                            {ai.busy === 'draft' ? 'Drafting… (about 30 s)' : 'Write the draft'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+                {ai.error && <div className="mb-4 rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">AI: {ai.error}</div>}
+                {(source === 'ai' || notes.length > 0 || ai.busy === 'review') && (
+                    <div className="mb-4 rounded-xl border border-violet-200 bg-violet-50/60 p-4 text-sm dark:border-violet-400/30 dark:bg-violet-500/10">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-semibold text-violet-900 dark:text-violet-100">
+                                {ai.busy === 'review' ? 'AI review in progress…' : notes.length ? `AI review: ${notes.length} thing${notes.length > 1 ? 's' : ''} to check` : 'Drafted by AI'}
+                            </span>
+                            {!ai.busy && notes.length === 0 && <span className="text-violet-800/80 dark:text-violet-200/80">The reviewer found no errors. Still check facts, numbers and quiz answers before you publish.</span>}
+                            <div className="ml-auto flex gap-2">
+                                <button type="button" disabled={ai.busy !== null} onClick={() => review()} className="rounded-md border border-violet-200 bg-white px-3 py-1 text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-400/30 dark:bg-transparent dark:text-violet-200">Check again</button>
+                                <button type="button" onClick={() => { setNotes([]); setSource(null); touch(); }} className="rounded-md px-3 py-1 text-violet-700 hover:bg-violet-100 dark:text-violet-200">Mark reviewed</button>
+                            </div>
+                        </div>
+                        {notes.length > 0 && (
+                            <ol className="mt-3 space-y-2">
+                                {notes.map((n, i) => (
+                                    <li key={i} className="flex gap-3 rounded-lg bg-white p-3 dark:bg-white/5">
+                                        <span className="mt-0.5 text-xs font-semibold text-violet-600">{i + 1}</span>
+                                        <div className="min-w-0 flex-1 space-y-1">
+                                            {n.quote && <div className="truncate text-xs italic text-gray-500">“{n.quote}”</div>}
+                                            <div className="text-gray-900">{n.problem}</div>
+                                            {n.fix && <div className="text-emerald-700 dark:text-emerald-300">Fix: {n.fix}</div>}
+                                        </div>
+                                        <button type="button" onClick={() => resolveNote(i)} className="self-start text-xs text-gray-500 hover:text-gray-900">Done</button>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
                     </div>
                 )}
 

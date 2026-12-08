@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Content;
 
+use App\Console\Commands\DraftLessons;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Track;
@@ -38,6 +39,8 @@ class OverviewController extends Controller
                     'status' => $s->lesson->status(),
                     'blocks' => count($s->lesson->draft['blocks'] ?? $s->lesson->blocks ?? []),
                     'minutes' => $s->lesson->minutes,
+                    'words' => DraftLessons::words($s->lesson),
+                    'ai_draft' => ($s->lesson->draft['source'] ?? null) === 'ai',
                     'edited' => ($s->lesson->draft_updated_at ?? $s->lesson->updated_at)?->toIso8601String(),
                 ] : null,
             ])->values(),
@@ -55,7 +58,10 @@ class OverviewController extends Controller
                 'drafts' => $skills->filter(fn ($s) => in_array($s['lesson']['status'] ?? null, ['draft', 'changes'], true))->count(),
                 'questions' => $skills->sum(fn ($s) => $s['mcq'] + $s['explain']),
                 'thin' => $skills->filter(fn ($s) => $s['mcq'] < config('learning.content.min_mcq', 5))->count(),
+                'short' => $skills->filter(fn ($s) => ($s['lesson']['words'] ?? 0) < config('learning.content.min_words', 500))->count(),
+                'ai_drafts' => $skills->filter(fn ($s) => $s['lesson']['ai_draft'] ?? false)->count(),
             ],
+            'minWords' => (int) config('learning.content.min_words', 500),
             'minMcq' => (int) config('learning.content.min_mcq', 5),
         ]);
     }
