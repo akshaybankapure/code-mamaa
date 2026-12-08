@@ -134,8 +134,9 @@ class DraftLessons extends Command
                 $notes = [];
                 if (! $this->option('no-review')) {
                     $notes = $this->review($drafter, $skill, $draft);
-                    if ($notes && ! self::unreviewed($notes)) {
-                        $this->line('  review found '.count($notes).' issue(s); revising');
+                    // Revise while the reviewer still finds real errors, at most twice.
+                    for ($round = 0; $round < 2 && self::major($notes) && ! self::unreviewed($notes); $round++) {
+                        $this->line('  review found '.count(self::major($notes)).' major and '.(count($notes) - count(self::major($notes))).' minor issue(s); revising');
                         $draft = $drafter->reviseLesson($skill, $draft['title'], $draft['blocks'], $notes);
                         $notes = $this->review($drafter, $skill, $draft);
                     }
@@ -177,7 +178,7 @@ class DraftLessons extends Command
                     $flagged++;
                     $this->line("  left as a draft: {$why}");
                 } else {
-                    $this->publish($lesson);
+                    $this->publish($lesson, $notes);
                     $published++;
                     $this->line('  <info>published</info> ('.self::words($lesson).' words)');
                 }
@@ -204,6 +205,12 @@ class DraftLessons extends Command
 
             return [['quote' => '', 'problem' => Str::limit('The automatic review could not be completed: '.$e->getMessage(), 500), 'fix' => 'Review this lesson by hand before publishing.', 'unreviewed' => true]];
         }
+    }
+
+    /** Notes that would teach something wrong; only these keep a draft from going live. */
+    private static function major(array $notes): array
+    {
+        return array_values(array_filter($notes, fn ($n) => ($n['severity'] ?? 'major') !== 'minor'));
     }
 
     private static function unreviewed(array $notes): bool
@@ -269,8 +276,8 @@ class DraftLessons extends Command
         if ($this->option('no-review')) {
             return 'it was not reviewed';
         }
-        if ($notes) {
-            return count($notes).' review note(s) to check';
+        if ($major = self::major($notes)) {
+            return count($major).' review note(s) to check';
         }
         if ($problems = LessonBlocks::publishProblems($draft['blocks'])) {
             return $problems[0];
@@ -284,7 +291,7 @@ class DraftLessons extends Command
         return null;
     }
 
-    private function publish(Lesson $lesson): void
+    private function publish(Lesson $lesson, array $minorNotes = []): void
     {
         $draft = $lesson->draft;
         DB::transaction(function () use ($lesson, $draft) {
@@ -305,7 +312,8 @@ class DraftLessons extends Command
                 'created_at' => now(),
             ]);
         });
-        AdminAction::record('content.lesson_published', $lesson, ['skill' => $lesson->skill->slug, 'blocks' => count($draft['blocks']), 'via' => 'command', 'source' => 'ai']);
+        // Minor suggestions are kept in the log, since the published lesson has no draft to hold them.
+        AdminAction::record('content.lesson_published', $lesson, ['skill' => $lesson->skill->slug, 'blocks' => count($draft['blocks']), 'via' => 'command', 'source' => 'ai', 'minor_notes' => $minorNotes ?: null]);
     }
 
     public static function words(?Lesson $lesson): int
