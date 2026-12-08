@@ -6,6 +6,7 @@ use App\Models\DsaProblem;
 use App\Models\Lesson;
 use App\Models\Skill;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiRateLimited;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -96,6 +97,8 @@ class Tutor
             $reply = trim($this->ai->chat($messages, null, (int) config('ai.tutor.max_tokens', 1200)));
 
             return $reply !== '' ? ['reply' => $reply, 'offline' => false] : ['reply' => $offline(), 'offline' => true];
+        } catch (AiRateLimited) {
+            return ['reply' => "The AI tutor is busy right now, so here is a quick answer from the material instead. Try again in a minute.\n\n".$offline(), 'offline' => true];
         } catch (Throwable $e) {
             report($e);
 

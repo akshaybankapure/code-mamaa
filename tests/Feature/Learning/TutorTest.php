@@ -88,6 +88,23 @@ class TutorTest extends TestCase
 
         $this->fakeAi(fail: true);
         $this->actingAs($user)->postJson('/tutor/lessons/bias-variance', ['mode' => 'example'])->assertOk()->assertJsonPath('offline', true);
+
+        // A free-tier rate limit gets a friendly "busy" answer, not an error.
+        $this->app->instance(AiClient::class, new class implements AiClient
+        {
+            public function enabled(): bool
+            {
+                return true;
+            }
+
+            public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
+            {
+                throw new \App\Services\Ai\AiRateLimited(30);
+            }
+        });
+        $reply = $this->actingAs($user)->postJson('/tutor/lessons/bias-variance', ['mode' => 'example'])
+            ->assertOk()->assertJsonPath('offline', true)->json('reply');
+        $this->assertStringStartsWith('The AI tutor is busy right now', $reply);
     }
 
     public function test_validation_and_daily_quota(): void

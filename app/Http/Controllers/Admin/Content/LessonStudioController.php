@@ -36,6 +36,8 @@ class LessonStudioController extends Controller
                 'title' => $working['title'] ?? $lesson->title,
                 'minutes' => (int) ($working['minutes'] ?? $lesson->minutes),
                 'blocks' => $working['blocks'] ?? [],
+                'source' => $working['source'] ?? null,
+                'review_notes' => $working['review_notes'] ?? [],
             ],
             'revisions' => $lesson->revisions()->with('user:id,name')->limit(30)->get()->map(fn (LessonRevision $r) => [
                 'id' => $r->id,
@@ -51,7 +53,7 @@ class LessonStudioController extends Controller
     /** Autosave target: stores the working copy without touching what learners see. */
     public function saveDraft(Request $request, Lesson $lesson): JsonResponse
     {
-        $draft = $this->validatedDraft($request);
+        $draft = $this->validatedDraft($request) + $this->draftNotes($request, $lesson);
         $lesson->forceFill(['draft' => $draft, 'draft_updated_at' => now()])->save();
 
         return response()->json([
@@ -136,6 +138,28 @@ class LessonStudioController extends Controller
             'Cache-Control' => 'public, max-age=31536000, immutable',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * Where the draft came from and the AI reviewer's open notes. Kept across autosaves until the
+     * editor sends new values (an AI draft, a fresh review, or dismissing the notes).
+     */
+    private function draftNotes(Request $request, Lesson $lesson): array
+    {
+        $data = $request->validate([
+            'source' => ['nullable', 'in:ai'],
+            'review_notes' => ['nullable', 'array', 'max:8'],
+            'review_notes.*.quote' => ['nullable', 'string', 'max:300'],
+            'review_notes.*.problem' => ['required', 'string', 'max:600'],
+            'review_notes.*.fix' => ['nullable', 'string', 'max:600'],
+        ]);
+        $previous = $lesson->draft ?? [];
+        $source = $request->has('source') ? ($data['source'] ?? null) : ($previous['source'] ?? null);
+        $notes = $request->has('review_notes')
+            ? collect($data['review_notes'] ?? [])->map(fn ($n) => ['quote' => (string) ($n['quote'] ?? ''), 'problem' => $n['problem'], 'fix' => (string) ($n['fix'] ?? '')])->values()->all()
+            : ($previous['review_notes'] ?? []);
+
+        return array_filter(['source' => $source, 'review_notes' => $notes]);
     }
 
     private function validatedDraft(Request $request): array

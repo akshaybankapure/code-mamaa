@@ -93,6 +93,9 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::post('/content/lessons/{lesson}/publish', [Admin\Content\LessonStudioController::class, 'publish'])->name('content.lessons.publish');
         Route::delete('/content/lessons/{lesson}/draft', [Admin\Content\LessonStudioController::class, 'discard'])->name('content.lessons.discard');
         Route::post('/content/lessons/{lesson}/revisions/{revision}/restore', [Admin\Content\LessonStudioController::class, 'restore'])->name('content.lessons.restore');
+        Route::post('/content/lessons/{lesson}/ai-draft', [Admin\Content\AiDraftController::class, 'lesson'])->middleware('throttle:10,1')->name('content.lessons.ai-draft');
+        Route::post('/content/lessons/{lesson}/ai-review', [Admin\Content\AiDraftController::class, 'review'])->middleware('throttle:10,1')->name('content.lessons.ai-review');
+        Route::post('/content/skills/{skill}/ai-questions', [Admin\Content\AiDraftController::class, 'questions'])->middleware('throttle:10,1')->name('content.skills.ai-questions');
         Route::post('/content/uploads', [Admin\Content\LessonStudioController::class, 'upload'])->middleware('throttle:30,1')->name('content.uploads');
 
         Route::get('/dsa', [Admin\DsaProblemController::class, 'index'])->name('dsa.index');
