@@ -23,7 +23,7 @@ class Generator
     /** @var array<string, array<string, true>> shingles of existing pages, for the duplicate check */
     private array $shingles = [];
 
-    public function __construct(private ThrottledClient $ai, private Library $library, private ?Closure $log = null) {}
+    public function __construct(private ThrottledClient $ai, private Library $library, private ?Closure $log = null, private ?string $reviewReasoning = null) {}
 
     /**
      * @param  array{section: string, slug: string, title: string, track?: string, angle?: string, related?: list<string>}  $topic
@@ -170,7 +170,7 @@ class Generator
      */
     private function reviewAndFix(array $topic, array $sectionConfig, string $body): array
     {
-        $reply = trim($this->ai->chat(Prompts::reviewAndFix($topic['title'], $body), 0.1, self::DRAFT_TOKENS));
+        $reply = trim($this->ai->chat(Prompts::reviewAndFix($topic['title'], $body), 0.1, self::DRAFT_TOKENS + 2000, $this->reviewReasoning));
         // Some models think out loud before answering: read from the last VERDICT line on.
         if (preg_match_all('/^VERDICT:/mi', $reply, $all, PREG_OFFSET_CAPTURE) && $all[0]) {
             $reply = substr($reply, end($all[0])[1]);

@@ -122,7 +122,7 @@ jobs:
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
-            --limit="$BATCH" --model="$LIBRARY_AI_MODEL" --reasoning="$LIBRARY_REASONING" --token-budget="$TOKEN_BUDGET" --max-minutes=150 --quiet-on-quota
+            --limit="$BATCH" --model="$LIBRARY_AI_MODEL" --reasoning="$LIBRARY_REASONING" --review-reasoning="${{ vars.LIBRARY_REVIEW_REASONING || 'medium' }}" --token-budget="$TOKEN_BUDGET" --max-minutes=150 --quiet-on-quota
 
       - name: Build to check every page renders
         run: php artisan library:build

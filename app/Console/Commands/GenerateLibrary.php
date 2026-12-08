@@ -30,6 +30,7 @@ class GenerateLibrary extends Command
         {--force : Regenerate pages that already have a file}
         {--model= : Use this model instead of AI_MODEL}
         {--reasoning= : reasoning_effort to send (empty uses AI_REASONING_EFFORT; "none" saves tokens on models that support it)}
+        {--review-reasoning= : reasoning_effort for the review step only (e.g. medium, for more careful fact checks)}
         {--quiet-on-quota : Exit successfully when stopped by the provider rate limit, for scheduled runs}';
 
     protected $description = 'Generate free library pages from the topic list with the configured AI provider';
@@ -61,7 +62,7 @@ class GenerateLibrary extends Command
         }
         $this->info("{$queue->count()} topic(s) without a page; writing up to {$todo->count()} with {$client->model()}.");
 
-        $generator = new Generator($client, $library, fn ($line) => $this->line($line));
+        $generator = new Generator($client, $library, fn ($line) => $this->line($line), $this->option('review-reasoning') ?: null);
         $started = microtime(true);
         $deadline = $started + 60 * (int) $this->option('max-minutes');
         $written = $flagged = $failed = 0;

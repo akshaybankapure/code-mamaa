@@ -75,7 +75,7 @@ class ThrottledClient
     /**
      * @param  array<int, array{role: string, content: string}>  $messages
      */
-    public function chat(array $messages, float $temperature, int $maxTokens): string
+    public function chat(array $messages, float $temperature, int $maxTokens, ?string $reasoningEffort = null): string
     {
         $estimate = (int) (mb_strlen(implode("\n", array_column($messages, 'content'))) / 3.5) + (int) ($maxTokens * 0.6);
 
@@ -89,7 +89,7 @@ class ThrottledClient
                         'messages' => $messages,
                         'temperature' => $temperature,
                         'max_completion_tokens' => $maxTokens,
-                        'reasoning_effort' => $this->reasoningEffort ?: null,
+                        'reasoning_effort' => ($reasoningEffort ?: $this->reasoningEffort) ?: null,
                         'stream' => false,
                     ], fn ($v) => $v !== null));
             } catch (ConnectionException $e) {
