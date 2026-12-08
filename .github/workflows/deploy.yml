@@ -7,7 +7,10 @@ name: Deploy
 #   DEPLOY_USER   SSH username, e.g. u123456789
 #   DEPLOY_KEY    private SSH key; add its public half in hPanel > SSH Access > SSH keys
 #   DEPLOY_PATH   app folder outside the web root, e.g. /home/u123456789/domains/codemamaa.com/app
-# The .env file lives only on the server in DEPLOY_PATH and is never uploaded.
+#   APP_ENV_FILE  optional: full production .env, written to DEPLOY_PATH/.env only when that file is missing
+# After the first deploy the .env file lives only on the server and is edited there.
+# On the first successful deploy the old web root (public_html next to DEPLOY_PATH) is moved to
+# public_html_backup_<timestamp> and public_html becomes a link to DEPLOY_PATH/public.
 
 on:
   workflow_dispatch:
@@ -71,6 +74,15 @@ jobs:
             --exclude='/.env' --exclude='/storage/' --exclude='/public/storage' \
             ./ "$SSH_TARGET:$APP_PATH/"
 
+      - name: Write .env on first deploy
+        env:
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: |
+          if [ -n "$APP_ENV_FILE" ]; then
+            printf '%s\n' "$APP_ENV_FILE" | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+              "cd '$APP_PATH' && if [ ! -f .env ]; then umask 077; cat > .env; echo 'Wrote .env'; else cat > /dev/null; echo '.env already there, left unchanged'; fi"
+          fi
+
       - name: Migrate, cache and go live
         run: |
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
@@ -89,5 +101,13 @@ jobs:
           php artisan config:cache
           php artisan route:cache
           php artisan view:cache
+          # First deploy: keep the old site as a backup and serve the app's public/ folder.
+          WEB_ROOT="$(dirname "$APP_PATH")/public_html"
+          if [ -d "$WEB_ROOT" ] && [ ! -L "$WEB_ROOT" ]; then
+            BACKUP="${WEB_ROOT}_backup_$(date +%Y%m%d%H%M%S)"
+            mv "$WEB_ROOT" "$BACKUP"
+            ln -s "$APP_PATH/public" "$WEB_ROOT"
+            echo "Old web root moved to $BACKUP"
+          fi
           php artisan up
           REMOTE
