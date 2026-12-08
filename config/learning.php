@@ -27,6 +27,12 @@ return [
         'sql-data' => ['ml_engineer' => 1, 'ai_engineer' => 1, 'data_scientist' => 5],
     ],
 
+    // Streaks, heatmap and daily goal. Days are counted in this timezone (most learners are in India).
+    'activity' => [
+        'timezone' => env('ACTIVITY_TIMEZONE', 'Asia/Kolkata'),
+        'daily_goal' => (int) env('ACTIVITY_DAILY_GOAL', 5),
+    ],
+
     // Content studio: skills with fewer multiple-choice questions than this are flagged as thin.
     'content' => [
         'min_mcq' => 5,
