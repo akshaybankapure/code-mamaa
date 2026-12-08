@@ -37,7 +37,7 @@ npm install
 cp .env.example .env
 php artisan key:generate
 # set DB_* in .env, then:
-php artisan migrate --seed      # content + a local demo user (test@example.com / password)
+php artisan migrate --seed      # content, plans, demo learner test@example.com and admin admin@example.com (password: password)
 npm run build                   # or `npm run dev` while developing
 php artisan serve
 ```
@@ -55,10 +55,40 @@ vendor/bin/phpunit -c phpunit.mysql.xml                # against a MySQL "testin
 2. Upload the project, run `composer install --no-dev --optimize-autoloader`.
 3. Point the domain's document root at `public/` (or a subdomain folder whose `index.php` points to it).
 4. Set `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `MAIL_*`, `AI_*`.
-5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force`
+5. `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force && php artisan db:seed --class=PlanSeeder --force`
 6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
+7. Register your own account in the app, then `php artisan app:make-admin you@yourdomain.com`.
+8. Optional cron (hPanel > Cron Jobs): `* * * * * php /path/to/artisan schedule:run` prunes old login events daily.
 
 Sessions, cache and queue use the database driver, so no Redis is needed.
+
+## Payments and free trial
+
+- New accounts get a free trial (`BILLING_TRIAL_DAYS`, default 7). When it ends, learning pages redirect to **Plan and billing**.
+- Plans are one-time purchases that add access days (no auto-renewal, so no recurring-billing webhooks to babysit). Buying again stacks the days on top of current access. Plans and prices are edited in **Admin > Plans**.
+- Gateway is set with `BILLING_GATEWAY`:
+  - `razorpay`: Standard Checkout. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and a webhook to `https://your-domain/webhooks/razorpay` (events `payment.captured`, `order.paid`) with `RAZORPAY_WEBHOOK_SECRET`.
+  - `stripe`: Stripe Checkout. Set `STRIPE_SECRET`, and a webhook to `https://your-domain/webhooks/stripe` (event `checkout.session.completed`) with `STRIPE_WEBHOOK_SECRET`.
+  - `fake`: completes instantly for local testing. Refused when `APP_ENV=production`.
+- Payments are confirmed twice, by the browser return (signature or session check) and by the webhook; fulfilment is idempotent.
+- `BILLING_ENFORCE=false` gives everyone full access (handy before payments go live).
+
+## Admin
+
+Open **Admin** in the top bar (staff only). Roles: `learner`, `support` (view everything, suspend learners, review security events) and `admin` (also change roles, grant access, edit plans and lessons).
+
+- **Analytics**: users, active learners, paying users, trial-to-paid conversion, revenue, MRR estimate, daily sign-ups / practice / revenue, funnel, role and country mix. Cached for 10 minutes.
+- **Users**: search by name, email or IP; filter by access and role. Per user: profile, access, learning stats, payments, sign-in history, suspend / lift, change role, grant days.
+- **Payments**, **Plans**, **Content** (edit lessons), **Audit log** (every staff action with actor and IP).
+- **Security**: every sign-in, failed sign-in and blocked attempt with IP, country and network. Flags: first sign-in from a new country, country change within a few hours, many IPs on one account (sharing), many accounts on one IP, failed-login bursts, datacenter / VPN networks, Tor. Mark reviewed or block an IP (optionally for N days).
+
+### Geo lookup
+
+Lookups happen only on sign-in, sign-up and checkout, and are cached per IP, so normal page views cost nothing.
+
+- `GEOIP_DRIVER=ipinfo` with a free [IPinfo Lite](https://ipinfo.io/lite) token in `GEOIP_TOKEN` (country and network).
+- `GEOIP_DRIVER=header` behind a CDN that adds a country header (`GEOIP_HEADER`, default `CF-IPCountry`).
+- `SECURITY_BLOCKED_COUNTRIES=XX,YY` refuses sign-in and sign-up from those countries.
 
 ## Content
 
@@ -66,7 +96,7 @@ Starter curriculum lives in `database/seeders/content/*.php`: 8 tracks, 24 skill
 
 ## Not built yet
 
-- Payments and free trial
-- Content admin screens (content is edited in the seed files for now)
+- Auto-renewing subscriptions, refunds from the admin (refund in the gateway dashboard for now), GST invoices
+- Question editing in the admin (lessons are editable; questions are still in the seed files)
 - In-browser code execution labs, voice mock interviews, resume / job description upload
 - Spaced-repetition cards

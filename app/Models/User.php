@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'target_role', 'seniority', 'interview_date', 'hours_per_week', 'onboarded_at'])]
+#[Fillable(['name', 'email', 'password', 'target_role', 'seniority', 'interview_date', 'hours_per_week', 'onboarded_at', 'trial_ends_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,7 +30,64 @@ class User extends Authenticatable
             'password' => 'hashed',
             'interview_date' => 'date',
             'onboarded_at' => 'datetime',
+            'trial_ends_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
+    }
+
+    public const ROLES = ['learner' => 'Learner', 'support' => 'Support', 'admin' => 'Admin'];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /** Staff can open the admin area; only admins can change roles, plans and content. */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'support'], true);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    public function onTrial(): bool
+    {
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
+    }
+
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->active()->with('plan')->orderByDesc('ends_at')->first();
+    }
+
+    /** Whether the learner can use paid features right now. */
+    public function hasAccess(): bool
+    {
+        if (! config('billing.enforce') || $this->isStaff()) {
+            return true;
+        }
+
+        return $this->onTrial() || $this->subscriptions()->active()->exists();
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function loginEvents(): HasMany
+    {
+        return $this->hasMany(LoginEvent::class);
     }
 
     public function isOnboarded(): bool

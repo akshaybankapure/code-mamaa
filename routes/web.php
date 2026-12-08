@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\MockInterviewController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -29,7 +32,51 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'verified', EnsureOnboarded::class])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
+    Route::get('/billing/return/{payment}', [BillingController::class, 'return'])->name('billing.return');
+    Route::post('/billing/confirm/{payment}', [BillingController::class, 'confirm'])->middleware('throttle:20,1')->name('billing.confirm');
+});
+
+Route::post('/webhooks/{gateway}', WebhookController::class)
+    ->whereIn('gateway', ['razorpay', 'stripe'])
+    ->middleware('throttle:120,1')
+    ->name('webhooks');
+
+Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', Admin\AnalyticsController::class)->name('dashboard');
+
+    Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
+    Route::post('/users/{user}/suspend', [Admin\UserController::class, 'suspend'])->name('users.suspend');
+    Route::post('/users/{user}/unsuspend', [Admin\UserController::class, 'unsuspend'])->name('users.unsuspend');
+
+    Route::get('/payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
+
+    Route::get('/security', [Admin\SecurityController::class, 'index'])->name('security.index');
+    Route::post('/security/events/{event}/review', [Admin\SecurityController::class, 'review'])->name('security.review');
+    Route::post('/security/blocks', [Admin\SecurityController::class, 'block'])->name('security.block');
+    Route::delete('/security/blocks/{block}', [Admin\SecurityController::class, 'unblock'])->name('security.unblock');
+
+    Route::get('/audit', Admin\AuditController::class)->name('audit');
+
+    // Full admins only.
+    Route::middleware('staff:admin')->group(function () {
+        Route::patch('/users/{user}/role', [Admin\UserController::class, 'role'])->name('users.role');
+        Route::post('/users/{user}/grant', [Admin\UserController::class, 'grant'])->name('users.grant');
+
+        Route::get('/plans', [Admin\PlanController::class, 'index'])->name('plans.index');
+        Route::post('/plans', [Admin\PlanController::class, 'store'])->name('plans.store');
+        Route::patch('/plans/{plan}', [Admin\PlanController::class, 'update'])->name('plans.update');
+
+        Route::get('/content', [Admin\ContentController::class, 'index'])->name('content.index');
+        Route::get('/content/lessons/{lesson}', [Admin\ContentController::class, 'edit'])->name('content.edit');
+        Route::patch('/content/lessons/{lesson}', [Admin\ContentController::class, 'update'])->name('content.update');
+    });
+});
+
+Route::middleware(['auth', 'verified', EnsureOnboarded::class, 'access'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('/assessment', [AssessmentController::class, 'start'])->name('assessment.start');
