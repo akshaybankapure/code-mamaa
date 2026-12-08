@@ -61,5 +61,12 @@
         "slug": "ab-testing-interview-questions",
         "title": "A/B testing interview questions and answers",
         "angle": "Experiment design for data scientist interviews: hypotheses, metrics and guardrails, power and sample size, p-values and confidence intervals, peeking, novelty effects, network effects and interpreting results."
+    },
+    {
+        "section": "concepts",
+        "track": "llm-genai",
+        "slug": "kv-cache",
+        "title": "KV cache in LLM inference explained",
+        "angle": "Why autoregressive decoding caches keys and values, the memory formula per token, prefill vs decode, paged attention, multi-query and grouped-query attention, and cache eviction trade-offs."
     }
 ]
