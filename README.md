@@ -9,6 +9,12 @@ A web app that gets experienced engineers interview-ready for **ML Engineer**, *
 5. **Mock interviews**: text interviews by round type, targeting the learner's weakest skills, with a follow-up per question and a rubric scorecard.
 6. **Readiness score**: 70% weighted skill mastery + 30% recent mock scores; 75 means "start applying".
 
+## Content studio
+
+Admins write lessons under **Admin > Content** in a block editor with a live side-by-side preview. Blocks: section headings, Markdown text (tables, links, inline `$maths$`), callouts (tip, key idea, common mistake, "in the interview"), highlighted code, LaTeX formulas, images (uploaded to `storage/app/private/content-assets`, served at `/content-assets/...`), YouTube/Vimeo/Loom embeds, worked examples with a hidden solution, and inline quick-check quizzes.
+
+Edits autosave as a draft that learners don't see; **Publish** makes them live and keeps a version you can roll back to. The studio also creates and reorders tracks and skills, sets each skill's interview weight per role, and manages the multiple-choice and explain-it-back question banks. Skills or questions that learners have answered can't be deleted, so their history stays intact.
+
 ## Coding practice (DSA)
 
 A problem bank with an IDE-style editor (CodeMirror: highlighting, autocomplete, bracket matching, multiple cursors, resizable panes, a console and custom test cases). Learners write solutions in JavaScript, Python, C++ or Java, **run** them against the examples, then **submit** against every test, including hidden ones. Progress, submission history and an editorial that unlocks after solving are tracked per learner; admins manage problems under **Admin > DSA problems**.

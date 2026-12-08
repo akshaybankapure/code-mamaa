@@ -1,3 +1,4 @@
+import Markdown from '@/Components/Content/Markdown';
 import { Badge, Card, DIFFICULTY, Header, McqOptions, PageShell } from '@/Components/Learning/ui';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
@@ -57,7 +58,7 @@ export default function Take({ assessmentId, question, progress }) {
                         <Badge tone="indigo">{shown.track}</Badge>
                         <Badge>{DIFFICULTY[shown.difficulty]}</Badge>
                     </div>
-                    <h3 className="mt-4 text-lg font-medium text-gray-900">{shown.prompt}</h3>
+                    <Markdown className="mt-4 text-lg font-medium prose-p:text-gray-900">{shown.prompt}</Markdown>
                     <div className="mt-5">
                         <McqOptions
                             options={shown.options}

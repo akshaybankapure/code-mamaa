@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 const NAV = [
     { label: 'Dashboard', route: 'dashboard', match: 'dashboard' },
+    { label: 'Roadmap', route: 'roadmap', match: 'roadmap' },
     { label: 'My plan', route: 'plan', match: 'plan' },
     { label: 'Coding practice', route: 'dsa.index', match: 'dsa.*' },
     { label: 'Mock interviews', route: 'mocks.index', match: 'mocks.*' },
@@ -224,6 +225,13 @@ export default function AuthenticatedLayout({ header, children }) {
                     <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
                             {flash.status}
+                        </div>
+                    </div>
+                )}
+                {flash?.error && (
+                    <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+                        <div className="rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                            {flash.error}
                         </div>
                     </div>
                 )}

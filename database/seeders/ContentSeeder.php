@@ -7,6 +7,7 @@ use App\Models\Question;
 use App\Models\RoleSkillWeight;
 use App\Models\Skill;
 use App\Models\Track;
+use App\Services\Content\LessonBlocks;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -53,7 +54,16 @@ class ContentSeeder extends Seeder
                         );
                     }
 
-                    Lesson::updateOrCreate(['skill_id' => $skill->id], $s['lesson']);
+                    // Lessons edited in the content studio are left alone.
+                    $lesson = Lesson::firstOrNew(['skill_id' => $skill->id]);
+                    if (! $lesson->exists || ($lesson->draft === null && ! $lesson->revisions()->exists())) {
+                        $lesson->fill([
+                            'title' => $s['lesson']['title'],
+                            'minutes' => $s['lesson']['minutes'] ?? 10,
+                            'blocks' => LessonBlocks::fromLegacy($s['lesson']['intuition'], $s['lesson']['key_points'], $s['lesson']['interview_angle']),
+                            'published_at' => $lesson->published_at ?? now(),
+                        ])->save();
+                    }
 
                     // Replace questions only when nobody has answered them yet, to keep learner history intact.
                     $answered = Question::where('skill_id', $skill->id)

@@ -27,6 +27,11 @@ return [
         'sql-data' => ['ml_engineer' => 1, 'ai_engineer' => 1, 'data_scientist' => 5],
     ],
 
+    // Content studio: skills with fewer multiple-choice questions than this are flagged as thin.
+    'content' => [
+        'min_mcq' => 5,
+    ],
+
     // Mock interview round types and the tracks each one draws from.
     'rounds' => [
         'ml_concepts' => ['label' => 'ML concepts', 'tracks' => ['ml-fundamentals', 'deep-learning'], 'roles' => ['ml_engineer', 'ai_engineer', 'data_scientist']],
