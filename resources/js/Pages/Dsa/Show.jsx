@@ -143,6 +143,7 @@ function Workspace({ problem, languages, runnerAssets, solved, lastCode, submiss
                     testCases: tests,
                     mode: problem.runner.mode,
                     entry: problem.runner.entry ?? undefined,
+                    argTypes: problem.runner.argTypes?.some(Boolean) ? problem.runner.argTypes : undefined,
                     compare,
                     timeoutMs: problem.runner.timeoutMs,
                     memoryLimitMb: problem.runner.memoryLimitMb,
@@ -428,7 +429,17 @@ function Description({ problem, solved, showHints, setShowHints }) {
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge tone={DIFF_TONE[problem.difficulty]}>{DIFFICULTY[problem.difficulty]}</Badge>
                     {solved && <Badge tone="green">Solved</Badge>}
+                    {problem.pattern_label && (
+                        <Link href={route('dsa.index', { pattern: problem.pattern })} className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300">
+                            {problem.pattern_label}
+                        </Link>
+                    )}
                 </div>
+                {problem.companies.length > 0 && (
+                    <div className="mt-2 text-xs text-gray-500">
+                        Reported at <span className="text-gray-700">{problem.companies.join(' · ')}</span>
+                    </div>
+                )}
             </div>
             <RichText text={problem.statement} />
             {problem.samples.map((s, i) => (
@@ -463,7 +474,7 @@ function Description({ problem, solved, showHints, setShowHints }) {
                 </div>
             )}
             <div className="flex flex-wrap gap-1">
-                {problem.topics.map((t) => <Badge key={t}>{t.replace('-', ' ')}</Badge>)}
+                {problem.topics.map((t) => <Badge key={t}>{t.replaceAll('-', ' ')}</Badge>)}
             </div>
         </div>
     );

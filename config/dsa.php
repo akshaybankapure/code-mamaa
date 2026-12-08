@@ -42,5 +42,38 @@ return [
         'greedy' => 'Greedy',
         'strings' => 'Strings',
         'math' => 'Math & bits',
+        'linear-algebra' => 'Linear algebra',
+        'probability' => 'Probability',
+        'metrics' => 'Evaluation metrics',
+        'ml-algorithms' => 'Classic ML',
+        'deep-learning' => 'Deep learning',
+        'nlp' => 'NLP',
+        'retrieval' => 'Retrieval & embeddings',
+        'computer-vision' => 'Computer vision',
+    ],
+
+    // The roadmap order of the problem list. Each problem belongs to one pattern. "track" splits
+    // classic DSA from ML coding rounds (implementing models and metrics from scratch).
+    'patterns' => [
+        'arrays-hashing' => ['label' => 'Arrays & hashing', 'track' => 'dsa', 'blurb' => 'Hash maps and sets turn repeated scans into O(1) lookups.'],
+        'two-pointers' => ['label' => 'Two pointers', 'track' => 'dsa', 'blurb' => 'Walk inward from both ends of a sorted or symmetric array.'],
+        'sliding-window' => ['label' => 'Sliding window', 'track' => 'dsa', 'blurb' => 'Grow and shrink a window over a sequence instead of re-scanning it.'],
+        'stack' => ['label' => 'Stack', 'track' => 'dsa', 'blurb' => 'Most-recent-first matching, and monotonic stacks for "next greater" questions.'],
+        'binary-search' => ['label' => 'Binary search', 'track' => 'dsa', 'blurb' => 'Halve the search space whenever a condition is monotonic.'],
+        'linked-list' => ['label' => 'Linked list', 'track' => 'dsa', 'blurb' => 'Pointer rewiring, dummy heads and fast/slow pointers.'],
+        'trees' => ['label' => 'Trees', 'track' => 'dsa', 'blurb' => 'Recursion, DFS and level-order BFS on binary trees.'],
+        'heap' => ['label' => 'Heap / priority queue', 'track' => 'dsa', 'blurb' => 'Keep the top k of a stream without sorting everything.'],
+        'intervals' => ['label' => 'Intervals', 'track' => 'dsa', 'blurb' => 'Sort by start or end, then sweep.'],
+        'greedy' => ['label' => 'Greedy', 'track' => 'dsa', 'blurb' => 'Make the locally best choice and prove it never hurts.'],
+        'graphs' => ['label' => 'Graphs', 'track' => 'dsa', 'blurb' => 'BFS, DFS and topological sort on grids and dependency graphs.'],
+        'dp' => ['label' => 'Dynamic programming', 'track' => 'dsa', 'blurb' => 'Define a state, write the recurrence, then fill a table.'],
+        'ml-math' => ['label' => 'Math & metrics', 'track' => 'ml', 'blurb' => 'Softmax, similarity, losses and evaluation metrics, written by hand.'],
+        'ml-models' => ['label' => 'Models from scratch', 'track' => 'ml', 'blurb' => 'Gradient descent, k-means, kNN and other classics without a library.'],
+        'ml-llm' => ['label' => 'LLMs & retrieval', 'track' => 'ml', 'blurb' => 'Attention, tokenization and the retrieval step of RAG.'],
+    ],
+
+    'tracks' => [
+        'dsa' => 'DSA patterns',
+        'ml' => 'ML coding',
     ],
 ];
