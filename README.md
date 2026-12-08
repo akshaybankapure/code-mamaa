@@ -81,10 +81,10 @@ Sessions, cache and queue use the database driver, so no Redis is needed.
 One-time setup on the server (hPanel > Advanced > SSH Access, then SSH in):
 
 1. Create a MySQL database and user in hPanel > Databases.
-2. `mkdir -p ~/domains/codemamaa.com/app` and create `~/domains/codemamaa.com/app/.env` from `.env.example` with production values and an `APP_KEY` (`php artisan key:generate --show` locally gives one).
+2. `mkdir -p ~/domains/codemamaa.com/app` and create `~/domains/codemamaa.com/app/.env` from `.env.example` with production values (including `DSA_LANGUAGES=javascript,python,cpp,java`) and an `APP_KEY` (`php artisan key:generate --show` locally gives one).
 3. Serve the app's `public/` folder as the web root: back up the old folder, then `cd ~/domains/codemamaa.com && mv public_html public_html.old && ln -s app/public public_html`.
 4. Add the five `DEPLOY_*` secrets listed at the top of the workflow file to the repository.
-5. Run the workflow with **seed** ticked the first time, then unticked for later deploys (seeding resets edited lessons).
+5. Run the workflow with **seed** ticked the first time, then unticked for later deploys (that seeding resets edited lessons). The DSA problem bank (`DsaSeeder`) is topped up on every deploy and keeps admin edits. The build downloads the Java compiler from teavm.org; if that fails, Java stays hidden.
 6. Add the cron entry from step 8 above with the app path.
 
 ## Payments and free trial
