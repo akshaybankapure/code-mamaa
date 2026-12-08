@@ -108,7 +108,7 @@ export function Td({ children, className = '' }) {
     return <td className={`whitespace-nowrap px-3 py-2 text-gray-700 ${className}`}>{children}</td>;
 }
 
-export const ACCESS_TONE = { paid: 'green', trial: 'indigo', expired: 'gray', suspended: 'rose' };
+export const ACCESS_TONE = { paid: 'green', trial: 'indigo', expired: 'gray', suspended: 'rose', staff: 'amber' };
 
 export const FLAG_LABELS = {
     new_country: 'New country',
