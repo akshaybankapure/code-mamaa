@@ -2,16 +2,21 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Ai\OpenAiCompatibleClient;
 use App\Services\Library\Generator;
 use App\Services\Library\Library;
+use App\Services\Library\QuotaExhausted;
+use App\Services\Library\ThrottledClient;
 use Illuminate\Console\Command;
 use Throwable;
 
 /**
  * Writes library pages for topics in content/library/topics.json that have no markdown file yet.
- * Run it on a developer machine (or CI) with AI_* set, review the diff, and commit the files.
+ * Run it on a developer machine or in CI with AI_* set, review the diff, and commit the files.
  * It never touches the database and never runs on the live server.
+ *
+ * Built for free, rate-limited AI plans: calls are paced from the provider's rate-limit headers,
+ * each page costs two calls, and when the quota runs out the run stops and leaves the rest
+ * queued. Running it again carries on where it stopped.
  */
 class GenerateLibrary extends Command
 {
@@ -20,90 +25,101 @@ class GenerateLibrary extends Command
         {--track= : Only this track}
         {--only= : Comma-separated slugs to generate}
         {--limit=10 : Most pages to write in this run}
+        {--max-minutes=150 : Stop starting new pages after this many minutes}
         {--force : Regenerate pages that already have a file}
-        {--model= : Use this model instead of AI_MODEL (a larger model gives more accurate pages)}
-        {--quiet-on-quota : Exit successfully when stopped by the provider rate limit, for scheduled runs}
-        {--pause=8 : Seconds to wait between pages, to stay under provider rate limits}';
+        {--model= : Use this model instead of AI_MODEL}
+        {--reasoning= : reasoning_effort to send (empty uses AI_REASONING_EFFORT; "none" saves tokens on models that support it)}
+        {--quiet-on-quota : Exit successfully when stopped by the provider rate limit, for scheduled runs}';
 
     protected $description = 'Generate free library pages from the topic list with the configured AI provider';
 
     public function handle(Library $library): int
     {
-        $client = $this->client();
+        $client = ThrottledClient::fromConfig($this->option('model') ?: null, $this->option('reasoning') ?: null);
         if (! $client->enabled()) {
             $this->error('Set AI_BASE_URL, AI_API_KEY and AI_MODEL in .env first.');
 
             return self::FAILURE;
         }
+        $client->log = fn ($line) => $this->line($line);
 
         $topics = $this->topics();
         $only = array_filter(array_map('trim', explode(',', (string) $this->option('only'))));
-        $todo = collect($topics)
+        $queue = collect($topics)
             ->when($this->option('section'), fn ($c, $s) => $c->where('section', $s))
             ->when($this->option('track'), fn ($c, $t) => $c->where('track', $t))
             ->when($only, fn ($c) => $c->whereIn('slug', $only))
             ->filter(fn ($t) => $this->option('force') || ! $library->fileExists($t['section'], $t['slug']))
-            ->take((int) $this->option('limit'))
             ->values();
+        $todo = $queue->take((int) $this->option('limit'));
 
         if ($todo->isEmpty()) {
-            $this->info('Nothing to generate.');
+            $this->info('Nothing to generate: every topic has a page.');
 
             return self::SUCCESS;
         }
+        $this->info("{$queue->count()} topic(s) without a page; writing up to {$todo->count()} with {$client->model()}.");
 
         $generator = new Generator($client, $library, fn ($line) => $this->line($line));
+        $started = microtime(true);
+        $deadline = $started + 60 * (int) $this->option('max-minutes');
         $written = $flagged = $failed = 0;
+        $stoppedByQuota = false;
+
         foreach ($todo as $i => $topic) {
+            if (microtime(true) > $deadline) {
+                $this->warn('Time budget used up; the remaining topics stay queued.');
+                break;
+            }
             $this->info(sprintf('[%d/%d] %s/%s', $i + 1, $todo->count(), $topic['section'], $topic['slug']));
+            $pageStart = microtime(true);
+            $tokensBefore = $client->tokensUsed;
             try {
-                ['page' => $page, 'notes' => $notes] = $generator->generate($topic, $this->linkable($topics, $topic));
+                ['page' => $page, 'notes' => $notes, 'fixed' => $fixed] = $generator->generate($topic, $this->linkable($topics, $topic));
+            } catch (QuotaExhausted $e) {
+                $this->warn('  '.$e->getMessage().' Stopping; this topic and the rest stay queued for the next run.');
+                $stoppedByQuota = true;
+                break;
             } catch (Throwable $e) {
-                $this->error('  failed: '.$e->getMessage());
+                $this->error('  failed: '.$e->getMessage().' (left queued)');
                 $failed++;
-                if (str_contains($e->getMessage(), '429')) {
-                    // Still rate limited after long backoff: most likely the provider's daily
-                    // token quota. Stop here; the next run carries on where this one left off.
-                    $this->warn('  The AI provider is still rate limiting. Stopping; run again later to continue.');
-                    break;
-                }
 
                 continue;
             }
             $library->writeFile($page);
             $written++;
+            foreach ($fixed as $f) {
+                if (! str_starts_with($f, 'NOT APPLIED')) {
+                    $this->line('  corrected: '.mb_substr($f, 0, 200));
+                }
+            }
+            $stats = sprintf('%d words, %d FAQs, %s tokens, %ds', $page->wordCount(), count($page->faqs()),
+                number_format($client->tokensUsed - $tokensBefore), microtime(true) - $pageStart);
             if ($notes) {
                 $flagged++;
-                $this->warn('  flagged for human review (kept out of search until fixed):');
+                $this->warn("  flagged for human review ({$stats}); kept out of search until fixed:");
                 foreach ($notes as $n) {
-                    $this->warn('   - '.$n);
+                    $this->warn('   - '.mb_substr($n, 0, 300));
                 }
             } else {
-                $this->line(sprintf('  ok: %d words, %d FAQs', $page->wordCount(), count($page->faqs())));
-            }
-            if ($i < $todo->count() - 1) {
-                sleep((int) $this->option('pause'));
+                $this->line("  ok: {$stats}");
             }
         }
 
-        $this->info("Wrote {$written} page(s), {$flagged} flagged. Review them, set `review: passed` on fixed ones, then commit.");
+        $minutes = max(1 / 60, (microtime(true) - $started) / 60);
+        $this->newLine();
+        $this->info(sprintf(
+            'Wrote %d page(s) (%d flagged, %d failed) in %.1f min: %.1f pages/hour, %s tokens (%s per page), %d AI calls. %d topic(s) still queued.',
+            $written, $flagged, $failed, $minutes, $written / $minutes * 60,
+            number_format($client->tokensUsed), $written ? number_format($client->tokensUsed / $written) : '0', $client->calls,
+            $queue->count() - $written,
+        ));
 
-        return $failed > 0 && $written === 0 && ! $this->option('quiet-on-quota') ? self::FAILURE : self::SUCCESS;
-    }
+        if ($stoppedByQuota && ! $this->option('quiet-on-quota') && $written === 0) {
+            return self::FAILURE;
+        }
 
-    private function client(): OpenAiCompatibleClient
-    {
-        return new OpenAiCompatibleClient(
-            config('ai.base_url'),
-            config('ai.api_key'),
-            $this->option('model') ?: config('ai.model'),
-            600,
-            [
-                'top_p' => config('ai.top_p'),
-                'reasoning_effort' => config('ai.reasoning_effort'),
-                'stream' => config('ai.stream'),
-            ],
-        );
+        return $failed > 0 && $written === 0 ? self::FAILURE : self::SUCCESS;
     }
 
     /** @return list<array<string, mixed>> */

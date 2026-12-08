@@ -4,14 +4,16 @@ namespace Tests\Feature\Library;
 
 use App\Models\LibraryPage;
 use App\Models\User;
-use App\Services\Ai\AiClient;
 use App\Services\Library\Builder;
 use App\Services\Library\Generator;
 use App\Services\Library\Library;
 use App\Services\Library\Page;
 use App\Services\Library\Prompts;
+use App\Services\Library\QuotaExhausted;
+use App\Services\Library\ThrottledClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -141,7 +143,7 @@ class LibraryTest extends TestCase
 
     public function test_generator_parses_reply_and_flags_problems(): void
     {
-        $generator = new Generator($this->createStub(AiClient::class), app(Library::class));
+        $generator = new Generator(new ThrottledClient('', '', ''), app(Library::class));
         $topic = ['section' => 'glossary', 'slug' => 'x', 'title' => 'X'];
         $section = config('library.sections.glossary');
 
@@ -166,5 +168,65 @@ class LibraryTest extends TestCase
             $this->assertStringContainsString('DESCRIPTION:', $messages[1]['content']);
             $this->assertStringNotContainsString('{faqs', $messages[1]['content']);
         }
+    }
+
+    public function test_long_descriptions_are_trimmed_in_code(): void
+    {
+        $long = 'Learn how attention works. '.str_repeat('Queries, keys and values explained with worked examples ', 5);
+        $fitted = Generator::fitDescription($long);
+        $this->assertLessThanOrEqual(160, mb_strlen($fitted));
+        $this->assertStringStartsWith('Learn how attention works.', $fitted);
+        $this->assertSame('Short one.', Generator::fitDescription('Short one.'));
+    }
+
+    public function test_rate_limit_durations_parse(): void
+    {
+        $this->assertEqualsWithDelta(7.66, ThrottledClient::duration('7.66s'), 0.001);
+        $this->assertEqualsWithDelta(179.56, ThrottledClient::duration('2m59.56s'), 0.001);
+        $this->assertEqualsWithDelta(0.35, ThrottledClient::duration('350ms'), 0.001);
+        $this->assertSame(0.0, ThrottledClient::duration(null));
+    }
+
+    public function test_generator_waits_out_rate_limits_and_applies_review_fixes(): void
+    {
+        $body = "Perplexity measures how well a model predicts text.\n\n## Explanation\n".str_repeat('Perplexity is the exponentiated average negative log likelihood. ', 40)
+            ."\n\n## Example\nA model with perplexity 10 is as unsure as picking among 10 tokens.\n\n## Related terms\n- Cross-entropy";
+        $fixedBody = str_replace('picking among 10 tokens', 'choosing uniformly among 10 tokens', $body);
+        $ok = fn (string $text) => Http::response(['choices' => [['message' => ['content' => $text]]], 'usage' => ['total_tokens' => 1000]], 200, [
+            'x-ratelimit-remaining-tokens' => '100', 'x-ratelimit-reset-tokens' => '7.5s',
+            'x-ratelimit-remaining-requests' => '900', 'x-ratelimit-reset-requests' => '1m',
+        ]);
+        Http::fake(['*' => Http::sequence()
+            ->push(['error' => ['message' => 'rate limited']], 429, ['retry-after' => '4'])
+            ->pushResponse($ok('DESCRIPTION: '.str_repeat('Perplexity explained simply. ', 8)."\n===\n".$body))
+            ->pushResponse($ok("VERDICT: fixed\nISSUES:\n- picking among 10 tokens: uniform choice\n===\n".$fixedBody)),
+        ]);
+        $waits = [];
+        $client = new ThrottledClient('https://ai.test/v1', 'key', 'model', sleeper: function ($s) use (&$waits) {
+            $waits[] = $s;
+        });
+
+        $result = (new Generator($client, app(Library::class)))->generate(
+            ['section' => 'glossary', 'slug' => 'perplexity', 'title' => 'Perplexity', 'track' => 'llm-genai'], [],
+        );
+
+        $this->assertSame('passed', $result['page']->review);
+        $this->assertStringContainsString('choosing uniformly among 10 tokens', $result['page']->body);
+        $this->assertLessThanOrEqual(160, mb_strlen($result['page']->description));
+        $this->assertSame(['picking among 10 tokens: uniform choice'], $result['fixed']);
+        $this->assertSame(3, $client->calls);
+        $this->assertSame(2000, $client->tokensUsed);
+        // Waited out the 429 (retry-after + 1), then paced the review call to the token reset.
+        $this->assertEqualsWithDelta(5.0, $waits[0], 0.01);
+        $this->assertGreaterThan(7.0, $waits[1]);
+    }
+
+    public function test_a_daily_quota_stops_the_run_instead_of_flagging_the_page(): void
+    {
+        Http::fake(['*' => Http::response(['error' => ['message' => 'tokens per day']], 429, ['retry-after' => '3600'])]);
+        $client = new ThrottledClient('https://ai.test/v1', 'key', 'model', sleeper: fn () => null);
+
+        $this->expectException(QuotaExhausted::class);
+        (new Generator($client, app(Library::class)))->generate(['section' => 'glossary', 'slug' => 'x', 'title' => 'X'], []);
     }
 }

@@ -111,7 +111,7 @@ jobs:
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
-            --limit="$BATCH" --model="${{ inputs.model }}" --pause=8 --quiet-on-quota
+            --limit="$BATCH" --model="${{ inputs.model }}" --max-minutes=150 --quiet-on-quota
 
       - name: Build to check every page renders
         run: php artisan library:build

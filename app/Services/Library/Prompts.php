@@ -143,6 +143,36 @@ TXT;
         return [['role' => 'system', 'content' => 'You are a meticulous technical reviewer for machine learning, statistics and algorithms content. You only flag genuine errors.'], ['role' => 'user', 'content' => $user]];
     }
 
+    /**
+     * One call that reviews the page and, only if it finds real errors, returns the corrected page.
+     * Cheaper than separate review and revise calls on rate-limited plans.
+     */
+    public static function reviewAndFix(string $title, string $body): array
+    {
+        $user = <<<TXT
+You are reviewing a page titled "{$title}" before it is published to engineers preparing for interviews. Check it line by line for:
+1. Technical errors: wrong definitions, formulas, complexities or defaults; code that would not run or gives the wrong result; misleading simplifications.
+2. Invented facts: specific statistics, benchmark numbers, dates, paper claims or company practices that are not well established.
+3. Contradictions.
+Ignore style. Only act on real errors.
+
+If there are none, reply with exactly one line:
+VERDICT: pass
+
+Otherwise reply in exactly this format:
+VERDICT: fixed
+ISSUES:
+- <short quote>: <what was wrong and the correction>
+===
+<the complete corrected page in markdown: identical to the original except for the corrected passages>
+
+PAGE:
+{$body}
+TXT;
+
+        return [['role' => 'system', 'content' => 'You are a meticulous technical reviewer and editor for machine learning, statistics and algorithms content. You only change genuine errors.'], ['role' => 'user', 'content' => $user]];
+    }
+
     /** @param  list<array{quote?: string, problem?: string, fix?: string}>  $issues */
     public static function revise(array $draftMessages, string $reply, array $issues): array
     {

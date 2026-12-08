@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Ai\AiClient;
 use App\Services\Library\Generator;
 use App\Services\Library\Library;
+use App\Services\Library\ThrottledClient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -21,7 +21,7 @@ class ProposeLibraryTopics extends Command
 
     protected $description = 'Propose new library topics for a section and track and add them to topics.json';
 
-    public function handle(AiClient $ai, Library $library): int
+    public function handle(Library $library): int
     {
         $section = $this->argument('section');
         $track = $this->argument('track');
@@ -30,6 +30,8 @@ class ProposeLibraryTopics extends Command
 
             return self::FAILURE;
         }
+        $ai = ThrottledClient::fromConfig();
+        $ai->log = fn ($line) => $this->line($line);
         if (! $ai->enabled()) {
             $this->error('Set AI_BASE_URL, AI_API_KEY and AI_MODEL in .env first.');
 

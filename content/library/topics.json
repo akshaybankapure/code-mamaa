@@ -68,5 +68,12 @@
         "slug": "kv-cache",
         "title": "KV cache in LLM inference explained",
         "angle": "Why autoregressive decoding caches keys and values, the memory formula per token, prefill vs decode, paged attention, multi-query and grouped-query attention, and cache eviction trade-offs."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "sql-data",
+        "slug": "sql-window-functions",
+        "title": "SQL window functions cheat sheet",
+        "angle": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD, running totals, moving averages, frames (ROWS vs RANGE), PARTITION BY vs GROUP BY, and the classic interview queries they solve."
     }
 ]

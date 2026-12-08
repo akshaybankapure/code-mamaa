@@ -2,32 +2,33 @@
 
 namespace App\Services\Library;
 
-use App\Services\Ai\AiClient;
 use App\Services\Ai\JsonReply;
 use Closure;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Throwable;
 
 /**
- * Drafts one library page with the configured AI provider, then has the model review its own
- * draft as a strict technical reviewer, applies the fixes, and checks structure, length and
- * overlap with existing pages. Pages that still have open issues are saved as "flagged":
- * they build but stay out of search and the sitemap until a person reviews them.
+ * Writes one library page in two AI calls, which suits rate-limited free plans:
+ *  1. draft the page from the section brief;
+ *  2. a strict technical review that returns a corrected page when it finds real errors.
+ * A third call is spent only when the draft misses the brief's structure. Meta description
+ * length is fixed in code. Pages that still break the brief or overlap an existing page are
+ * saved as "flagged": they build but stay out of search and the sitemap until a person reviews
+ * them. Rate limits never flag a page: QuotaExhausted propagates and the topic stays queued.
  */
 class Generator
 {
-    private const MAX_TOKENS = 8000;
+    private const DRAFT_TOKENS = 6000;
 
-    /** @var array<string, list<string>> shingles of existing pages, for the duplicate check */
+    /** @var array<string, array<string, true>> shingles of existing pages, for the duplicate check */
     private array $shingles = [];
 
-    public function __construct(private AiClient $ai, private Library $library, private ?Closure $log = null) {}
+    public function __construct(private ThrottledClient $ai, private Library $library, private ?Closure $log = null) {}
 
     /**
      * @param  array{section: string, slug: string, title: string, track?: string, angle?: string, related?: list<string>}  $topic
      * @param  list<array{title: string, path: string}>  $linkable
-     * @return array{page: Page, notes: list<string>}
+     * @return array{page: Page, notes: list<string>, fixed: list<string>}
      */
     public function generate(array $topic, array $linkable): array
     {
@@ -35,29 +36,26 @@ class Generator
         $notes = [];
 
         $messages = Prompts::draft($topic, $sectionConfig, $linkable);
-        $reply = $this->ask($messages, 0.5);
+        $reply = $this->ai->chat($messages, 0.5, self::DRAFT_TOKENS);
         [$description, $body, $problems] = $this->parse($reply, $topic, $sectionConfig);
         if ($problems) {
-            $this->say('  structure: '.implode('; ', $problems).' (asking for a rewrite)');
-            $reply = $this->ask(Prompts::fixStructure($messages, $reply, $problems), 0.4);
-            [$description, $body, $problems] = $this->parse($reply, $topic, $sectionConfig);
+            $this->say('  structure: '.implode('; ', $problems).' (one rewrite)');
+            $retry = $this->parse($this->ai->chat(Prompts::fixStructure($messages, $reply, $problems), 0.4, self::DRAFT_TOKENS), $topic, $sectionConfig);
+            if (count($retry[2]) <= count($problems)) {
+                [$description, $body, $problems] = $retry;
+            }
         }
 
-        // Up to two review-and-revise rounds; whatever the reviewer still objects to is noted.
-        $review = $this->review($topic['title'], $body);
-        for ($round = 1; $review !== [] && $round <= 2; $round++) {
-            $this->say('  review: '.count($review)." issue(s), revising (round {$round})");
-            $reply = $this->ask(Prompts::revise($messages, $reply, $review), 0.3);
-            [$description, $body, $problems] = $this->parse($reply, $topic, $sectionConfig);
-            $review = $this->review($topic['title'], $body);
-        }
-        foreach ($review as $issue) {
-            $notes[] = 'Reviewer: "'.($issue['quote'] ?? '').'" '.($issue['problem'] ?? '');
-        }
+        [$body, $fixed] = $this->reviewAndFix($topic, $sectionConfig, $body);
+
         foreach ($problems as $p) {
             $notes[] = 'Structure: '.$p;
         }
-
+        foreach ($fixed as $f) {
+            if (str_starts_with($f, 'NOT APPLIED: ')) {
+                $notes[] = 'Reviewer: '.substr($f, 13);
+            }
+        }
         $overlap = $this->overlap($body, "{$topic['section']}/{$topic['slug']}");
         if ($overlap) {
             $notes[] = sprintf('Overlaps %d%% with %s', $overlap['score'], $overlap['key']);
@@ -67,7 +65,7 @@ class Generator
             section: $topic['section'],
             slug: $topic['slug'],
             title: $topic['title'],
-            description: $description,
+            description: $description ?: self::fitDescription((new Page('x', 'x', 'x', 'x', $body))->summary()),
             body: $body,
             track: $topic['track'] ?? null,
             related: $topic['related'] ?? [],
@@ -76,7 +74,7 @@ class Generator
         );
         $this->remember($page);
 
-        return ['page' => $page, 'notes' => $notes];
+        return ['page' => $page, 'notes' => $notes, 'fixed' => $fixed];
     }
 
     /**
@@ -89,7 +87,7 @@ class Generator
     {
         $sectionConfig = $this->library->sections()[$section];
         $trackLabel = config('library.tracks')[$track] ?? $track;
-        $reply = JsonReply::parse($this->ask(Prompts::topics($section, $sectionConfig, $trackLabel, $count, $existingTitles), 0.7));
+        $reply = JsonReply::parse($this->ai->chat(Prompts::topics($section, $sectionConfig, $trackLabel, $count, $existingTitles), 0.7, 4000));
 
         return collect($reply['topics'] ?? [])
             ->filter(fn ($t) => is_array($t) && filled($t['title'] ?? null))
@@ -101,7 +99,8 @@ class Generator
     }
 
     /**
-     * Split the reply into description and body, and list anything that breaks the brief.
+     * Split the reply into description and body, fix the description length in code, and list
+     * anything that breaks the brief.
      *
      * @return array{0: string, 1: string, 2: list<string>}
      */
@@ -111,20 +110,16 @@ class Generator
         $problems = [];
         $description = '';
         $body = $reply;
-        if (preg_match('/^DESCRIPTION:\s*(.+?)\n\s*===\s*\n(.*)$/s', $reply, $m)) {
-            $description = trim($m[1], " \t\"'");
+        if (preg_match('/^DESCRIPTION:\s*(.+?)\n\s*===\s*\n(.*)$/s', $reply, $m)
+            || preg_match('/^DESCRIPTION:\s*(.+?)\n(.*)$/s', $reply, $m)) {
+            // A missing === separator is tolerated: not worth an AI call.
+            $description = self::fitDescription(trim($m[1], " \t\"'"));
             $body = trim($m[2]);
-        } else {
-            $problems[] = 'the reply must start with a DESCRIPTION line followed by a line containing only ===';
         }
 
         $body = preg_replace('/^#\s+.*\n+/', '', $body); // a stray H1 title
         $page = new Page($topic['section'], $topic['slug'], $topic['title'], $description ?: 'x', $body."\n");
 
-        $len = mb_strlen($description);
-        if ($description !== '' && ($len < 90 || $len > 175)) {
-            $problems[] = "the description is {$len} characters; it must be 140 to 160";
-        }
         $words = $page->wordCount();
         if ($words < $sectionConfig['min_words']) {
             $problems[] = "the body is only {$words} words; it must be at least {$sectionConfig['min_words']}";
@@ -150,19 +145,50 @@ class Generator
         return [$description, trim($body), $problems];
     }
 
-    /** @return list<array{quote?: string, problem?: string, fix?: string}> */
-    private function review(string $title, string $body): array
+    /** Trim a meta description to at most 160 characters at a sentence or word boundary. */
+    public static function fitDescription(string $text): string
     {
-        try {
-            $json = JsonReply::parse($this->ask(Prompts::review($title, $body), 0.1, 3000));
-        } catch (Throwable $e) {
-            return [['quote' => '', 'problem' => 'review step failed: '.$e->getMessage()]];
+        $text = trim(preg_replace('/\s+/', ' ', $text));
+        if (mb_strlen($text) <= 160) {
+            return $text;
         }
-        if (! $json || ! isset($json['verdict'])) {
-            return [['quote' => '', 'problem' => 'review step returned no verdict']];
+        $cut = mb_substr($text, 0, 160);
+        $sentence = mb_strrpos($cut, '. ');
+        if ($sentence !== false && $sentence >= 100) {
+            return mb_substr($cut, 0, $sentence + 1);
         }
 
-        return $json['verdict'] === 'pass' ? [] : array_values(array_filter($json['issues'] ?? [], 'is_array'));
+        return rtrim(mb_substr($cut, 0, (int) mb_strrpos(mb_substr($cut, 0, 157), ' ')), ' ,;:-').'...';
+    }
+
+    /**
+     * One review call. Returns the (possibly corrected) body and the issues it fixed. A corrected
+     * page that breaks the brief or loses much of its length is rejected in favour of the draft,
+     * and its issues come back marked "NOT APPLIED" so the page gets flagged.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    private function reviewAndFix(array $topic, array $sectionConfig, string $body): array
+    {
+        $reply = trim($this->ai->chat(Prompts::reviewAndFix($topic['title'], $body), 0.1, self::DRAFT_TOKENS));
+        if (preg_match('/^VERDICT:\s*pass\b/i', $reply)) {
+            return [$body, []];
+        }
+        if (! preg_match('/^VERDICT:\s*fixed\s*\n\s*ISSUES:\s*\n(.*?)\n\s*===\s*\n(.*)$/is', $reply, $m)) {
+            $this->say('  review reply was not in the expected format; keeping the draft');
+
+            return [$body, ['NOT APPLIED: the review step could not be read; check this page by hand']];
+        }
+        $issues = array_values(array_filter(array_map(fn ($l) => trim(ltrim(trim($l), '-* ')), explode("\n", $m[1]))));
+        [, $fixedBody, $problems] = $this->parse("DESCRIPTION: x\n===\n".trim($m[2]), $topic, $sectionConfig);
+        if ($problems || mb_strlen(Page::plain($fixedBody)) < 0.85 * mb_strlen(Page::plain($body))) {
+            $this->say('  the corrected page lost content; keeping the draft and flagging the issues');
+
+            return [$body, array_map(fn ($i) => 'NOT APPLIED: '.$i, $issues)];
+        }
+        $this->say('  review fixed '.count($issues).' issue(s)');
+
+        return [$fixedBody, $issues];
     }
 
     /** Highest 5-word-shingle overlap with an existing page, if it is high enough to matter. */
@@ -205,29 +231,6 @@ class Generator
         }
 
         return $set;
-    }
-
-    private function ask(array $messages, float $temperature, int $maxTokens = self::MAX_TOKENS): string
-    {
-        $attempt = 0;
-        while (true) {
-            try {
-                $text = trim($this->ai->chat($messages, $temperature, $maxTokens));
-                if ($text === '') {
-                    throw new RuntimeException('empty reply');
-                }
-
-                return $text;
-            } catch (Throwable $e) {
-                if (++$attempt >= 7) {
-                    throw $e;
-                }
-                // Mostly provider rate limits (429): back off up to two minutes.
-                $wait = min(120, 15 * 2 ** ($attempt - 1));
-                $this->say("  AI call failed ({$e->getMessage()}); retrying in {$wait}s");
-                sleep($wait);
-            }
-        }
     }
 
     private function say(string $line): void
