@@ -43,15 +43,16 @@ class Generator
             [$description, $body, $problems] = $this->parse($reply, $topic, $sectionConfig);
         }
 
+        // Up to two review-and-revise rounds; whatever the reviewer still objects to is noted.
         $review = $this->review($topic['title'], $body);
-        if ($review !== []) {
-            $this->say('  review: '.count($review).' issue(s), revising');
+        for ($round = 1; $review !== [] && $round <= 2; $round++) {
+            $this->say('  review: '.count($review)." issue(s), revising (round {$round})");
             $reply = $this->ask(Prompts::revise($messages, $reply, $review), 0.3);
             [$description, $body, $problems] = $this->parse($reply, $topic, $sectionConfig);
             $review = $this->review($topic['title'], $body);
-            foreach ($review as $issue) {
-                $notes[] = 'Reviewer: "'.($issue['quote'] ?? '').'" '.($issue['problem'] ?? '');
-            }
+        }
+        foreach ($review as $issue) {
+            $notes[] = 'Reviewer: "'.($issue['quote'] ?? '').'" '.($issue['problem'] ?? '');
         }
         foreach ($problems as $p) {
             $notes[] = 'Structure: '.$p;
@@ -136,6 +137,9 @@ class Generator
         if ($minFaq > 0 && $faqCount < $minFaq) {
             $problems[] = "the FAQ/questions section has {$faqCount} ### questions; it needs at least {$minFaq}";
         }
+        if (preg_match('/^## .{60,}$/m', $body)) {
+            $problems[] = 'keep ## headings short: write only the quoted heading text from the brief, not the guidance after it';
+        }
         if (preg_match('/\$\$|\\\\(frac|sum|mathbb|begin)\b/', $body)) {
             $problems[] = 'LaTeX found; write formulas as plain text or inline code';
         }
@@ -215,10 +219,11 @@ class Generator
 
                 return $text;
             } catch (Throwable $e) {
-                if (++$attempt >= 4) {
+                if (++$attempt >= 7) {
                     throw $e;
                 }
-                $wait = 10 * 2 ** $attempt;
+                // Mostly provider rate limits (429): back off up to two minutes.
+                $wait = min(120, 15 * 2 ** ($attempt - 1));
                 $this->say("  AI call failed ({$e->getMessage()}); retrying in {$wait}s");
                 sleep($wait);
             }

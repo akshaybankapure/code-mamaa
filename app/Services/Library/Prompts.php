@@ -15,7 +15,7 @@ House rules:
 - Be technically precise. Prefer standard, textbook-correct statements. If something depends on context or is debated, say so in one sentence instead of guessing. Never invent statistics, benchmark numbers, paper results, dates, company practices or quotes.
 - Write for an experienced software engineer: skip fluff, define terms once, use concrete numbers in worked examples.
 - British/American neutral plain English, short paragraphs, active voice. No marketing tone, no emojis, no "In this article", no "In conclusion", no "As an AI".
-- Markdown only. Never write a level-1 heading (#): the page title is added separately. Use ## for sections and ### for sub-sections.
+- Markdown only. Never write a level-1 heading (#): the page title is added separately. Use ## for sections and ### for sub-sections. Where the brief gives a heading in quotes, write exactly the quoted text as the heading; the text after the colon is guidance for you, never part of the heading.
 - Maths: write formulas in inline code or plain text such as `softmax(z)_i = exp(z_i) / sum_j exp(z_j)`. Do not use LaTeX or $ delimiters.
 - Code: Python 3 (NumPy, pandas, scikit-learn or PyTorch where natural) in fenced ```python blocks; keep snippets short, correct and runnable.
 - Internal links: you may link to pages from the provided list using exactly the given path, e.g. [bias-variance trade-off](/library/concepts/bias-variance-tradeoff/). Do not link to any other internal path. Do not include external links.
@@ -27,54 +27,54 @@ TXT;
 Write an in-depth concept explainer (1,100 to 1,700 words of body text). Use these sections, in this order, with these exact ## headings unless a heading truly does not apply:
 1. An opening paragraph (no heading) of 2 to 3 sentences that directly answers "what is it and why does it matter". This paragraph is used as the page summary.
 2. ## Intuition
-3. ## How it works (mechanics and the key formulas in plain text, step by step)
-4. ## Worked example (concrete numbers and/or a short Python snippet)
-5. ## When to use it and trade-offs (include a small markdown table if it helps)
+3. "## How it works": mechanics and the key formulas in plain text, step by step
+4. "## Worked example": concrete numbers and/or a short Python snippet
+5. "## When to use it and trade-offs": include a small markdown table if it helps
 6. ## Common mistakes
-7. ## How interviewers test this (what they ask, what a strong answer covers, typical follow-ups)
-8. ## Frequently asked questions with {faqs} questions as ### headings, each answered in 2 to 4 sentences.
+7. "## How interviewers test this": what they ask, what a strong answer covers, typical follow-ups
+8. "## Frequently asked questions": {faqs} questions as ### headings, each answered in 2 to 4 sentences.
 TXT,
         'interview-questions' => <<<'TXT'
 Write an interview question bank for this topic (1,400 to 2,200 words). Structure:
 1. An opening paragraph (no heading) of 2 to 3 sentences: which roles get asked about this topic, at what depth, and how to use the page.
-2. ## What interviewers are looking for (a short bullet list)
-3. ## Interview questions and answers with {faqs} questions as ### headings, ordered from fundamentals to senior-level. Mix conceptual, applied/debugging and design questions. Under each question give a model answer of 60 to 160 words a strong candidate would say, then a line starting with "**Follow-up:**" naming one likely follow-up question.
-4. ## Red flags in answers (a bullet list of common wrong or weak answers and why they are weak)
+2. "## What interviewers are looking for": a short bullet list
+3. "## Interview questions and answers": {faqs} questions as ### headings, ordered from fundamentals to senior-level. Mix conceptual, applied/debugging and design questions. Under each question give a model answer of 60 to 160 words a strong candidate would say, then a line starting with "**Follow-up:**" naming one likely follow-up question.
+4. "## Red flags in answers": a bullet list of common wrong or weak answers and why they are weak
 TXT,
         'dsa-patterns' => <<<'TXT'
 Write a coding-interview pattern guide (1,000 to 1,600 words). Structure:
 1. An opening paragraph (no heading) of 2 to 3 sentences: what the pattern is and what kind of problem it turns from brute force into an efficient solution.
-2. ## How to recognise it (signals in the problem statement, as bullets)
-3. ## The core idea (with the invariant that makes it correct)
-4. ## Template (a clean, commented Python template, then one sentence per variant)
-5. ## Complexity (time and space, and why)
-6. ## Classic problems (6 to 8 well-known problem types this pattern solves; describe each in one or two sentences in your own words and give the key insight; do not reproduce any problem statement verbatim and do not name any website)
-7. ## Common bugs (off-by-one, edge cases, mutation pitfalls)
-8. ## Frequently asked questions with {faqs} questions as ### headings, each answered in 2 to 4 sentences.
+2. "## How to recognise it": signals in the problem statement, as bullets
+3. "## The core idea": with the invariant that makes it correct
+4. "## Template": a clean, commented Python template, then one sentence per variant
+5. "## Complexity": time and space, and why
+6. "## Classic problems": 6 to 8 well-known problem types this pattern solves; describe each in one or two sentences in your own words and give the key insight; do not reproduce any problem statement verbatim and do not name any website
+7. "## Common bugs": off-by-one, edge cases, mutation pitfalls
+8. "## Frequently asked questions": {faqs} questions as ### headings, each answered in 2 to 4 sentences.
 TXT,
         'cheat-sheets' => <<<'TXT'
 Write a dense revision cheat sheet (700 to 1,300 words) that someone could read the night before an interview. Structure:
 1. An opening paragraph (no heading) of 2 sentences saying what the sheet covers.
 2. 4 to 7 ## sections. Favour markdown tables, compact bullet lists, formulas in inline code and very short code snippets over prose. Include sensible defaults, rules of thumb (labelled as rules of thumb) and "use X when ..." guidance.
-3. ## Quick self-test with 5 short questions and one-line answers as a bullet list.
+3. "## Quick self-test": 5 short questions and one-line answers as a bullet list.
 {faqs_line}
 TXT,
         'compare' => <<<'TXT'
 Write a side-by-side comparison (900 to 1,400 words). Structure:
 1. An opening paragraph (no heading) of 2 to 3 sentences giving the one-line difference and when each one wins.
-2. ## At a glance (a markdown table comparing at least 7 dimensions)
+2. "## At a glance": a markdown table comparing at least 7 dimensions
 3. One ## section explaining each side in depth (what it is, how it works, strengths, weaknesses)
-4. ## When to choose which (decision guidance with concrete scenarios)
-5. ## How to answer this in an interview (a model 90-second answer in a blockquote)
-6. ## Frequently asked questions with {faqs} questions as ### headings, each answered in 2 to 4 sentences.
+4. "## When to choose which": decision guidance with concrete scenarios
+5. "## How to answer this in an interview": a model 90-second answer in a blockquote
+6. "## Frequently asked questions": {faqs} questions as ### headings, each answered in 2 to 4 sentences.
 TXT,
         'glossary' => <<<'TXT'
 Write a glossary entry (350 to 600 words). Structure:
 1. An opening paragraph (no heading) with a precise 1 to 2 sentence definition. This is used as the summary.
-2. ## Explanation (2 short paragraphs going one level deeper, with a formula in plain text if one exists)
-3. ## Example (a concrete example with numbers or a tiny code snippet)
-4. ## Why it matters in interviews (2 to 4 sentences)
-5. ## Related terms (a bullet list of 3 to 6 related terms, each with a one-line distinction)
+2. "## Explanation": 2 short paragraphs going one level deeper, with a formula in plain text if one exists
+3. "## Example": a concrete example with numbers or a tiny code snippet
+4. "## Why it matters in interviews": 2 to 4 sentences
+5. "## Related terms": a bullet list of 3 to 6 related terms, each with a one-line distinction
 {faqs_line}
 TXT,
     ];
@@ -89,7 +89,7 @@ TXT,
         $faqs = $maxFaq > 0 ? max($minFaq, min($maxFaq, $minFaq + 2)).' to '.$maxFaq : '0';
         $brief = str_replace(
             ['{faqs}', '{faqs_line}'],
-            [$faqs, $maxFaq > 0 ? "Optionally end with ## Frequently asked questions with up to {$maxFaq} questions as ### headings, each answered in 2 to 3 sentences." : ''],
+            [$faqs, $maxFaq > 0 ? "Optionally end with "## Frequently asked questions": up to {$maxFaq} questions as ### headings, each answered in 2 to 3 sentences." : ''],
             self::SECTION_BRIEFS[$topic['section']],
         );
         $links = collect($linkable)->take(40)->map(fn ($l) => "- {$l['title']}: {$l['path']}")->implode("\n");

@@ -89,7 +89,7 @@ jobs:
         run: |
           php artisan library:generate \
             --section="${{ inputs.section }}" --track="${{ inputs.track }}" --only="${{ inputs.only }}" \
-            --limit="${{ inputs.limit || '25' }}" --model="${{ inputs.model }}" --pause=3
+            --limit="${{ inputs.limit || '25' }}" --model="${{ inputs.model }}" --pause=8
 
       - name: Build to check every page renders
         run: php artisan library:build

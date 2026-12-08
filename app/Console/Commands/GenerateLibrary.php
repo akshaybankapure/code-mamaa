@@ -22,7 +22,7 @@ class GenerateLibrary extends Command
         {--limit=10 : Most pages to write in this run}
         {--force : Regenerate pages that already have a file}
         {--model= : Use this model instead of AI_MODEL (a larger model gives more accurate pages)}
-        {--pause=2 : Seconds to wait between pages, to stay under provider rate limits}';
+        {--pause=8 : Seconds to wait between pages, to stay under provider rate limits}';
 
     protected $description = 'Generate free library pages from the topic list with the configured AI provider';
 
