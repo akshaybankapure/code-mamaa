@@ -1,8 +1,14 @@
 <?php
 
+use App\Http\Middleware\BlockCountries;
+use App\Http\Middleware\EnsureHasAccess;
+use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityGate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -13,11 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
+            SecurityGate::class,
         ]);
 
-        //
+        $middleware->alias([
+            'staff' => EnsureStaff::class,
+            'access' => EnsureHasAccess::class,
+            'geo.block' => BlockCountries::class,
+        ]);
+
+        // Payment gateways post webhooks without a CSRF token; they are verified by signature.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

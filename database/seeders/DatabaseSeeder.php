@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(ContentSeeder::class);
+        $this->call([ContentSeeder::class, PlanSeeder::class]);
 
         // Local demo account (password: "password"). Never run the full seeder in production;
         // use `php artisan db:seed --class=ContentSeeder` there instead.
@@ -24,7 +24,15 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Test User',
                 'password' => 'password',
                 'email_verified_at' => now(),
+                'trial_ends_at' => now()->addDays(30),
             ]);
+
+            $admin = User::firstOrCreate(['email' => 'admin@example.com'], [
+                'name' => 'Admin',
+                'password' => 'password',
+                'email_verified_at' => now(),
+            ]);
+            $admin->forceFill(['role' => 'admin'])->save();
         }
     }
 }

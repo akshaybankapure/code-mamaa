@@ -12,8 +12,9 @@ const NAV = [
 ];
 
 export default function AuthenticatedLayout({ header, children }) {
-    const { auth, flash } = usePage().props;
+    const { auth, flash, billing: access } = usePage().props;
     const user = auth.user;
+    const nav = user.is_staff ? [...NAV, { label: 'Admin', route: 'admin.dashboard', match: 'admin.*' }] : NAV;
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -36,7 +37,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                {NAV.map((item) => (
+                                {nav.map((item) => (
                                     <NavLink
                                         key={item.route}
                                         href={route(item.route)}
@@ -80,6 +81,11 @@ export default function AuthenticatedLayout({ header, children }) {
                                             href={route('onboarding.show')}
                                         >
                                             Goals and schedule
+                                        </Dropdown.Link>
+                                        <Dropdown.Link
+                                            href={route('billing.index')}
+                                        >
+                                            Plan and billing
                                         </Dropdown.Link>
                                         <Dropdown.Link
                                             href={route('profile.edit')}
@@ -148,7 +154,7 @@ export default function AuthenticatedLayout({ header, children }) {
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
-                        {NAV.map((item) => (
+                        {nav.map((item) => (
                             <ResponsiveNavLink
                                 key={item.route}
                                 href={route(item.route)}
@@ -172,6 +178,9 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('onboarding.show')}>
                                 Goals and schedule
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('billing.index')}>
+                                Plan and billing
                             </ResponsiveNavLink>
                             <ResponsiveNavLink href={route('profile.edit')}>
                                 Account
@@ -197,6 +206,16 @@ export default function AuthenticatedLayout({ header, children }) {
             )}
 
             <main>
+                {access && !access.paid && !route().current('billing.*') && (
+                    <div className={`border-b px-4 py-2 text-center text-sm ${access.on_trial ? 'border-indigo-100 bg-indigo-50 text-indigo-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                        {access.on_trial
+                            ? `Free trial: ${access.trial_days_left} day${access.trial_days_left === 1 ? '' : 's'} left. `
+                            : 'Your free trial has ended. '}
+                        <Link href={route('billing.index')} className="font-semibold underline">
+                            {access.on_trial ? 'See plans' : 'Choose a plan'}
+                        </Link>
+                    </div>
+                )}
                 {flash?.status && (
                     <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">

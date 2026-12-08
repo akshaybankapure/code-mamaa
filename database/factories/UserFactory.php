@@ -30,7 +30,34 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'trial_ends_at' => now()->addDays(7),
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => 'admin']);
+    }
+
+    public function support(): static
+    {
+        return $this->state(fn () => ['role' => 'support']);
+    }
+
+    public function trialExpired(): static
+    {
+        return $this->state(fn () => ['trial_ends_at' => now()->subDay()]);
+    }
+
+    public function onboarded(string $role = 'ml_engineer'): static
+    {
+        return $this->state(fn () => [
+            'target_role' => $role,
+            'seniority' => 'senior',
+            'interview_date' => now()->addWeeks(4)->toDateString(),
+            'hours_per_week' => 10,
+            'onboarded_at' => now(),
+        ]);
     }
 
     /**

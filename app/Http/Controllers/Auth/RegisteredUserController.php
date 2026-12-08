@@ -41,6 +41,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'trial_ends_at' => config('billing.trial_days') > 0 ? now()->addDays(config('billing.trial_days')) : null,
         ]);
 
         event(new Registered($user));
