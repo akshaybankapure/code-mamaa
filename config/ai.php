@@ -30,7 +30,7 @@ return [
     // Admin content drafting (lessons and question suggestions). Admin-only, still capped per day.
     'content' => [
         'max_tokens' => (int) env('AI_CONTENT_MAX_TOKENS', 4000),
-        'review_max_tokens' => (int) env('AI_CONTENT_REVIEW_MAX_TOKENS', 1200),
+        'review_max_tokens' => (int) env('AI_CONTENT_REVIEW_MAX_TOKENS', 3000),
         'questions_max_tokens' => (int) env('AI_CONTENT_QUESTIONS_MAX_TOKENS', 2500),
         'daily_limit' => (int) env('AI_CONTENT_DAILY_LIMIT', 30),
     ],

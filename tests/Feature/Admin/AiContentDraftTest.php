@@ -363,6 +363,22 @@ MD;
         Http::assertNotSent(fn ($r) => ($r['model'] ?? null) === 'live/model');
     }
 
+    public function test_an_unreadable_review_keeps_the_draft_unpublished_with_a_note(): void
+    {
+        $this->fakeAi(['not json at all']);
+        $skill = $this->skill();
+        $skill->lesson->forceFill(['blocks' => [['id' => 'a1', 'type' => 'markdown', 'text' => 'Too short.']]])->save();
+
+        $this->artisan('content:draft-lessons', ['--skill' => [$skill->slug], '--publish-clean' => true])
+            ->expectsOutputToContain('Drafted 1, published 0, left 1 for review')
+            ->assertSuccessful();
+
+        $lesson = $skill->lesson->fresh();
+        $this->assertSame('ai', $lesson->draft['source']);
+        $this->assertStringContainsString('could not be completed', $lesson->draft['review_notes'][0]['problem']);
+        $this->assertCount(2, $this->sent, 'draft and one review; no revision of an unreadable review');
+    }
+
     public function test_overview_flags_short_lessons_and_ai_drafts(): void
     {
         $lesson = $this->skill()->lesson;

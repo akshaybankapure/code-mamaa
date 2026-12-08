@@ -85,10 +85,11 @@ class ContentDrafter
             .'quiz questions whose marked answer is wrong or ambiguous, code that would not run or does the wrong thing, and maths errors. '
             .'Do not report style preferences. Reply with JSON only: '
             .'{"issues": [{"quote": "short exact quote from the lesson", "problem": "what is wrong", "fix": "the correction"}]} '
-            .'with at most 8 issues, most serious first. Use {"issues": []} if the lesson is correct.';
+            .'with at most 8 issues, most serious first. Keep each quote under 15 words and each problem and fix to one sentence. '
+            .'Use {"issues": []} if the lesson is correct.';
         $user = "Skill: {$skill->name} ({$skill->track->name})\n\nLESSON TITLE: {$title}\n\n".Str::limit(LessonMarkdown::fromBlocks($blocks), 12000);
 
-        $data = JsonReply::parse($this->ask([['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]], 0.1, (int) config('ai.content.review_max_tokens', 1200)));
+        $data = JsonReply::parse($this->ask([['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]], 0.1, (int) config('ai.content.review_max_tokens', 3000)));
         if (! is_array($data['issues'] ?? null)) {
             throw new RuntimeException('The reviewer did not return a readable result. Try again.');
         }
