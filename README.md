@@ -78,14 +78,15 @@ Sessions, cache and queue use the database driver, so no Redis is needed.
 
 `.github/workflows/deploy.yml` builds the app and uploads it over SSH. It only runs when started by hand (Actions > Deploy > Run workflow).
 
-One-time setup on the server (hPanel > Advanced > SSH Access, then SSH in):
+One-time setup:
 
-1. Create a MySQL database and user in hPanel > Databases.
-2. `mkdir -p ~/domains/codemamaa.com/app` and create `~/domains/codemamaa.com/app/.env` from `.env.example` with production values and an `APP_KEY` (`php artisan key:generate --show` locally gives one).
-3. Serve the app's `public/` folder as the web root: back up the old folder, then `cd ~/domains/codemamaa.com && mv public_html public_html.old && ln -s app/public public_html`.
-4. Add the five `DEPLOY_*` secrets listed at the top of the workflow file to the repository.
-5. Run the workflow with **seed** ticked the first time, then unticked for later deploys (seeding resets edited lessons).
-6. Add the cron entry from step 8 above with the app path.
+1. In hPanel: set the website to PHP 8.3, create a MySQL database and user (the app connects to `127.0.0.1`), and turn on SSH Access.
+2. Make a deploy key pair (`ssh-keygen -t ed25519 -f deploy_key -N ""`) and add `deploy_key.pub` in hPanel > Advanced > SSH Access > SSH keys.
+3. Add the repository secrets listed at the top of the workflow file. `DEPLOY_PATH` is `/home/<user>/domains/<domain>/app`. `APP_ENV_FILE` holds the whole production `.env` (from `.env.example`, with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, an `APP_KEY` from `php artisan key:generate --show`, and `DSA_LANGUAGES=javascript,python,cpp,java`). It is only written when the server has no `.env` yet; after that, edit `.env` on the server.
+4. Run the workflow with **seed** ticked the first time, then unticked for later deploys (that seeding resets edited lessons). The DSA problem bank (`DsaSeeder`) is topped up on every deploy and keeps admin edits. The build downloads the Java compiler from teavm.org; if that fails, Java stays hidden.
+5. The first successful deploy moves the old `public_html` to `public_html_backup_<timestamp>` next to it and links `public_html` to the app's `public/` folder. To roll back, remove the link and rename the backup to `public_html`.
+6. Register your account in the app, then make it admin over SSH: `cd ~/domains/<domain>/app && php artisan app:make-admin you@example.com`.
+7. Optional, light cron (hPanel > Cron Jobs): `php /home/<user>/domains/<domain>/app/artisan security:prune` once a day.
 
 ## Payments and free trial
 
