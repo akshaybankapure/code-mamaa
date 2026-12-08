@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AdminAction;
 use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\RoleSkillWeight;
@@ -74,6 +75,8 @@ class ContentSeeder extends Seeder
                     }
 
                     Question::where('skill_id', $skill->id)->delete();
+                    // The extra question bank went with them, so let QuestionBankSeeder load it again.
+                    AdminAction::where('action', QuestionBankSeeder::ACTION)->where('target_type', 'Skill')->where('target_id', $skill->id)->delete();
                     foreach ($s['mcq'] as [$difficulty, $prompt, $options, $answer, $explanation]) {
                         Question::create([
                             'skill_id' => $skill->id,

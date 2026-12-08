@@ -163,6 +163,8 @@ jobs:
             php artisan db:seed --class=PlanSeeder --force
             php artisan db:seed --class=ContentSeeder --force
           fi
+          # Adds each skill's extra practice questions once; admin edits and deletions stick.
+          php artisan db:seed --class=QuestionBankSeeder --force
           php artisan config:cache
           php artisan route:cache
           php artisan view:cache
