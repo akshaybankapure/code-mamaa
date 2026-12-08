@@ -46,6 +46,15 @@ class DsaProblem extends Model
         return $query->where('is_published', true);
     }
 
+    /** Languages offered right now: the configured ones, minus Java while its compiler isn't deployed. */
+    public static function languages(): array
+    {
+        return array_values(array_filter(
+            config('dsa.languages'),
+            fn ($lang) => $lang !== 'java' || is_file(public_path('runner/teavm/runtime-classlib-teavm.bin')),
+        ));
+    }
+
     /** Settings the browser runner needs, for the languages this site offers. */
     public function runnerConfig(): array
     {
@@ -63,7 +72,7 @@ class DsaProblem extends Model
     {
         $starters = $this->starters ?? [];
 
-        return collect(config('dsa.languages'))
+        return collect(self::languages())
             ->mapWithKeys(fn ($lang) => [$lang => $starters[$lang] ?? ''])
             ->all();
     }

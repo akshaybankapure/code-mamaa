@@ -1,90 +1,112 @@
+import { autocompletion, completeAnyWord, completeFromList } from '@codemirror/autocomplete';
+import { indentWithTab } from '@codemirror/commands';
+import { cpp } from '@codemirror/lang-cpp';
+import { java } from '@codemirror/lang-java';
+import { javascript } from '@codemirror/lang-javascript';
+import { python } from '@codemirror/lang-python';
+import { indentUnit } from '@codemirror/language';
+import { Compartment, EditorState, Prec } from '@codemirror/state';
+import { oneDark } from '@codemirror/theme-one-dark';
+import { EditorView, keymap } from '@codemirror/view';
+import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 
-const INDENT = '    ';
+// Extra completions on top of each language's own: the standard-library names people reach
+// for in interviews, plus every word already in the file.
+const WORDS = {
+    javascript: ['Map', 'Set', 'Array', 'Math.max', 'Math.min', 'Math.floor', 'Infinity', 'push', 'pop', 'shift', 'unshift', 'slice', 'splice', 'sort', 'reverse', 'includes', 'indexOf', 'length', 'has', 'get', 'set', 'add', 'delete', 'fill', 'from', 'console.log'],
+    python: ['defaultdict', 'Counter', 'deque', 'heapq', 'heappush', 'heappop', 'heapify', 'bisect_left', 'bisect_right', 'enumerate', 'range', 'len', 'sorted', 'reversed', 'min', 'max', 'sum', 'append', 'appendleft', 'popleft', 'float("inf")', 'List', 'Optional', 'print'],
+    cpp: ['vector', 'unordered_map', 'unordered_set', 'map', 'set', 'pair', 'priority_queue', 'queue', 'stack', 'deque', 'string', 'push_back', 'emplace_back', 'pop_back', 'size', 'empty', 'begin', 'end', 'sort', 'reverse', 'max', 'min', 'INT_MAX', 'INT_MIN', 'auto', 'nullptr', 'cout', 'endl'],
+    java: ['HashMap', 'HashSet', 'ArrayList', 'LinkedList', 'ArrayDeque', 'PriorityQueue', 'TreeMap', 'Deque', 'List', 'Map', 'Set', 'Integer', 'Integer.MAX_VALUE', 'Integer.MIN_VALUE', 'Arrays.sort', 'Arrays.fill', 'Collections.sort', 'Math.max', 'Math.min', 'getOrDefault', 'containsKey', 'put', 'get', 'add', 'offer', 'poll', 'peek', 'size', 'isEmpty', 'length()', 'charAt', 'System.out.println'],
+};
+
+const LANGS = {
+    javascript: () => javascript(),
+    python: () => python(),
+    cpp: () => cpp(),
+    java: () => java(),
+};
+
+function languageExtension(lang) {
+    const support = (LANGS[lang] ?? LANGS.javascript)();
+    const extra = completeFromList(WORDS[lang] ?? []);
+    return [support, support.language.data.of({ autocomplete: extra }), support.language.data.of({ autocomplete: completeAnyWord })];
+}
+
+const lightTheme = EditorView.theme({
+    '&': { backgroundColor: '#ffffff', color: '#1f2937' },
+    '.cm-gutters': { backgroundColor: '#f8fafc', color: '#94a3b8', borderRight: '1px solid #e5e7eb' },
+    '.cm-activeLine': { backgroundColor: '#f5f7ff' },
+    '.cm-activeLineGutter': { backgroundColor: '#eef2ff', color: '#4f46e5' },
+}, { dark: false });
+
+const baseTheme = (fontSize) =>
+    EditorView.theme({
+        '&': { height: '100%', fontSize: `${fontSize}px` },
+        '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: '1.6' },
+        '.cm-content': { paddingBlock: '10px' },
+        '&.cm-focused': { outline: 'none' },
+    });
 
 /**
- * A light code editor: a monospace textarea with line numbers, Tab / Shift+Tab indenting,
- * auto-indent on Enter and Ctrl/Cmd+Enter to run. No extra dependencies to download.
+ * CodeMirror 6 editor: syntax highlighting, autocomplete, bracket matching and auto-closing,
+ * multiple cursors (Alt/Option-click, Ctrl/Cmd-D), search (Ctrl/Cmd-F), code folding, undo history.
+ * Ctrl/Cmd-Enter runs, Ctrl/Cmd-Shift-Enter submits.
  */
-export default function CodeEditor({ value, onChange, onRun, onSubmit, minRows = 18 }) {
-    const area = useRef(null);
-    const gutter = useRef(null);
-    const lines = Math.max(value.split('\n').length, minRows);
+export default function CodeEditor({ value, onChange, language, dark, fontSize = 14, onRun, onSubmit }) {
+    const host = useRef(null);
+    const view = useRef(null);
+    const comps = useRef({ lang: new Compartment(), theme: new Compartment(), size: new Compartment() });
+    const handlers = useRef({ onChange, onRun, onSubmit });
+    handlers.current = { onChange, onRun, onSubmit };
 
     useEffect(() => {
-        const sync = () => gutter.current && (gutter.current.scrollTop = area.current.scrollTop);
-        const el = area.current;
-        el.addEventListener('scroll', sync);
-        return () => el.removeEventListener('scroll', sync);
+        const c = comps.current;
+        view.current = new EditorView({
+            parent: host.current,
+            state: EditorState.create({
+                doc: value,
+                extensions: [
+                    Prec.highest(keymap.of([
+                        { key: 'Mod-Enter', run: () => (handlers.current.onRun?.(), true) },
+                        { key: 'Mod-Shift-Enter', run: () => (handlers.current.onSubmit?.(), true) },
+                    ])),
+                    basicSetup,
+                    keymap.of([indentWithTab]),
+                    indentUnit.of('    '),
+                    EditorState.tabSize.of(4),
+                    autocompletion({ activateOnTyping: true }),
+                    c.lang.of(languageExtension(language)),
+                    c.theme.of(dark ? oneDark : lightTheme),
+                    c.size.of(baseTheme(fontSize)),
+                    EditorView.updateListener.of((u) => u.docChanged && handlers.current.onChange(u.state.doc.toString())),
+                    EditorView.contentAttributes.of({ 'aria-label': 'Code editor' }),
+                ],
+            }),
+        });
+        return () => view.current.destroy();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const replace = (text, start, end, selStart, selEnd = selStart) => {
-        const el = area.current;
-        onChange(value.slice(0, start) + text + value.slice(end));
-        requestAnimationFrame(() => el.setSelectionRange(selStart, selEnd));
-    };
-
-    const onKeyDown = (e) => {
-        const el = e.currentTarget;
-        const { selectionStart: s, selectionEnd: t } = el;
-
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            (e.shiftKey ? onSubmit : onRun)?.();
-            return;
+    // Replace the document when the code changes from outside (language switch, reset).
+    useEffect(() => {
+        const v = view.current;
+        if (v && v.state.doc.toString() !== value) {
+            v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
         }
+    }, [value]);
 
-        if (e.key === 'Tab') {
-            e.preventDefault();
-            const lineStart = value.lastIndexOf('\n', s - 1) + 1;
-            if (s === t && !e.shiftKey) {
-                replace(INDENT, s, t, s + INDENT.length);
-                return;
-            }
-            const block = value.slice(lineStart, t);
-            const changed = e.shiftKey
-                ? block.replace(/^( {1,4}|\t)/gm, '')
-                : block.replace(/^/gm, INDENT);
-            replace(changed, lineStart, t, lineStart, lineStart + changed.length);
-            return;
-        }
+    useEffect(() => {
+        view.current?.dispatch({ effects: comps.current.lang.reconfigure(languageExtension(language)) });
+    }, [language]);
 
-        if (e.key === 'Enter' && !e.shiftKey && s === t) {
-            e.preventDefault();
-            const lineStart = value.lastIndexOf('\n', s - 1) + 1;
-            const line = value.slice(lineStart, s);
-            let indent = line.match(/^\s*/)[0];
-            if (/[{[(:]\s*$/.test(line)) indent += INDENT;
-            replace(`\n${indent}`, s, t, s + 1 + indent.length);
-        }
-    };
+    useEffect(() => {
+        view.current?.dispatch({ effects: comps.current.theme.reconfigure(dark ? oneDark : lightTheme) });
+    }, [dark]);
 
-    return (
-        <div className="flex overflow-hidden rounded-lg border border-gray-800 bg-gray-950 font-mono text-[13px] leading-5">
-            <div
-                ref={gutter}
-                aria-hidden="true"
-                className="select-none overflow-hidden border-r border-gray-800 bg-gray-900 px-2 py-3 text-right text-gray-500"
-            >
-                {Array.from({ length: lines }, (_, i) => (
-                    <div key={i}>{i + 1}</div>
-                ))}
-            </div>
-            <textarea
-                ref={area}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                onKeyDown={onKeyDown}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                autoCorrect="off"
-                wrap="off"
-                rows={lines}
-                aria-label="Code editor"
-                className="block w-full resize-none overflow-auto whitespace-pre border-0 bg-transparent px-3 py-3 font-mono text-[13px] leading-5 text-gray-100 caret-indigo-400 focus:ring-0"
-                style={{ tabSize: 4, maxHeight: '32rem' }}
-            />
-        </div>
-    );
+    useEffect(() => {
+        view.current?.dispatch({ effects: comps.current.size.reconfigure(baseTheme(fontSize)) });
+    }, [fontSize]);
+
+    return <div ref={host} className="h-full min-h-0 overflow-hidden" />;
 }
