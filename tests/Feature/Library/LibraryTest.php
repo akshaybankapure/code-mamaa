@@ -229,4 +229,17 @@ class LibraryTest extends TestCase
         $this->expectException(QuotaExhausted::class);
         (new Generator($client, app(Library::class)))->generate(['section' => 'glossary', 'slug' => 'x', 'title' => 'X'], []);
     }
+
+    public function test_a_request_over_the_per_minute_limit_is_retried_smaller(): void
+    {
+        Http::fake(['*' => Http::sequence()
+            ->push(['error' => ['message' => 'Request too large for model `m` in organization `org_abc123` on tokens per minute (TPM): Limit 8000, Requested 8409, please reduce']], 413)
+            ->push(['choices' => [['message' => ['content' => 'ok']]], 'usage' => ['total_tokens' => 10]], 200),
+        ]);
+        $client = new ThrottledClient('https://ai.test/v1', 'key', 'model', sleeper: fn () => null);
+
+        $this->assertSame('ok', $client->chat([['role' => 'user', 'content' => 'hi']], 0.1, 6000));
+        Http::assertSent(fn ($r) => $r['max_completion_tokens'] === 5291);
+        $this->assertSame('org_… x', ThrottledClient::redact('org_abc123 x'));
+    }
 }

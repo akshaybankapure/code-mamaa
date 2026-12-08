@@ -78,9 +78,16 @@ class ThrottledClient
      */
     public function chat(array $messages, float $temperature, int $maxTokens, ?string $reasoningEffort = null): string
     {
-        $estimate = (int) (mb_strlen(implode("\n", array_column($messages, 'content'))) / 3.5) + (int) ($maxTokens * 0.6);
+        $prompt = (int) (mb_strlen(implode("\n", array_column($messages, 'content'))) / 3.5);
+        // Free plans count prompt + max_completion_tokens against the per-minute limit and refuse
+        // (413) a single request above it, so keep the completion cap inside that limit.
+        $tpm = (int) ($this->limits['tokens per minute'] ?? 0);
+        if ($tpm > 0) {
+            $maxTokens = min($maxTokens, max(1000, $tpm - $prompt - 400));
+        }
 
         for ($attempt = 1; ; $attempt++) {
+            $estimate = $prompt + (int) ($maxTokens * 0.6);
             $this->waitForBudget($estimate);
 
             try {
@@ -108,7 +115,7 @@ class ThrottledClient
             if ($response->status() === 429 || $response->status() === 503) {
                 $wait = $this->retryAfter($response);
                 // Keep the provider's explanation for the log, minus account identifiers (CI logs can be public).
-                $this->lastLimitMessage = mb_substr(preg_replace('/\b(org|proj|user)_[A-Za-z0-9]+/', '$1_…', (string) $response->json('error.message', '')), 0, 300);
+                $this->lastLimitMessage = mb_substr(self::redact((string) $response->json('error.message', '')), 0, 300);
                 if ($wait > $this->maxWait) {
                     throw new QuotaExhausted(sprintf('Rate limited for another %d minutes (%s).', ceil($wait / 60), $this->lastLimitMessage ?: 'likely the daily quota'));
                 }
@@ -119,13 +126,20 @@ class ThrottledClient
 
                 continue;
             }
+            if ($response->status() === 413 && $attempt < 4
+                && preg_match('/Limit (\d+), Requested (\d+)/', (string) $response->json('error.message', ''), $m)) {
+                $maxTokens = max(1000, $maxTokens - ((int) $m[2] - (int) $m[1]) - 300);
+                $this->limits['tokens per minute'] ??= $m[1];
+
+                continue;
+            }
             if ($response->failed()) {
                 if ($response->serverError() && $attempt < 4) {
                     $this->pause(15 * $attempt, 'server error '.$response->status());
 
                     continue;
                 }
-                throw new RuntimeException('AI request failed with status '.$response->status().': '.mb_substr((string) $response->json('error.message', ''), 0, 200));
+                throw new RuntimeException('AI request failed with status '.$response->status().': '.mb_substr(self::redact((string) $response->json('error.message', '')), 0, 200));
             }
 
             $this->tokensUsed += (int) $response->json('usage.total_tokens', 0);
@@ -187,6 +201,12 @@ class ThrottledClient
         $reset = self::duration($response->header('x-ratelimit-reset-tokens'));
 
         return $reset > 0 ? $reset + 1 : 20;
+    }
+
+    /** Remove account identifiers from provider messages (CI logs can be public). */
+    public static function redact(string $message): string
+    {
+        return (string) preg_replace('/\b(org|proj|user)_[A-Za-z0-9]+/', '$1_…', $message);
     }
 
     /** Parse durations such as "7.66s", "2m59.56s", "1h2m3s" or "350ms" into seconds. */
