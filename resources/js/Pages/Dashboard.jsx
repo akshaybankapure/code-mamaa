@@ -1,4 +1,5 @@
 import { Badge, Card, Header, Meter, PageShell } from '@/Components/Learning/ui';
+import StreakCard from '@/Components/Learning/StreakCard';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 
@@ -8,7 +9,7 @@ function daysUntil(date) {
     return diff;
 }
 
-export default function Dashboard({ role, interviewDate, hasAssessment, inProgressAssessment, readiness, recentMocks }) {
+export default function Dashboard({ role, interviewDate, hasAssessment, inProgressAssessment, readiness, recentMocks, activity, dailyProblem }) {
     const days = daysUntil(interviewDate);
 
     return (
@@ -41,6 +42,8 @@ export default function Dashboard({ role, interviewDate, hasAssessment, inProgre
                         </button>
                     </Card>
                 ) : null}
+
+                <StreakCard activity={activity} dailyProblem={dailyProblem} nextLesson={readiness.next_actions.find((a) => a.kind === 'lesson')} />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <Card className="lg:col-span-1">
