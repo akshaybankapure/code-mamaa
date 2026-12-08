@@ -2,9 +2,10 @@
 
 return [
     // Languages learners can pick. Code runs in the learner's browser, so these cost the server nothing.
-    // Java needs its compiler files self-hosted: run `npm run runner:java` before `npm run build`,
-    // then add "java" here (or set DSA_LANGUAGES=javascript,python,cpp,java).
-    'languages' => array_values(array_filter(array_map('trim', explode(',', (string) env('DSA_LANGUAGES', 'javascript,python,cpp'))))),
+    // Each runtime downloads only when a learner first runs that language. Java needs its compiler
+    // self-hosted in public/runner/teavm/ (`npm run build` fetches it); while those files are
+    // missing, Java is left out of the list automatically.
+    'languages' => array_values(array_filter(array_map('trim', explode(',', (string) env('DSA_LANGUAGES', 'javascript,python,cpp,java'))))),
 
     'language_labels' => [
         'javascript' => 'JavaScript',
