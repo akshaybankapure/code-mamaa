@@ -14,6 +14,7 @@ use App\Services\Content\LessonBlocks;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -117,11 +118,11 @@ class DraftLessons extends Command
                 $draft = $drafter->draftLesson($skill);
                 $notes = [];
                 if (! $this->option('no-review')) {
-                    $notes = $drafter->reviewLesson($skill, $draft['title'], $draft['blocks']);
-                    if ($notes) {
+                    $notes = $this->review($drafter, $skill, $draft);
+                    if ($notes && ! self::unreviewed($notes)) {
                         $this->line('  review found '.count($notes).' issue(s); revising');
                         $draft = $drafter->reviseLesson($skill, $draft['title'], $draft['blocks'], $notes);
-                        $notes = $drafter->reviewLesson($skill, $draft['title'], $draft['blocks']);
+                        $notes = $this->review($drafter, $skill, $draft);
                     }
                 }
             } catch (AiRateLimited $e) {
@@ -168,6 +169,28 @@ class DraftLessons extends Command
         $this->summary($done, $published, $flagged, $failed);
 
         return $failed > 0 && $done === 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * The review's notes. A reply that can't be read (a rate limit aside) doesn't throw the draft
+     * away: it is kept with a note saying it still needs a review, so it is never auto-published.
+     */
+    private function review(ContentDrafter $drafter, Skill $skill, array $draft): array
+    {
+        try {
+            return $drafter->reviewLesson($skill, $draft['title'], $draft['blocks']);
+        } catch (AiRateLimited $e) {
+            throw $e;
+        } catch (RuntimeException $e) {
+            $this->line('  the review could not be read; keeping the draft for a person to review');
+
+            return [['quote' => '', 'problem' => Str::limit('The automatic review could not be completed: '.$e->getMessage(), 500), 'fix' => 'Review this lesson by hand before publishing.', 'unreviewed' => true]];
+        }
+    }
+
+    private static function unreviewed(array $notes): bool
+    {
+        return (bool) ($notes[0]['unreviewed'] ?? false);
     }
 
     private function pickModel(OpenAiCompatibleClient $ai, string $wanted): ?string
