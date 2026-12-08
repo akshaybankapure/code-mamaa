@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Console\Commands\DraftLessons;
 use App\Models\AdminAction;
+use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Models\User;
@@ -377,6 +378,34 @@ MD;
         $this->assertSame('ai', $lesson->draft['source']);
         $this->assertStringContainsString('could not be completed', $lesson->draft['review_notes'][0]['problem']);
         $this->assertCount(2, $this->sent, 'draft and one review; no revision of an unreadable review');
+    }
+
+    public function test_daily_token_share_stops_the_job_and_counts_across_runs(): void
+    {
+        config(['ai.base_url' => 'https://api.example.test/v1', 'ai.api_key' => 'k', 'ai.model' => 'live/model', 'ai.stream' => false]);
+        $this->app->forgetInstance(AiClient::class);
+        Http::fake([
+            'api.example.test/v1/chat/completions' => fn ($r) => Http::response(['usage' => ['total_tokens' => 20000], 'choices' => [['message' => [
+                'content' => str_contains($r['messages'][0]['content'], 'reviewing a lesson') ? '{"issues": []}' : self::LESSON,
+            ]]]]),
+        ]);
+        $slugs = Skill::whereHas('lesson')->orderBy('id')->take(4)->pluck('slug')->all();
+
+        // 40k per lesson (draft + review): a lesson starts only while 25k more fits, so two run.
+        $this->artisan('content:draft-lessons', ['--skill' => $slugs, '--model' => 'bulk/model', '--daily-tokens' => 70000])
+            ->expectsOutputToContain('used 80000 of its 70000 tokens')
+            ->assertExitCode(DraftLessons::QUOTA_SPENT);
+        $this->assertSame(2, Lesson::whereNotNull('draft')->count());
+
+        // A later run inside the same 24 hours starts with the spend already counted.
+        $this->artisan('content:draft-lessons', ['--skill' => $slugs, '--model' => 'bulk/model', '--daily-tokens' => 70000])
+            ->assertExitCode(DraftLessons::QUOTA_SPENT);
+        $this->assertSame(2, Lesson::whereNotNull('draft')->count());
+
+        $this->travel(25)->hours();
+        $this->artisan('content:draft-lessons', ['--skill' => $slugs, '--model' => 'bulk/model', '--daily-tokens' => 70000])
+            ->assertSuccessful();
+        $this->assertSame(4, Lesson::whereNotNull('draft')->count());
     }
 
     public function test_overview_flags_short_lessons_and_ai_drafts(): void
