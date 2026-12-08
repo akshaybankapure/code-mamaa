@@ -6,7 +6,7 @@ name: Deploy
 #   DEPLOY_HOST   server IP from hPanel > Advanced > SSH Access
 #   DEPLOY_PORT   SSH port from the same page (Hostinger uses 65002)
 #   DEPLOY_USER   SSH username, e.g. u123456789
-#   DEPLOY_KEY    private SSH key; add its public half in hPanel > SSH Access > SSH keys
+#   DEPLOY_KEY    private SSH key (whole file, or base64 of it); add its public half in hPanel > SSH Access > SSH keys
 #   DEPLOY_PATH   app folder outside the web root, e.g. /home/u123456789/domains/codemamaa.com/app
 #   APP_ENV_FILE  optional: full production .env, written to DEPLOY_PATH/.env only when that file is missing
 # After the first deploy the .env file lives only on the server and is edited there.
@@ -82,17 +82,28 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          # Accept the key as pasted (Windows line endings and stray blank lines are cleaned up)
+          # or base64-encoded on one line (base64 < deploy_key), which survives any copy and paste.
+          KEY="$(printf '%s' "$DEPLOY_KEY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed '/^$/d')"
+          case "$KEY" in
+            -----BEGIN*) printf '%s\n' "$KEY" > ~/.ssh/deploy_key ;;
+            *) printf '%s' "$KEY" | tr -d ' \n' | base64 -d > ~/.ssh/deploy_key ;;
+          esac
           chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::DEPLOY_KEY is not a valid private key without a passphrase. Paste the whole private key file, or its base64 (base64 < deploy_key)."
+            exit 1
+          fi
+          echo "Deploy key fingerprint: $(ssh-keygen -l -f ~/.ssh/deploy_key | cut -d' ' -f2)"
           ssh-keyscan -p "$SSH_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
 
       - name: Put site in maintenance mode
-        run: ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" "cd '$APP_PATH' 2>/dev/null && test -f artisan && php artisan down --retry=15 || true"
+        run: ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" "cd '$APP_PATH' 2>/dev/null && test -f artisan && php artisan down --retry=15 || true"
 
       - name: Upload files
         run: |
           rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
+            -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p $SSH_PORT" \
             --exclude='/.git' --exclude='/.github' --exclude='/node_modules' --exclude='/tests' \
             --exclude='/.env' --exclude='/storage/' --exclude='/public/storage' \
             ./ "$SSH_TARGET:$APP_PATH/"
@@ -102,13 +113,13 @@ jobs:
           APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
         run: |
           if [ -n "$APP_ENV_FILE" ]; then
-            printf '%s\n' "$APP_ENV_FILE" | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+            printf '%s\n' "$APP_ENV_FILE" | ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
               "cd '$APP_PATH' && if [ ! -f .env ]; then umask 077; cat > .env; echo 'Wrote .env'; else cat > /dev/null; echo '.env already there, left unchanged'; fi"
           fi
 
       - name: Migrate, cache and go live
         run: |
-          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
             "APP_PATH='$APP_PATH' SEED='$SEED' bash -se" <<'REMOTE'
           set -e
           cd "$APP_PATH"
