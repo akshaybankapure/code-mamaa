@@ -26,6 +26,7 @@ class GenerateLibrary extends Command
         {--only= : Comma-separated slugs to generate}
         {--limit=10 : Most pages to write in this run}
         {--max-minutes=150 : Stop starting new pages after this many minutes}
+        {--token-budget=0 : Stop starting new pages once this many tokens are used (0 = no cap); keeps quota free for the live app}
         {--force : Regenerate pages that already have a file}
         {--model= : Use this model instead of AI_MODEL}
         {--reasoning= : reasoning_effort to send (empty uses AI_REASONING_EFFORT; "none" saves tokens on models that support it)}
@@ -67,6 +68,11 @@ class GenerateLibrary extends Command
         $stoppedByQuota = false;
 
         foreach ($todo as $i => $topic) {
+            $budget = (int) $this->option('token-budget');
+            if ($budget > 0 && $client->tokensUsed + 10000 > $budget) {
+                $this->warn("Token budget of {$budget} reached; the remaining topics stay queued.");
+                break;
+            }
             if (microtime(true) > $deadline) {
                 $this->warn('Time budget used up; the remaining topics stay queued.');
                 break;

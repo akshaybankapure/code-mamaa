@@ -106,7 +106,8 @@ class ThrottledClient
 
             if ($response->status() === 429 || $response->status() === 503) {
                 $wait = $this->retryAfter($response);
-                $this->lastLimitMessage = mb_substr((string) $response->json('error.message', ''), 0, 300);
+                // Keep the provider's explanation for the log, minus account identifiers (CI logs can be public).
+                $this->lastLimitMessage = mb_substr(preg_replace('/\b(org|proj|user)_[A-Za-z0-9]+/', '$1_…', (string) $response->json('error.message', '')), 0, 300);
                 if ($wait > $this->maxWait) {
                     throw new QuotaExhausted(sprintf('Rate limited for another %d minutes (%s).', ceil($wait / 60), $this->lastLimitMessage ?: 'likely the daily quota'));
                 }
