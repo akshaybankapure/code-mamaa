@@ -39,6 +39,7 @@ class DraftLessons extends Command
         {--pause=20 : Seconds to wait between lessons, to stay under the provider rate limit}
         {--model= : Use this model instead of AI_MODEL, so the live features keep their own quota (a comma-separated list picks the first one the provider offers)}
         {--max-tokens= : Cap on tokens per lesson draft (default: ai.content.max_tokens)}
+        {--reasoning-effort= : For reasoning models: low keeps thinking short so the answer fits in the token cap}
         {--publish-clean : Publish drafts the final review passes with no notes}
         {--max-minutes=0 : Stop starting new lessons after this many minutes (0: no limit)}
         {--dry-run : List what would be drafted without calling the model}';
@@ -56,7 +57,7 @@ class DraftLessons extends Command
 
                 return self::FAILURE;
             }
-            $ai = $ai->withModel($model, stream: false);
+            $ai = $ai->withModel($model, stream: false, reasoningEffort: $this->option('reasoning-effort') ?: null);
         }
         $drafter = (new ContentDrafter($ai))
             ->withBackoff([10, 30, 60, 120])
@@ -179,6 +180,7 @@ class DraftLessons extends Command
         if ($offered === []) {
             return $choices[0];
         }
+        $this->line('Models offered: '.implode(', ', $offered));
         foreach ($choices as $choice) {
             if (in_array($choice, $offered, true)) {
                 return $choice;

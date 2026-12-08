@@ -51,7 +51,7 @@ class OpenAiCompatibleClient implements AiClient
     }
 
     /** A copy that talks to another model (and optionally streams differently), e.g. for bulk jobs. */
-    public function withModel(?string $model, ?bool $stream = null): static
+    public function withModel(?string $model, ?bool $stream = null, ?string $reasoningEffort = null): static
     {
         $copy = clone $this;
         if (filled($model) && $model !== $this->model) {
@@ -61,6 +61,9 @@ class OpenAiCompatibleClient implements AiClient
         }
         if ($stream !== null) {
             $copy->options['stream'] = $stream;
+        }
+        if (filled($reasoningEffort)) {
+            $copy->options['reasoning_effort'] = $reasoningEffort;
         }
 
         return $copy;
@@ -117,13 +120,13 @@ class OpenAiCompatibleClient implements AiClient
             'stream' => $stream,
         ], fn ($v) => $v !== null);
 
-        $response = Http::withToken($this->apiKey)
-            ->acceptJson()
-            ->timeout($this->timeout)
-            ->withOptions(['stream' => $stream])
-            // Retry blips and server errors, but not a 429: retrying straight away only burns more quota.
-            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->status() === 429), throw: false)
-            ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
+        $response = $this->send($payload, $stream);
+        if ($response->status() === 400 && isset($payload['reasoning_effort'])
+            && str_contains(strtolower(self::errorMessage($response)), 'reasoning')) {
+            // This model has no reasoning setting: ask once more without it.
+            unset($payload['reasoning_effort']);
+            $response = $this->send($payload, $stream);
+        }
 
         if ($response->status() === 429) {
             $asked = (int) $response->header('Retry-After') ?: (int) config('ai.cooldown_seconds', 30);
@@ -141,8 +144,23 @@ class OpenAiCompatibleClient implements AiClient
         $text = $stream
             ? $this->readStream($response)
             : (string) $response->json('choices.0.message.content', '');
+        if (trim($text) === '' && ! $stream && $response->json('choices.0.finish_reason') === 'length') {
+            // Reasoning models can spend the whole token budget thinking and never answer.
+            throw new RuntimeException('The model ran out of tokens before it answered. Allow more tokens or use a lower reasoning effort.');
+        }
 
         return ReasoningFilter::strip($text);
+    }
+
+    private function send(array $payload, bool $stream): Response
+    {
+        return Http::withToken($this->apiKey)
+            ->acceptJson()
+            ->timeout($this->timeout)
+            ->withOptions(['stream' => $stream])
+            // Retry blips and server errors, but not 4xx: a 429 retried straight away only burns more quota.
+            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->clientError()), throw: false)
+            ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
     }
 
     private static function errorMessage(Response $response): string
