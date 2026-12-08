@@ -21,13 +21,14 @@ class ProposeLibraryTopics extends Command
         {track? : Track key, e.g. deep-learning}
         {--count=20 : How many topics to ask for}
         {--fill : Top every section and track up to the planned counts in config/library.php}
-        {--model= : Use this model instead of AI_MODEL}';
+        {--model= : Use this model instead of AI_MODEL}
+        {--reasoning= : reasoning_effort to send (empty uses AI_REASONING_EFFORT)}';
 
     protected $description = 'Propose new library topics and add them to topics.json';
 
     public function handle(Library $library): int
     {
-        $ai = ThrottledClient::fromConfig($this->option('model') ?: null);
+        $ai = ThrottledClient::fromConfig($this->option('model') ?: null, $this->option('reasoning') ?: null);
         $ai->log = fn ($line) => $this->line($line);
         if (! $ai->enabled()) {
             $this->error('Set AI_BASE_URL, AI_API_KEY and AI_MODEL in .env first.');

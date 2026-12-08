@@ -110,7 +110,9 @@ jobs:
         env:
           # A lighter model (its own free quota) plans topics, so the main model's quota goes to pages.
           LIBRARY_LIGHT_MODEL: ${{ vars.LIBRARY_LIGHT_MODEL || 'openai/gpt-oss-20b' }}
-        run: php artisan library:topics --fill --model="$LIBRARY_LIGHT_MODEL"
+        # A failure here never blocks page generation for topics already planned.
+        continue-on-error: true
+        run: php artisan library:topics --fill --model="$LIBRARY_LIGHT_MODEL" --reasoning=low
 
       - name: Generate pages
         env:
