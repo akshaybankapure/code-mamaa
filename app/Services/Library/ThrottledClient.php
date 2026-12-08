@@ -58,7 +58,8 @@ class ThrottledClient
             (string) config('ai.base_url'),
             (string) config('ai.api_key'),
             (string) ($model ?: config('ai.model')),
-            $reasoningEffort ?? (filled(config('ai.reasoning_effort')) ? config('ai.reasoning_effort') : null),
+            // The app's own setting only applies to the app's model; another model gets none unless asked.
+            $reasoningEffort ?? (filled(config('ai.reasoning_effort')) && (! $model || $model === config('ai.model')) ? config('ai.reasoning_effort') : null),
         );
     }
 
