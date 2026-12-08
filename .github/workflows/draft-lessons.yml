@@ -48,8 +48,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Not AI_MODEL (the live tutor's). Each model has its own free-tier quota; the run logs which ones the provider offers.
-  DEFAULT_MODELS: 'openai/gpt-oss-120b,openai/gpt-oss-20b'
+  # First one the provider offers wins; the run logs the full list. Kept off AI_MODEL (the live tutor's)
+  # and, where possible, off the library generator's gpt-oss models, since each model has its own daily quota.
+  DEFAULT_MODELS: 'moonshotai/kimi-k2-instruct-0905,meta-llama/llama-4-maverick-17b-128e-instruct,llama-3.3-70b-versatile,qwen/qwen3-32b,meta-llama/llama-4-scout-17b-16e-instruct,openai/gpt-oss-120b'
 
 jobs:
   draft:

@@ -120,13 +120,13 @@ class OpenAiCompatibleClient implements AiClient
             'stream' => $stream,
         ], fn ($v) => $v !== null);
 
-        $response = Http::withToken($this->apiKey)
-            ->acceptJson()
-            ->timeout($this->timeout)
-            ->withOptions(['stream' => $stream])
-            // Retry blips and server errors, but not a 429: retrying straight away only burns more quota.
-            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->status() === 429), throw: false)
-            ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
+        $response = $this->send($payload, $stream);
+        if ($response->status() === 400 && isset($payload['reasoning_effort'])
+            && str_contains(strtolower(self::errorMessage($response)), 'reasoning')) {
+            // This model has no reasoning setting: ask once more without it.
+            unset($payload['reasoning_effort']);
+            $response = $this->send($payload, $stream);
+        }
 
         if ($response->status() === 429) {
             $asked = (int) $response->header('Retry-After') ?: (int) config('ai.cooldown_seconds', 30);
@@ -150,6 +150,17 @@ class OpenAiCompatibleClient implements AiClient
         }
 
         return ReasoningFilter::strip($text);
+    }
+
+    private function send(array $payload, bool $stream): Response
+    {
+        return Http::withToken($this->apiKey)
+            ->acceptJson()
+            ->timeout($this->timeout)
+            ->withOptions(['stream' => $stream])
+            // Retry blips and server errors, but not 4xx: a 429 retried straight away only burns more quota.
+            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->clientError()), throw: false)
+            ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
     }
 
     private static function errorMessage(Response $response): string

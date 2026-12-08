@@ -119,6 +119,18 @@ class OpenAiCompatibleClientTest extends TestCase
         cache()->forget($bulk->cooldownKey());
     }
 
+    public function test_a_model_without_a_reasoning_setting_is_asked_again_without_it(): void
+    {
+        $this->configure(stream: false);
+        Http::fake(['api.groq.test/*' => Http::sequence()
+            ->push(['error' => ['message' => '`reasoning_effort` is not supported with this model']], 400)
+            ->push(['choices' => [['message' => ['content' => 'answer']]]])]);
+
+        $this->assertSame('answer', app(AiClient::class)->chat([['role' => 'user', 'content' => 'Hi']]));
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $r) => ! isset($r['reasoning_effort']));
+    }
+
     public function test_stream_error_event_raises(): void
     {
         $this->configure();
