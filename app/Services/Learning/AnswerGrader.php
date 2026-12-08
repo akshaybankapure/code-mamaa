@@ -43,7 +43,7 @@ class AnswerGrader
             ['role' => 'system', 'content' => 'You are a strict but fair senior AI/ML interviewer grading a candidate\'s spoken-style answer. '
                 .'Judge only against the rubric. Reply with JSON only: {"covered":[rubric numbers],"score":0-100,"comment":"two sentences of specific feedback"}.'],
             ['role' => 'user', 'content' => "Question: {$question->prompt}\n\nRubric points:\n{$points}\n\nCandidate answer:\n{$answer}"],
-        ], 0.0, 400);
+        ]);
 
         $data = JsonReply::parse($reply) ?? throw new \RuntimeException('Unparseable grading reply');
         $coveredIdx = collect($data['covered'] ?? [])->map(fn ($n) => (int) $n - 1)->filter(fn ($i) => isset($rubric[$i]));

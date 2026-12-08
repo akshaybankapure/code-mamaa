@@ -18,12 +18,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(AiClient::class, fn () => new OpenAiCompatibleClient(
-            config('ai.base_url'),
-            config('ai.api_key'),
-            config('ai.model'),
-            config('ai.timeout'),
-        ));
+        $this->app->singleton(AiClient::class, fn () => OpenAiCompatibleClient::fromConfig());
     }
 
     /**

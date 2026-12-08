@@ -237,7 +237,7 @@ class LearningLoopTest extends TestCase
                 return true;
             }
 
-            public function chat(array $messages, float $temperature = 0.3, int $maxTokens = 800): string
+            public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
             {
                 return 'Here you go: {"covered":[1,2],"score":55,"comment":"Good start."}';
             }
@@ -262,7 +262,7 @@ class LearningLoopTest extends TestCase
                 return true;
             }
 
-            public function chat(array $messages, float $temperature = 0.3, int $maxTokens = 800): string
+            public function chat(array $messages, ?float $temperature = null, ?int $maxTokens = null): string
             {
                 throw new \RuntimeException('provider down');
             }
