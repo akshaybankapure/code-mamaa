@@ -213,7 +213,7 @@ TXT;
         $reply = trim(preg_replace('/^```(?:markdown|md)?\s*\n(.*)\n```\s*$/s', '$1', trim($reply)));
         $title = $skill->name;
         if (preg_match('/^\s*TITLE:\s*(.+)$/mi', $reply, $m)) {
-            $title = Str::limit(trim($m[1], " *#\""), 200, '');
+            $title = Str::limit(trim($m[1], ' *#"'), 200, '');
             $reply = preg_replace('/^\s*TITLE:.*$/mi', '', $reply, 1);
         }
         $blocks = LessonBlocks::clean(LessonMarkdown::toBlocks($reply));

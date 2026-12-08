@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -78,7 +79,7 @@ class OpenAiCompatibleClient implements AiClient
             ->timeout($this->timeout)
             ->withOptions(['stream' => $stream])
             // Retry blips and server errors, but not a 429: retrying straight away only burns more quota.
-            ->retry(2, 500, fn ($e) => ! ($e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 429), throw: false)
+            ->retry(2, 500, fn ($e) => ! ($e instanceof RequestException && $e->response->status() === 429), throw: false)
             ->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
 
         if ($response->status() === 429) {

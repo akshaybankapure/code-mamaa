@@ -154,6 +154,9 @@ class Builder
             'trackLabel' => $page->track ? (config('library.tracks')[$page->track] ?? null) : null,
             'crumbs' => $crumbs,
             'related' => $this->related($page),
+            // DSA pattern pages link to the matching problem set in the app (login required).
+            'practice' => $page->section === 'dsa-patterns' && isset(config('dsa.patterns', [])[$page->slug])
+                ? $this->home().'/dsa?pattern='.$page->slug : null,
             'prev' => $index !== false && $index > 0 ? $sectionPages[$index - 1] : null,
             'next' => $index !== false && $index < $sectionPages->count() - 1 ? $sectionPages[$index + 1] : null,
             'meta' => $this->meta($page->title.' | '.config('library.brand'), $page->description, $this->url($page->section, $page->slug), 'article', $jsonLd, $page->indexable()),

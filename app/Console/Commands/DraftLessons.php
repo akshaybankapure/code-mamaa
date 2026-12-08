@@ -6,7 +6,6 @@ use App\Models\AdminAction;
 use App\Models\Lesson;
 use App\Models\Skill;
 use App\Services\Content\ContentDrafter;
-use App\Services\Content\LessonBlocks;
 use Illuminate\Console\Command;
 use Illuminate\Support\Sleep;
 use RuntimeException;

@@ -37,7 +37,7 @@ class LessonMarkdown
 
             if (preg_match('/^(#{1,3})\s+(.+)$/', $trim, $m)) {
                 $flush();
-                $blocks[] = ['type' => 'heading', 'level' => strlen($m[1]) === 3 ? 3 : 2, 'text' => trim($m[2], " #")];
+                $blocks[] = ['type' => 'heading', 'level' => strlen($m[1]) === 3 ? 3 : 2, 'text' => trim($m[2], ' #')];
 
                 continue;
             }

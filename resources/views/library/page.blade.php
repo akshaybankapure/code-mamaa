@@ -25,6 +25,12 @@
       <ul>@foreach ($related as $r)<li><a href="{{ $libraryUrl }}{{ $r->section }}/{{ $r->slug }}/">{{ $r->title }}</a></li>@endforeach</ul>
     </div>
     @endif
+    @if ($practice)
+    <div class="box side-cta">
+      <p><strong>Practise this pattern</strong> on hand-picked problems in a full code editor.</p>
+      <a class="btn" href="{{ $practice }}">Practise {{ strtolower($page->title) }}</a>
+    </div>
+    @endif
     <div class="box side-cta">
       <p><strong>Interviewing soon?</strong> Find out which of these topics you actually need to study.</p>
       <a class="btn" href="{{ $home }}{{ $cta['path'] }}?from=library-side">Free skill assessment</a>
