@@ -29,6 +29,10 @@ on:
         description: 'Optional cap on tokens per lesson draft'
         type: string
         default: ''
+      reasoning_effort:
+        description: 'For reasoning models (low, medium, high); empty for models without it'
+        type: string
+        default: 'low'
       publish:
         description: 'Publish drafts the review passes cleanly'
         type: boolean
@@ -44,7 +48,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEFAULT_MODELS: 'moonshotai/kimi-k2-instruct-0905,moonshotai/kimi-k2-instruct,llama-3.3-70b-versatile,openai/gpt-oss-20b'
+  # Not AI_MODEL (the live tutor's). Each model has its own free-tier quota; the run logs which ones the provider offers.
+  DEFAULT_MODELS: 'openai/gpt-oss-120b,openai/gpt-oss-20b'
 
 jobs:
   draft:
@@ -58,6 +63,7 @@ jobs:
       LIMIT: ${{ inputs.limit || '6' }}
       MAX_MINUTES: ${{ inputs.max_minutes || '100' }}
       MAX_TOKENS: ${{ inputs.max_tokens }}
+      REASONING: ${{ github.event_name == 'schedule' && 'low' || inputs.reasoning_effort }}
       PUBLISH: ${{ (github.event_name == 'schedule' || inputs.publish) && '1' || '0' }}
     steps:
       - name: Check inputs
@@ -67,6 +73,7 @@ jobs:
           done
           M="${MODELS:-$DEFAULT_MODELS}"
           if ! printf '%s' "$M" | grep -qE '^[A-Za-z0-9._/:, -]+$'; then echo "::error::models has unexpected characters"; exit 1; fi
+          case "$REASONING" in ''|low|medium|high) ;; *) echo "::error::reasoning_effort must be low, medium, high or empty"; exit 1 ;; esac
           echo "MODELS=$M" >> "$GITHUB_ENV"
 
       - name: Set up SSH
@@ -88,7 +95,7 @@ jobs:
         run: |
           set +e
           ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ServerAliveInterval=30 -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_TARGET" \
-            "cd '$APP_PATH' && php artisan content:draft-lessons --no-interaction --pause=30 --limit='$LIMIT' --max-minutes='$MAX_MINUTES' --model='$MODELS' ${MAX_TOKENS:+--max-tokens=$MAX_TOKENS} $([ "$PUBLISH" = 1 ] && echo --publish-clean)"
+            "cd '$APP_PATH' && php artisan content:draft-lessons --no-interaction --pause=30 --limit='$LIMIT' --max-minutes='$MAX_MINUTES' --model='$MODELS' ${MAX_TOKENS:+--max-tokens=$MAX_TOKENS} ${REASONING:+--reasoning-effort=$REASONING} $([ "$PUBLISH" = 1 ] && echo --publish-clean)"
           code=$?
           if [ "$code" = 3 ]; then
             echo "::notice::The model's quota is spent for now; the next run carries on."

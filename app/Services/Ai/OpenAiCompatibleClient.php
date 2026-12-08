@@ -51,7 +51,7 @@ class OpenAiCompatibleClient implements AiClient
     }
 
     /** A copy that talks to another model (and optionally streams differently), e.g. for bulk jobs. */
-    public function withModel(?string $model, ?bool $stream = null): static
+    public function withModel(?string $model, ?bool $stream = null, ?string $reasoningEffort = null): static
     {
         $copy = clone $this;
         if (filled($model) && $model !== $this->model) {
@@ -61,6 +61,9 @@ class OpenAiCompatibleClient implements AiClient
         }
         if ($stream !== null) {
             $copy->options['stream'] = $stream;
+        }
+        if (filled($reasoningEffort)) {
+            $copy->options['reasoning_effort'] = $reasoningEffort;
         }
 
         return $copy;
@@ -141,6 +144,10 @@ class OpenAiCompatibleClient implements AiClient
         $text = $stream
             ? $this->readStream($response)
             : (string) $response->json('choices.0.message.content', '');
+        if (trim($text) === '' && ! $stream && $response->json('choices.0.finish_reason') === 'length') {
+            // Reasoning models can spend the whole token budget thinking and never answer.
+            throw new RuntimeException('The model ran out of tokens before it answered. Allow more tokens or use a lower reasoning effort.');
+        }
 
         return ReasoningFilter::strip($text);
     }

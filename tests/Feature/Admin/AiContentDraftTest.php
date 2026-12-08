@@ -355,11 +355,11 @@ MD;
         ]);
         $skill = $this->skill();
 
-        $this->artisan('content:draft-lessons', ['--skill' => [$skill->slug], '--model' => 'gone/model, second/choice'])
+        $this->artisan('content:draft-lessons', ['--skill' => [$skill->slug], '--model' => 'gone/model, second/choice', '--reasoning-effort' => 'low'])
             ->expectsOutputToContain('Model: second/choice')->assertSuccessful();
 
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/chat/completions')
-            && $r['model'] === 'second/choice' && $r['stream'] === false && ! isset($r['reasoning_effort']));
+            && $r['model'] === 'second/choice' && $r['stream'] === false && $r['reasoning_effort'] === 'low');
         Http::assertNotSent(fn ($r) => ($r['model'] ?? null) === 'live/model');
     }
 
