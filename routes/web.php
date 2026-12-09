@@ -6,6 +6,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DsaController;
 use App\Http\Controllers\LessonController;
+use App\Http\Controllers\LibraryProgressController;
 use App\Http\Controllers\MockInterviewController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PlanController;
@@ -34,6 +35,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
     Route::get('/billing/return/{payment}', [BillingController::class, 'return'])->name('billing.return');
     Route::post('/billing/confirm/{payment}', [BillingController::class, 'confirm'])->middleware('throttle:20,1')->name('billing.confirm');
+
+    // The free library is open to every signed-in learner, paid or not.
+    Route::get('/my-library', [LibraryProgressController::class, 'index'])->name('library.progress');
+    Route::get('/my-library/reads', [LibraryProgressController::class, 'reads'])->middleware('throttle:120,1')->name('library.reads');
+    Route::post('/my-library/reads', [LibraryProgressController::class, 'store'])->middleware('throttle:60,1')->name('library.reads.store');
 });
 
 Route::get('/content-assets/{name}', [Admin\Content\LessonStudioController::class, 'asset'])->name('content.asset');

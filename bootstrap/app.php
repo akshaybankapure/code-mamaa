@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureHasAccess;
 use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityGate;
+use App\Http\Middleware\SignedInHint;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SecurityGate::class,
+            SignedInHint::class,
         ]);
+
+        // Read by the static library pages to tell whether to load reading progress.
+        $middleware->encryptCookies(except: [SignedInHint::COOKIE]);
 
         $middleware->alias([
             'staff' => EnsureStaff::class,

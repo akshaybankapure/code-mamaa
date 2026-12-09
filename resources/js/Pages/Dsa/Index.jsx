@@ -9,7 +9,7 @@ const DIFF_BAR = { 1: 'bg-emerald-500', 2: 'bg-amber-500', 3: 'bg-rose-500' };
 const OTHER = '_other';
 const anchor = (key) => `pattern-${key}`;
 
-export default function Index({ problems, patterns, tracks, focus, stats, recent }) {
+export default function Index({ problems, patterns, guides = {}, tracks, focus, stats, recent }) {
     const trackOf = (p) => patterns[p.pattern]?.track ?? 'dsa';
     const [track, setTrack] = useState(() => focus.track ?? patterns[focus.pattern]?.track ?? 'dsa');
     const [query, setQuery] = useState('');
@@ -190,7 +190,7 @@ export default function Index({ problems, patterns, tracks, focus, stats, recent
 
                     <div className="space-y-4">
                         {sections.map((s) => (
-                            <PatternSection key={s.key} section={s} highlight={focus.pattern === s.key} filtering={filtering} />
+                            <PatternSection key={s.key} section={s} guide={guides[s.key]} highlight={focus.pattern === s.key} filtering={filtering} />
                         ))}
                         {filtering && shown.length === 0 && (
                             <Card className="text-center text-sm text-gray-500">No problems match these filters.</Card>
@@ -202,7 +202,7 @@ export default function Index({ problems, patterns, tracks, focus, stats, recent
     );
 }
 
-function PatternSection({ section, highlight, filtering }) {
+function PatternSection({ section, guide, highlight, filtering }) {
     const [open, setOpen] = useState(true);
     if (filtering && section.rows.length === 0) return null;
     const pct = section.total ? Math.round((100 * section.solved) / section.total) : 0;
@@ -226,6 +226,11 @@ function PatternSection({ section, highlight, filtering }) {
                     <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                 </svg>
             </button>
+            {open && guide && (
+                <a href={guide} className="flex items-center gap-2 border-t border-gray-100 bg-indigo-50/60 px-5 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 dark:bg-indigo-500/10 dark:text-indigo-300">
+                    Read the free {section.label} pattern guide first →
+                </a>
+            )}
             {open && (
                 <ul className="divide-y divide-gray-100 border-t border-gray-100">
                     {section.rows.map((p) => (

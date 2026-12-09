@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Services\Learning\MasteryService;
+use App\Services\Library\LibraryIndex;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LessonController extends Controller
 {
-    public function show(Request $request, Skill $skill, MasteryService $mastery): Response
+    public function show(Request $request, Skill $skill, MasteryService $mastery, LibraryIndex $library): Response
     {
         $skill->load('track.skills', 'lesson');
         abort_unless($skill->lesson, 404);
@@ -48,6 +49,8 @@ class LessonController extends Controller
             'prev' => $link($i > 0 ? $siblings[$i - 1] : null),
             'next' => $link($siblings[$i + 1] ?? null),
             'check' => $check?->toPublic(),
+            'reading' => $library->relatedTo($skill->track->slug, $skill->name.' '.$skill->slug.' '.$lesson->title)
+                ->map(fn ($e) => ['title' => $e['title'], 'url' => $e['url']]),
             'canEdit' => $request->user()->isAdmin() ? $lesson->id : null,
         ]);
     }

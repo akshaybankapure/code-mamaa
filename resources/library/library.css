@@ -104,3 +104,12 @@ h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 10px; letter-spacing: -0.0
   .top-nav { display: none; }
   h1 { font-size: 28px; }
 }
+
+/* Reading progress for signed-in readers (filled in by library.js). */
+button.btn { border: 0; cursor: pointer; font-family: inherit; }
+.read-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); font-size: 14px; }
+.read-mark[hidden] { display: none; }
+.read-done { color: #059669; font-weight: 600; }
+html.dark .read-done { color: #34d399; }
+.cards li.is-read strong::after { content: " \2713"; color: #059669; }
+html.dark .cards li.is-read strong::after { color: #34d399; }

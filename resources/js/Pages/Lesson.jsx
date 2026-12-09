@@ -50,7 +50,7 @@ function MasteryDot({ value }) {
     return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${value === null || value === undefined ? 'bg-gray-300' : scoreColor(value)}`} />;
 }
 
-function LessonBody({ skill, mastery, lesson, track, prev, next, check, canEdit }) {
+function LessonBody({ skill, mastery, lesson, track, prev, next, check, canEdit, reading = [] }) {
     const { flash } = usePage().props;
     const feedback = check && flash?.feedback?.question_id === check.id ? flash.feedback : null;
     const { data, setData, post, processing, errors } = useForm({ question_id: check?.id, source: 'lesson_check', answer: '' });
@@ -147,6 +147,22 @@ function LessonBody({ skill, mastery, lesson, track, prev, next, check, canEdit 
                                 </div>
                             </form>
                             {feedback && <div className="mt-4"><ExplanationFeedback feedback={feedback} /></div>}
+                        </section>
+                    )}
+
+                    {reading.length > 0 && (
+                        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <h2 className="text-sm font-semibold text-gray-900">Further reading in the free library</h2>
+                                <Link href={route('library.progress')} className="text-xs font-medium text-indigo-600 hover:underline">Your library progress</Link>
+                            </div>
+                            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                                {reading.map((r) => (
+                                    <li key={r.url}>
+                                        <a href={r.url} className="block rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:border-indigo-300 hover:text-indigo-600">{r.title}</a>
+                                    </li>
+                                ))}
+                            </ul>
                         </section>
                     )}
 
