@@ -19,6 +19,7 @@
 <meta name="twitter:description" content="{{ $meta['description'] }}">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="{{ $css }}">
+<script src="{{ $js }}" defer></script>
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 @foreach ($meta['jsonLd'] as $ld)
 <script type="application/ld+json">{!! $ld !!}</script>
@@ -34,7 +35,7 @@
       <a href="{{ $s['url'] }}">{{ $s['label'] }}</a>
       @endforeach
     </nav>
-    <div class="auth">
+    <div class="auth" data-auth>
       <a href="{{ $home }}/login">Log in</a>
       <a class="btn" href="{{ $home }}{{ $cta['path'] }}">Start free</a>
     </div>

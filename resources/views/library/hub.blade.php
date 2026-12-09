@@ -14,7 +14,7 @@
   @if ($s['pages']->isNotEmpty())
   <ul class="cards">
     @foreach ($s['pages'] as $p)
-    <li><a href="{{ $libraryUrl }}{{ $p->section }}/{{ $p->slug }}/"><strong>{{ $p->title }}</strong><span>{{ $p->description }}</span></a></li>
+    <li data-key="{{ $p->section }}/{{ $p->slug }}"><a href="{{ $libraryUrl }}{{ $p->section }}/{{ $p->slug }}/"><strong>{{ $p->title }}</strong><span>{{ $p->description }}</span></a></li>
     @endforeach
   </ul>
   @endif

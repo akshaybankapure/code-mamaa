@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Daily learning activity for streaks, the heatmap and the daily goal. One activity is one answered
- * question (assessment, practice or lesson check), one coding submission or one mock interview answer.
+ * question (assessment, practice or lesson check), one coding submission, one mock interview answer or one free library page read.
  */
 class ActivityService
 {
@@ -60,7 +60,9 @@ class ActivityService
             ->where('mock_interviews.user_id', $user->id)->where('mock_messages.role', 'candidate')
             ->where('mock_messages.created_at', '>=', $since)->pluck('mock_messages.created_at');
 
-        return $practice->merge($assessment)->merge($dsa)->merge($mocks)->filter();
+        $library = DB::table('library_reads')->where('user_id', $user->id)->where('created_at', '>=', $since)->pluck('created_at');
+
+        return $practice->merge($assessment)->merge($dsa)->merge($mocks)->merge($library)->filter();
     }
 
     /** Consecutive active days ending today, or ending yesterday if today has no activity yet. */
