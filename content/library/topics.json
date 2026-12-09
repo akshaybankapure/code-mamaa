@@ -2903,5 +2903,103 @@
         "slug": "sql-federated-learning-data-prep",
         "title": "SQL for federated learning data preparation",
         "angle": "Shows how to partition data by client ID and compute local statistics in SQL, a requirement for federated learning roles."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "mlops",
+        "slug": "model-evaluation-imbalanced-classes",
+        "title": "Model Evaluation under Class Imbalance",
+        "angle": "Quick formulas and thresholds for F1‑macro, balanced accuracy, and precision‑recall curves when positive class is rare."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "mlops",
+        "slug": "early-stopping-validation-strategies",
+        "title": "Early Stopping Criteria and Validation Strategies",
+        "angle": "Concrete rules for patience, monitor metrics, and cross‑validation folds to avoid over‑fitting during training loops."
+    },
+    {
+        "section": "cheat-sheets",
+        "track": "mlops",
+        "slug": "bayesian-optimisation-hyperparameter-tuning",
+        "title": "Hyperparameter Tuning with Bayesian Optimisation",
+        "angle": "Key concepts, acquisition functions, and code snippets for efficient search of continuous and discrete hyperparameters."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "gradient-boosted-tree-feature-importance",
+        "title": "Gradient‑boosted tree feature importance metrics",
+        "angle": "Explain SHAP, Gini, and permutation importance as used in GBM interpretability"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "prompt-to-prompt-transfer",
+        "title": "Prompt‑to‑prompt transfer learning for LLMs",
+        "angle": "Describe how prompting a model with a prompt that itself contains a prompt can improve zero‑shot performance"
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "batch-norm-vs-layer-norm-in-transformer-training",
+        "title": "Batch‑norm vs Layer‑norm in Transformer Training",
+        "angle": "Explain how each normalisation technique affects stability and convergence in transformer‑based models and why interviewers ask about their trade‑offs."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "knowledge-graph-embedding-via-tre-llm-contextualisation",
+        "title": "Knowledge Graph Embedding via TransE for LLM Contextualisation",
+        "angle": "Explain the TransE scoring function, embedding learning, and how it can enrich language models, covering interview topics on graph‑to‑text integration."
+    },
+    {
+        "section": "glossary",
+        "track": "deep-learning",
+        "slug": "early-stopping-criteria-and-monitoring-metrics-in-deep-learn",
+        "title": "Early‑Stopping Criteria and Monitoring Metrics in Deep Learning",
+        "angle": "Discuss patience, validation loss, and alternative metrics, and why interviewers probe candidates on selecting proper stopping rules."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "weight-decay-vs-l2-regularisation-in-deep-learning",
+        "title": "Weight decay versus L2 regularisation in deep learning",
+        "angle": "Clarify the mathematical difference and practical impact of decoupled weight decay (AdamW) compared to traditional L2 regularisation on optimisation dynamics."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "prompt-engineering-fundamentals-for-llms",
+        "title": "Prompt engineering fundamentals for LLMs",
+        "angle": "Explain how prompt design influences model behaviour, with concrete token‑budget examples and typical interview questions on prompt optimisation."
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "model-agnostic-feature-importance-tabular",
+        "title": "Model‑agnostic feature importance for tabular data",
+        "angle": "Explain how permutation importance and SHAP compare, why they matter in interview questions about explainability for tabular models"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "federated-learning-privacy-differential-privacy",
+        "title": "Federated learning privacy guarantees and differential privacy",
+        "angle": "Detail the threat model, DP mechanisms, and how to evaluate privacy loss in federated setups"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "contrastive-learning-sentence-embeddings-simclr",
+        "title": "Contrastive learning for sentence embeddings with SimCLR",
+        "angle": "Describe the SimCLR pipeline, data augmentations, and why it’s useful for NLP embeddings in interviews"
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "statistical-vs-practical-significance-model-comparison",
+        "title": "Statistical significance vs practical significance in model comparison",
+        "angle": "Contrast p‑values, effect sizes, and business impact when evaluating model upgrades"
     }
 ]
