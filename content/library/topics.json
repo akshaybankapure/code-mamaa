@@ -3001,5 +3001,26 @@
         "slug": "statistical-vs-practical-significance-model-comparison",
         "title": "Statistical significance vs practical significance in model comparison",
         "angle": "Contrast p‑values, effect sizes, and business impact when evaluating model upgrades"
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "learning-rate-schedules-transformer-training",
+        "title": "Learning rate schedules for transformer training",
+        "angle": "Defines common LR schedules (step, cosine, warm‑up) and their impact on convergence in large‑scale language models."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "data-leakage-in-machine-learning-pipelines",
+        "title": "Data leakage in machine‑learning pipelines",
+        "angle": "Explains how training‑test contamination occurs, why it breaks model evaluation, and typical interview questions that probe a candidate’s awareness of feature‑engineering pitfalls."
+    },
+    {
+        "section": "glossary",
+        "track": "llm-genai",
+        "slug": "contrastive-learning-for-image-representations",
+        "title": "Contrastive learning for image representations",
+        "angle": "Describes the InfoNCE objective, contrastive data‑augmentation, and how to assess representation quality, useful for interview scenarios on self‑supervised vision models."
     }
 ]
