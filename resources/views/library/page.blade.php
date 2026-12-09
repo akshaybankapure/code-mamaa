@@ -6,6 +6,7 @@
     <h1>{{ $page->title }}</h1>
     @if ($page->updated)<p class="muted small">Updated <time datetime="{{ $page->updated }}">{{ \Illuminate\Support\Carbon::parse($page->updated)->format('j M Y') }}</time></p>@endif
     <div class="prose">{!! $html !!}</div>
+    <div class="read-mark" data-page="{{ $page->section }}/{{ $page->slug }}" hidden></div>
     @include('library.cta')
     <nav class="pager" aria-label="More in {{ $section['label'] }}">
       @if ($prev)<a href="{{ $libraryUrl }}{{ $prev->section }}/{{ $prev->slug }}/"><span>Previous</span>{{ $prev->title }}</a>@else<span></span>@endif

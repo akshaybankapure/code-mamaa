@@ -97,7 +97,7 @@ export default function StreakCard({ activity, dailyProblem, nextLesson }) {
                     <div>
                         <div className="text-sm font-semibold text-gray-900">Today's goal</div>
                         <div className="text-sm text-gray-500">{met ? 'Done. Nice work.' : `${goal - today} more to go`}</div>
-                        <div className="mt-1 max-w-[13rem] text-xs text-gray-400">Questions, coding submissions and mock answers all count</div>
+                        <div className="mt-1 max-w-[13rem] text-xs text-gray-400">Questions, coding, mock answers and library reads all count</div>
                     </div>
                 </div>
 

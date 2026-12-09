@@ -18,6 +18,8 @@ class Builder
 
     private ?string $cssFile = null;
 
+    private ?string $jsFile = null;
+
     /** @var Collection<string, Page>|null */
     private ?Collection $pages = null;
 
@@ -49,6 +51,7 @@ class Builder
             $this->write("{$tmp}/{$section}/index.html", $this->renderSection($section));
         }
         $this->write("{$tmp}/index.html", $this->renderHub());
+        $this->write("{$tmp}/manifest.json", $this->manifest());
 
         $old = $final.'.__old';
         File::deleteDirectory($old);
@@ -100,7 +103,19 @@ class Builder
         $root = $this->outputPath();
         $this->write("{$root}/{$section}/index.html", $this->renderSection($section));
         $this->write("{$root}/index.html", $this->renderHub());
+        $this->write("{$root}/manifest.json", $this->manifest());
         $this->writeSitemap();
+    }
+
+    /** Page list the app reads for reading progress and related links, so it never parses markdown per request. */
+    public function manifest(): string
+    {
+        return json_encode($this->pages()->map(fn (Page $p) => [
+            'section' => $p->section,
+            'slug' => $p->slug,
+            'title' => $p->title,
+            'track' => $p->track,
+        ])->values(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     public function renderPage(Page $page): string
@@ -351,6 +366,7 @@ class Builder
             'cta' => config('library.cta'),
             'navSections' => collect($this->library->sections())->map(fn ($s, $k) => ['label' => $s['label'], 'url' => $this->url($k)]),
             'css' => '/'.config('library.path').'/assets/'.$this->cssFile(),
+            'js' => '/'.config('library.path').'/assets/'.$this->jsFile(),
             'year' => now()->year,
         ];
     }
@@ -400,8 +416,14 @@ class Builder
         return $this->cssFile ??= 'library-'.substr(md5_file(resource_path('library/library.css')), 0, 10).'.css';
     }
 
+    private function jsFile(): string
+    {
+        return $this->jsFile ??= 'library-'.substr(md5_file(resource_path('library/library.js')), 0, 10).'.js';
+    }
+
     private function writeAssets(string $root): void
     {
+        $this->write("{$root}/assets/".$this->jsFile(), file_get_contents(resource_path('library/library.js')));
         $this->write("{$root}/assets/".$this->cssFile(), file_get_contents(resource_path('library/library.css')));
         $this->write("{$root}/.htaccess", file_get_contents(resource_path('library/htaccess')));
     }

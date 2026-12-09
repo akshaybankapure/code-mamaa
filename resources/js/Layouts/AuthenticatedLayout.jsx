@@ -12,6 +12,7 @@ const NAV = [
     { label: 'My plan', route: 'plan', match: 'plan' },
     { label: 'Coding practice', route: 'dsa.index', match: 'dsa.*' },
     { label: 'Mock interviews', route: 'mocks.index', match: 'mocks.*' },
+    { label: 'Free library', route: 'library.progress', match: 'library.*' },
 ];
 
 export default function AuthenticatedLayout({ header, children }) {

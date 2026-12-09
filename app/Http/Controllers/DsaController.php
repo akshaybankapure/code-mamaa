@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DsaProblem;
 use App\Models\DsaSubmission;
+use App\Services\Library\LibraryIndex;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Inertia\Response;
  */
 class DsaController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, LibraryIndex $library): Response
     {
         $user = $request->user();
         $problems = DsaProblem::published()->orderBy('position')->orderBy('id')
@@ -50,6 +51,9 @@ class DsaController extends Controller
             'problems' => $rows,
             'topics' => config('dsa.topics'),
             'patterns' => config('dsa.patterns'),
+            'guides' => collect(config('dsa.patterns'))->keys()
+                ->filter(fn ($k) => $library->has("dsa-patterns/{$k}"))
+                ->mapWithKeys(fn ($k) => [$k => $library->entries()["dsa-patterns/{$k}"]['url']]),
             'tracks' => config('dsa.tracks'),
             'focus' => ['pattern' => $request->string('pattern')->toString() ?: null, 'track' => $request->string('track')->toString() ?: null],
             'stats' => [
