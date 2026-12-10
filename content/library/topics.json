@@ -3022,5 +3022,61 @@
         "slug": "contrastive-learning-for-image-representations",
         "title": "Contrastive learning for image representations",
         "angle": "Describes the InfoNCE objective, contrastive data‑augmentation, and how to assess representation quality, useful for interview scenarios on self‑supervised vision models."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "early-stopping-with-validation-curves",
+        "title": "Early‑Stopping with Validation Curves",
+        "angle": "Explain how to use validation loss curves to set patience, detect overfitting, and choose the best epoch, with code for Keras and PyTorch."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "learning-rate-schedulers-for-convergence",
+        "title": "Learning Rate Schedulers for Convergence",
+        "angle": "Describe cosine‑annealing, cyclic, and step‑decay schedules, their mathematical schedules, and when each helps optimisation."
+    },
+    {
+        "section": "concepts",
+        "track": "ml-coding",
+        "slug": "gradient-clipping-for-recurrent-nets",
+        "title": "Gradient Clipping for Recurrent Nets",
+        "angle": "Show how to clip gradients by norm or value in RNNs, why it stabilises training, and provide a minimal implementation."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "permutation-importance-vs-shap",
+        "title": "Feature importance via permutation importance vs SHAP values",
+        "angle": "Contrast the two model‑agnostic importance measures, illustrate with code, and highlight interview questions around interpretability trade‑offs."
+    },
+    {
+        "section": "glossary",
+        "track": "ml-fundamentals",
+        "slug": "calibration-plots-and-brier-score",
+        "title": "Calibration plots and the Brier score for probabilistic models",
+        "angle": "Show how to construct calibration curves, compute the Brier score, and discuss interview prompts that assess a candidate’s grasp of probabilistic model quality."
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "model-agnostic-hyperparameter-optimisation-with-bayesian-opt",
+        "title": "Model‑agnostic hyperparameter optimisation with Bayesian optimisation",
+        "angle": "Shows how Bayesian optimisation can tune any model’s parameters without needing gradients, a common interview scenario."
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "federated-learning-with-differential-privacy-guarantees",
+        "title": "Federated learning with differential privacy guarantees",
+        "angle": "Explains the combination of federated averaging and DP noise addition, highlighting privacy‑budget calculations."
+    },
+    {
+        "section": "glossary",
+        "track": "mlops",
+        "slug": "sql-window-functions-for-time-series-feature-extraction",
+        "title": "SQL window functions for time‑series feature extraction",
+        "angle": "Demonstrates how to compute rolling statistics and lag features directly in SQL, useful for data‑engineering interviews."
     }
 ]
