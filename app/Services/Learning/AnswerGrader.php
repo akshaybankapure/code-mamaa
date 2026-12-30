@@ -46,10 +46,14 @@ class AnswerGrader
         ]);
 
         $data = JsonReply::parse($reply) ?? throw new \RuntimeException('Unparseable grading reply');
+        // Without a usable score, let the offline grader take over instead of recording a zero.
+        if (! is_numeric($data['score'] ?? null)) {
+            throw new \RuntimeException('Grading reply has no numeric score');
+        }
         $coveredIdx = collect($data['covered'] ?? [])->map(fn ($n) => (int) $n - 1)->filter(fn ($i) => isset($rubric[$i]));
 
         return [
-            'score' => max(0, min(100, (int) ($data['score'] ?? 0))),
+            'score' => max(0, min(100, (int) $data['score'])),
             'covered' => $coveredIdx->map(fn ($i) => $rubric[$i]['point'])->values()->all(),
             'missed' => collect($rubric)->keys()->diff($coveredIdx)->map(fn ($i) => $rubric[$i]['point'])->values()->all(),
             'comment' => (string) ($data['comment'] ?? ''),

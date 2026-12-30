@@ -38,13 +38,14 @@ class BillingService
 
     /**
      * Mark a payment as paid and grant access. Safe to call twice (return page and webhook race).
+     * A refunded payment is final: a late or repeated confirmation leaves it unchanged.
      */
     public function fulfil(Payment $payment, string $gatewayPaymentId): Payment
     {
         return DB::transaction(function () use ($payment, $gatewayPaymentId) {
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-            if ($payment->isPaid()) {
+            if ($payment->isPaid() || $payment->isRefunded()) {
                 return $payment;
             }
 
@@ -62,10 +63,10 @@ class BillingService
         });
     }
 
-    /** Add access days, stacking on top of any access the user already has. */
+    /** Add access days, stacking on top of any access the user already has, including purchases that have not started yet. */
     public function extend(User $user, int $days, ?Plan $plan, string $source): Subscription
     {
-        $currentEnd = $user->subscriptions()->active()->max('ends_at');
+        $currentEnd = $user->subscriptions()->whereNull('cancelled_at')->where('ends_at', '>', now())->max('ends_at');
         $start = $currentEnd ? max(now(), Carbon::parse($currentEnd)) : now();
 
         return $user->subscriptions()->create([

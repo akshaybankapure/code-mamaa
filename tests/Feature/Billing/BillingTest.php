@@ -75,6 +75,45 @@ class BillingTest extends TestCase
         $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
+    public function test_reopening_the_return_link_does_not_restore_a_refunded_payment(): void
+    {
+        $user = User::factory()->onboarded()->trialExpired()->create();
+        $payment = $user->payments()->create([
+            'plan_id' => $this->plan()->id, 'gateway' => 'fake', 'gateway_payment_id' => 'fake_1',
+            'amount' => 99900, 'currency' => 'INR', 'status' => 'refunded',
+        ]);
+
+        $this->actingAs($user)->get(route('billing.return', $payment).'?fake=1')
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'This payment was refunded, so it does not add access. Choose a plan to buy again.');
+
+        $this->assertSame('refunded', $payment->fresh()->status);
+        $this->assertSame(0, $user->subscriptions()->count());
+        $this->assertFalse($user->fresh()->hasAccess());
+    }
+
+    public function test_repeated_webhook_does_not_restore_a_refunded_payment(): void
+    {
+        config(['billing.razorpay.webhook_secret' => 'whsec']);
+        $user = User::factory()->trialExpired()->create();
+        $payment = $user->payments()->create([
+            'plan_id' => $this->plan()->id, 'gateway' => 'razorpay', 'gateway_order_id' => 'order_R',
+            'gateway_payment_id' => 'pay_R', 'amount' => 99900, 'currency' => 'INR', 'status' => 'refunded',
+        ]);
+        $body = json_encode([
+            'event' => 'payment.captured',
+            'payload' => ['payment' => ['entity' => ['id' => 'pay_R', 'order_id' => 'order_R']]],
+        ]);
+
+        $this->call('POST', '/webhooks/razorpay', [], [], [], [
+            'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, 'whsec'),
+            'CONTENT_TYPE' => 'application/json',
+        ], $body)->assertOk();
+
+        $this->assertSame('refunded', $payment->fresh()->status);
+        $this->assertSame(0, $user->subscriptions()->count());
+    }
+
     public function test_second_purchase_stacks_after_current_access(): void
     {
         $user = User::factory()->create();
@@ -84,6 +123,32 @@ class BillingTest extends TestCase
         $second = $billing->extend($user, 30, $this->plan(), 'payment');
 
         $this->assertTrue($second->starts_at->equalTo($first->ends_at));
+    }
+
+    public function test_third_purchase_stacks_after_access_that_has_not_started_yet(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $billing = app(BillingService::class);
+
+        $billing->extend($user, 30, $this->plan(), 'payment');
+        $second = $billing->extend($user, 30, $this->plan(), 'payment');
+        $third = $billing->extend($user, 30, $this->plan(), 'grant');
+
+        $this->assertTrue($third->starts_at->equalTo($second->ends_at));
+        $this->assertSame(now()->addDays(90)->toDateString(), $billing->status($user)['access_until']);
+    }
+
+    public function test_cancelled_and_expired_access_is_ignored_when_stacking(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $billing = app(BillingService::class);
+
+        $billing->extend($user, 30, $this->plan(), 'payment')->update(['cancelled_at' => now()]);
+        $user->subscriptions()->create(['source' => 'payment', 'starts_at' => now()->subDays(40), 'ends_at' => now()->subDays(10)]);
+
+        $this->assertTrue($billing->extend($user, 30, $this->plan(), 'payment')->starts_at->equalTo(now()));
     }
 
     public function test_cannot_confirm_someone_elses_payment(): void
