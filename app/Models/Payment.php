@@ -33,6 +33,11 @@ class Payment extends Model
         return $this->status === 'paid';
     }
 
+    public function isRefunded(): bool
+    {
+        return $this->status === 'refunded';
+    }
+
     public function toRow(): array
     {
         return [

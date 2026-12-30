@@ -38,13 +38,14 @@ class BillingService
 
     /**
      * Mark a payment as paid and grant access. Safe to call twice (return page and webhook race).
+     * A refunded payment is final: a late or repeated confirmation leaves it unchanged.
      */
     public function fulfil(Payment $payment, string $gatewayPaymentId): Payment
     {
         return DB::transaction(function () use ($payment, $gatewayPaymentId) {
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-            if ($payment->isPaid()) {
+            if ($payment->isPaid() || $payment->isRefunded()) {
                 return $payment;
             }
 

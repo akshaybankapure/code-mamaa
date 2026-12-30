@@ -65,8 +65,8 @@ class BillingController extends Controller
     {
         abort_unless($payment->user_id === $request->user()->id, 404);
 
-        if ($payment->isPaid()) {
-            return redirect()->route('billing.index')->with('status', 'Payment received. Thank you!');
+        if ($payment->isPaid() || $payment->isRefunded()) {
+            return $this->finished($payment);
         }
 
         $gatewayPaymentId = $this->gateways->driver($payment->gateway)->confirm($payment, $request);
@@ -76,8 +76,13 @@ class BillingController extends Controller
                 ->with('status', 'We could not confirm that payment yet. If you were charged, access is added automatically within a few minutes.');
         }
 
-        $this->billing->fulfil($payment, $gatewayPaymentId);
+        return $this->finished($this->billing->fulfil($payment, $gatewayPaymentId));
+    }
 
-        return redirect()->route('billing.index')->with('status', 'Payment received. Thank you!');
+    private function finished(Payment $payment): RedirectResponse
+    {
+        return redirect()->route('billing.index')->with('status', $payment->isRefunded()
+            ? 'This payment was refunded, so it does not add access. Choose a plan to buy again.'
+            : 'Payment received. Thank you!');
     }
 }

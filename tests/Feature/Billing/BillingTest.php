@@ -75,6 +75,45 @@ class BillingTest extends TestCase
         $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
+    public function test_reopening_the_return_link_does_not_restore_a_refunded_payment(): void
+    {
+        $user = User::factory()->onboarded()->trialExpired()->create();
+        $payment = $user->payments()->create([
+            'plan_id' => $this->plan()->id, 'gateway' => 'fake', 'gateway_payment_id' => 'fake_1',
+            'amount' => 99900, 'currency' => 'INR', 'status' => 'refunded',
+        ]);
+
+        $this->actingAs($user)->get(route('billing.return', $payment).'?fake=1')
+            ->assertRedirect(route('billing.index'))
+            ->assertSessionHas('status', 'This payment was refunded, so it does not add access. Choose a plan to buy again.');
+
+        $this->assertSame('refunded', $payment->fresh()->status);
+        $this->assertSame(0, $user->subscriptions()->count());
+        $this->assertFalse($user->fresh()->hasAccess());
+    }
+
+    public function test_repeated_webhook_does_not_restore_a_refunded_payment(): void
+    {
+        config(['billing.razorpay.webhook_secret' => 'whsec']);
+        $user = User::factory()->trialExpired()->create();
+        $payment = $user->payments()->create([
+            'plan_id' => $this->plan()->id, 'gateway' => 'razorpay', 'gateway_order_id' => 'order_R',
+            'gateway_payment_id' => 'pay_R', 'amount' => 99900, 'currency' => 'INR', 'status' => 'refunded',
+        ]);
+        $body = json_encode([
+            'event' => 'payment.captured',
+            'payload' => ['payment' => ['entity' => ['id' => 'pay_R', 'order_id' => 'order_R']]],
+        ]);
+
+        $this->call('POST', '/webhooks/razorpay', [], [], [], [
+            'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, 'whsec'),
+            'CONTENT_TYPE' => 'application/json',
+        ], $body)->assertOk();
+
+        $this->assertSame('refunded', $payment->fresh()->status);
+        $this->assertSame(0, $user->subscriptions()->count());
+    }
+
     public function test_second_purchase_stacks_after_current_access(): void
     {
         $user = User::factory()->create();
