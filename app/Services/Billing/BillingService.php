@@ -62,10 +62,10 @@ class BillingService
         });
     }
 
-    /** Add access days, stacking on top of any access the user already has. */
+    /** Add access days, stacking on top of any access the user already has, including purchases that have not started yet. */
     public function extend(User $user, int $days, ?Plan $plan, string $source): Subscription
     {
-        $currentEnd = $user->subscriptions()->active()->max('ends_at');
+        $currentEnd = $user->subscriptions()->whereNull('cancelled_at')->where('ends_at', '>', now())->max('ends_at');
         $start = $currentEnd ? max(now(), Carbon::parse($currentEnd)) : now();
 
         return $user->subscriptions()->create([

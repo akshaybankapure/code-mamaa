@@ -86,6 +86,32 @@ class BillingTest extends TestCase
         $this->assertTrue($second->starts_at->equalTo($first->ends_at));
     }
 
+    public function test_third_purchase_stacks_after_access_that_has_not_started_yet(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $billing = app(BillingService::class);
+
+        $billing->extend($user, 30, $this->plan(), 'payment');
+        $second = $billing->extend($user, 30, $this->plan(), 'payment');
+        $third = $billing->extend($user, 30, $this->plan(), 'grant');
+
+        $this->assertTrue($third->starts_at->equalTo($second->ends_at));
+        $this->assertSame(now()->addDays(90)->toDateString(), $billing->status($user)['access_until']);
+    }
+
+    public function test_cancelled_and_expired_access_is_ignored_when_stacking(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $billing = app(BillingService::class);
+
+        $billing->extend($user, 30, $this->plan(), 'payment')->update(['cancelled_at' => now()]);
+        $user->subscriptions()->create(['source' => 'payment', 'starts_at' => now()->subDays(40), 'ends_at' => now()->subDays(10)]);
+
+        $this->assertTrue($billing->extend($user, 30, $this->plan(), 'payment')->starts_at->equalTo(now()));
+    }
+
     public function test_cannot_confirm_someone_elses_payment(): void
     {
         $owner = User::factory()->create();
