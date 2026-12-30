@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Ai\AiClient;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LearningLoopTest extends TestCase
@@ -276,5 +277,36 @@ class LearningLoopTest extends TestCase
             'source' => 'practice',
             'answer' => 'Some answer text here.',
         ])->assertSessionHas('feedback.graded_by', 'offline');
+    }
+
+    #[DataProvider('repliesWithoutNumericScore')]
+    public function test_ai_reply_without_a_numeric_score_falls_back_to_offline_grader(string $reply): void
+    {
+        $this->mock(AiClient::class, function ($mock) use ($reply) {
+            $mock->shouldReceive('enabled')->andReturn(true);
+            $mock->shouldReceive('chat')->once()->andReturn($reply);
+        });
+
+        $user = $this->onboardedUser();
+        $q = Question::where('type', 'explain')->whereHas('skill', fn ($s) => $s->where('slug', 'bias-variance'))->firstOrFail();
+
+        $this->actingAs($user)->post('/practice', [
+            'question_id' => $q->id,
+            'source' => 'practice',
+            'answer' => 'High bias means the model is too simple and underfits; high variance means it overfits and is sensitive '
+                .'to the training sample. Compare training error and validation error: a big gap means variance, so add '
+                .'regularization or more data.',
+        ])->assertSessionHas('feedback.graded_by', 'offline')->assertSessionHas('feedback.score', 100);
+
+        $this->assertSame(100, (int) $user->masteries()->where('skill_id', $q->skill_id)->value('mastery'));
+    }
+
+    public static function repliesWithoutNumericScore(): array
+    {
+        return [
+            'missing' => ['{"covered":[1,2],"comment":"Good start."}'],
+            'null' => ['{"covered":[1,2],"score":null,"comment":"Good start."}'],
+            'text' => ['{"covered":[1,2],"score":"high","comment":"Good start."}'],
+        ];
     }
 }
